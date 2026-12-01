@@ -77,7 +77,7 @@ needs / code / ir / thumb`。
 | IR 合计 | **4,746,134 B**（532 个 cbor），与内核 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
 | 缩略图合计 | 5.22 MB（532 个 svg） |
 | `gallery.json` | 1.48 MB 原始 · 106.2 KB brotli |
-| 图库首屏传输 | **217.2 KB**（预算 500 KB） |
+| 图库首屏传输 | **217.3 KB**（预算 500 KB） |
 | 编辑器 boot 传输 | **6,586.0 KB**（6.43 MB，预算 7 MB） |
 | `app.js` / `editor.js` / `app.css` | 92.4 KB · 457.8 KB · 34.4 KB（minified） |
 | `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |

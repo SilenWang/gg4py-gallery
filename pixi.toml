@@ -84,7 +84,7 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 "build:fonts" = { cmd = "python src/build/emit_fonts.py", depends-on = ["sync:gg4py"] }
 # 原型 CSS/token + esbuild 打包 TS（图库 bundle + 按需加载的编辑器 bundle），
 # 字体与静态资源同源复制。
-"build:site" = { cmd = "python src/build/build_site.py", depends-on = ["build:fonts"] }
+"build:site" = { cmd = "python src/build/build_site.py", depends-on = ["build:fonts", "setup:node"] }
 # 浏览器运行时：Pyodide 314.0.7 + wheels（按需）+ gg4py.tar（.pyc 预编译，
 # 由 GG4PY_REV 的内核构建）+ 9 例 CPython IR 摘要。产物只落 dist/runtime/。
 "build:runtime" = { cmd = "python src/build/build_runtime.py", depends-on = ["sync:gg4py", "build:data"] }
