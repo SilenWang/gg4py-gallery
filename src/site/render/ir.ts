@@ -335,7 +335,7 @@ class CborReader {
     if (this.pos >= this.bytes.length) {
       throw new IrError("CBOR 在读到值之前就结束了（文件被截断？）");
     }
-    const initial = this.bytes[this.pos++];
+    const initial = this.bytes[this.pos++] as number;
     const major = initial >> 5;
     const info = initial & 0x1f;
     switch (major) {
@@ -444,7 +444,7 @@ export function decodeScene(bytes: Uint8Array): IrScene {
   if (!Array.isArray(version) || version.length !== 2) {
     throw new IrError(`ir_version 必须是 [major, minor]，收到 ${JSON.stringify(version)}`);
   }
-  const [major, minor] = version as number[];
+  const [major, minor] = version as [number, number];
   if (!Number.isInteger(major) || !Number.isInteger(minor)) {
     throw new IrVersionError(`ir_version 必须是整数对，收到 ${JSON.stringify(version)}`);
   }
@@ -702,14 +702,14 @@ function decodeBufs(
     if (dims.length !== expected) {
       throw new IrError(`缓冲 ${name} 必须是 ${expected} 维，收到 shape=[${dims.join(", ")}]`, id);
     }
-    if (bufferSpec.cols !== null && dims[1] !== bufferSpec.cols) {
+    if (bufferSpec.cols !== null && (dims[1] as number) !== bufferSpec.cols) {
       throw new IrError(`缓冲 ${name} 每行必须是 ${bufferSpec.cols} 个分量`, id);
     }
     const data = entry.get("data");
     if (!(data instanceof Uint8Array)) {
       throw new IrError(`缓冲 ${name} 的 data 必须是字节串`, id);
     }
-    const rows = dims[0];
+    const rows = dims[0] as number;
     const cols = bufferSpec.cols ?? 1;
     const count = rows * cols;
     if (data.byteLength !== count * 4) {
@@ -758,19 +758,22 @@ function checkCrossFields(node: IrNode, id: string): void {
     }
   }
   if (kind === "clip") {
-    const hasRect = node.bufs["rect"] !== undefined;
-    const hasPoints = node.bufs["points"] !== undefined;
-    if (hasRect === hasPoints) {
+    const rect = node.bufs["rect"];
+    const points = node.bufs["points"];
+    if ((rect !== undefined) === (points !== undefined)) {
       throw new IrError("clip 必须且只能给 rect 或 points 之一", id);
     }
-    if (hasRect && node.bufs["rect"].rows !== 1) {
+    if (rect !== undefined && rect.rows !== 1) {
       throw new IrError("clip.rect 只能有一行", id);
     }
   }
-  if (existsId(node) && node.bufs["points"] && node.bufs["id"].rows !== node.bufs["points"].rows) {
+  const nodePoints = node.bufs["points"];
+  const nodeId = node.bufs["id"];
+  if (existsId(node) && nodePoints !== undefined && nodeId !== undefined && nodeId.rows !== nodePoints.rows) {
     throw new IrError(`${kind}.id 的行数必须和 points 一致`, id);
   }
-  if (kind === "bezier" && node.bufs["control"].rows % 4 !== 0) {
+  const control = node.bufs["control"];
+  if (kind === "bezier" && control !== undefined && control.rows % 4 !== 0) {
     throw new IrError("bezier.control 的行数必须是 4 的倍数", id);
   }
 }
@@ -978,7 +981,7 @@ export function nodeRows(node: IrNode): number {
   const bufs = Object.values(node.bufs);
   if (bufs.length === 0) return 0;
   // `text` 的 pos 决定行数，其余按第一个带行数的缓冲。
-  return bufs[0].rows;
+  return (bufs[0] as FloatBuffer).rows;
 }
 
 export function bufValue(node: IrNode, name: string, row: number, col = 0): number {

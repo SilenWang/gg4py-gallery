@@ -70,6 +70,8 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 [tasks]
 # --- 环境准备 ---------------------------------------------------------------
 "setup:browsers" = { cmd = "node_modules/.bin/playwright install chromium", depends-on = ["setup:node"] }
+# CI 用：GitHub runner 是干净镜像，缺 Chromium 的系统库，`--with-deps` 走 apt。
+"setup:browsers:ci" = { cmd = "node_modules/.bin/playwright install --with-deps chromium", depends-on = ["setup:node"] }
 "setup:node" = "npm install --no-package-lock --no-fund --no-audit"
 
 # --- 数据产线 ---------------------------------------------------------------
@@ -81,7 +83,7 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 # --- 站点 -------------------------------------------------------------------
 # 渲染器的字族名 / 回退栈来自钉住的内核（`ggcore.metrics.rules`），构建期生成；
 # 产物 `src/site/render/fonts.generated.ts` 不入库（技术方案 §9）。
-"build:fonts" = { cmd = "python src/build/emit_fonts.py", depends-on = ["sync:gg4py"] }
+"build:fonts" = { cmd = "python src/build/emit_fonts.py", depends-on = ["sync:gg4py", "build:data"] }
 # 原型 CSS/token + esbuild 打包 TS（图库 bundle + 按需加载的编辑器 bundle），
 # 字体与静态资源同源复制。
 "build:site" = { cmd = "python src/build/build_site.py", depends-on = ["build:fonts", "setup:node"] }
@@ -89,14 +91,17 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 # 由 GG4PY_REV 的内核构建）+ 9 例 CPython IR 摘要。产物只落 dist/runtime/。
 "build:runtime" = { cmd = "python src/build/build_runtime.py", depends-on = ["sync:gg4py", "build:data"] }
 build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site", "build:runtime"] }
+# 站点壳层资源的 `.br` 预压缩（index/assets/gallery.json）；运行时的那份由
+# build:runtime 自己写。bytes:check 与 serve.py 只认这里产出的旁路文件。
+"build:br" = { cmd = "python src/build/precompress.py", depends-on = ["build"] }
 # 本地静态服务：COOP/COEP + br 回放（stage 3 的 Pyodide 需要，本阶段同样口径）。
-dev = { cmd = "python src/build/serve.py", depends-on = ["build"] }
+dev = { cmd = "python src/build/serve.py", depends-on = ["build:br"] }
 
 # --- 门禁 -------------------------------------------------------------------
 "test:site" = { cmd = "python tests/run_tests.py site.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
 # 编辑器端到端：9 例 digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复。
 "test:editor" = { cmd = "python tests/run_tests.py editor.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
-"bytes:check" = "python src/build/bytes_check.py"
+"bytes:check" = { cmd = "python src/build/bytes_check.py", depends-on = ["build:br"] }
 # 像素对拍：532 条全量（合入前跑），或 28 条固定抽样（挂进 check）。
 # 两侧都由 resvg 光栅化；站点渲染器在 Chromium 里通过 `window.gg4py.renderMarkup`
 # 跑（技术方案 §12）。

@@ -1,9 +1,10 @@
 """`pixi run check` 的收口：lint + 单测。
 
-`build` / `test:site` / `bytes:check` 已由 pixi 的 depends-on 跑过，这里不重复；
-只跑它们覆盖不到的静态检查与 Python 单测。
+`build` / `test:site` / `bytes:check` / `parity:ci` 已由 pixi 的 depends-on 跑过，
+这里不重复；只跑它们覆盖不到的静态检查与 Python 单测。
 
     lint  = ruff（src/build、tests）+ tsc --noEmit（src/site、tests）
+          + tsc --noEmit -p tsconfig.render.json（渲染器单独开 noUncheckedIndexedAccess）
     单测  = pytest tests/
 """
 
@@ -30,6 +31,8 @@ def main() -> int:
     checks = [
         ("ruff", ["ruff", "check", "src/build", "tests"]),
         ("tsc", ["node_modules/.bin/tsc", "--noEmit"]),
+        # 渲染器单独一遍：noUncheckedIndexedAccess 只在它身上开（tsconfig.render.json）。
+        ("tsc:render", ["node_modules/.bin/tsc", "--noEmit", "-p", "tsconfig.render.json"]),
         ("pytest", [sys.executable, "-m", "pytest", "-q", "tests"]),
     ]
     for name, command in checks:

@@ -15,7 +15,7 @@
  */
 
 import { isColour, bufValue, nodeRows, paramNumber, paramString } from "./ir.js";
-import type { Color, Fill, FloatBuffer, Gpar, IrNode, IrScene } from "./ir.js";
+import type { Color, Fill, Gpar, IrNode, IrScene } from "./ir.js";
 import { IrError } from "./ir.js";
 import { curvePoints, xsplinePoints } from "./curves.js";
 import type { Point } from "./curves.js";
@@ -177,7 +177,8 @@ function groupedPoints(
   matrix: Matrix,
   closed: boolean,
 ): string {
-  const points: FloatBuffer = node.bufs[name];
+  const points = node.bufs[name];
+  if (points === undefined) throw new IrError(`缺少缓冲 ${name}`, node.kind);
   const ids = node.bufs["id"] ?? null;
   const subpaths: SubPath[] = [];
   let current: SubPath | null = null;
@@ -449,7 +450,7 @@ function glyphPath(ops: GlyphOp[], matrix: Matrix): string {
     }
     const mapped: string[] = [];
     for (let index = 0; index + 1 < values.length; index += 2) {
-      const [x, y] = mapPoint(matrix, values[index], values[index + 1]);
+      const [x, y] = mapPoint(matrix, values[index] as number, values[index + 1] as number);
       mapped.push(num(x), num(y));
     }
     parts.push(command + mapped.join(" "));
@@ -592,7 +593,7 @@ class Renderer {
     const clipPath = el("clipPath", { id });
     if (node.bufs["rect"]) {
       const rect = node.bufs["rect"];
-      const points = [
+      const points: [Point, Point] = [
         mapPoint(matrix, rect.data[0] as number, rect.data[1] as number),
         mapPoint(matrix, rect.data[2] as number, rect.data[3] as number),
       ];
@@ -666,7 +667,7 @@ class Renderer {
     name: "gradientTransform" | "patternTransform",
     matrix: Matrix,
   ): Record<string, string> {
-    if (IDENTITY.every((value, index) => Math.abs(matrix[index] - value) < 1e-9)) return {};
+    if (IDENTITY.every((value, index) => Math.abs((matrix[index] as number) - value) < 1e-9)) return {};
     return { [name]: `matrix(${matrix.map(num).join(" ")})` };
   }
 
@@ -1059,6 +1060,7 @@ class Renderer {
       }
       case "bezier": {
         const control = node.bufs["control"];
+        if (control === undefined) throw new IrError("bezier 缺少 control 缓冲", id);
         const subpaths: SubPath[] = [];
         for (let row = 0; row + 3 < control.rows; row += 4) {
           const points = [0, 1, 2, 3].map((offset) =>
@@ -1068,8 +1070,9 @@ class Renderer {
               control.data[(row + offset) * 2 + 1] as number,
             ),
           );
-          const sub = pushSubPath(subpaths, points[0]);
-          sub.segments.push(["C", [...points[1], ...points[2], ...points[3]]]);
+          const sub = pushSubPath(subpaths, points[0] as Point);
+          const [c1, c2, c3] = [points[1] as Point, points[2] as Point, points[3] as Point];
+          sub.segments.push(["C", [...c1, ...c2, ...c3]]);
         }
         const d = pathData(subpaths, false);
         this.emit(
@@ -1185,7 +1188,7 @@ class Renderer {
       const x = bufValue(node, "pos", row, 0);
       const y = bufValue(node, "pos", row, 1);
       const width = bufValue(node, "width", row, 0);
-      const lines = node.texts[row].split("\n");
+      const lines = (node.texts[row] as string).split("\n");
       // 页面变换 ∘ 平移到锚点 ∘ 绕锚点转 `angle`（度，逆时针 → SVG 顺时针取负）。
       const anchorMatrix = compose(matrix, [1, 0, 0, 1, x, y]);
       const element = el("text", {
@@ -1205,7 +1208,7 @@ class Renderer {
         "fill-opacity": num(colourOpacity(gpar.col, gpar.alpha)),
       });
       if (lines.length === 1) {
-        element.textContent = lines[0];
+        element.textContent = lines[0] as string;
       } else {
         // 多行：行距 = 1.2 × lineheight × size（缺省 1.44 × size，ir.md §7）。
         const dy = pitch;
@@ -1230,12 +1233,12 @@ class Renderer {
       const placement = angle
         ? compose(anchorMatrix, rotateMatrix(-angle))
         : anchorMatrix;
-      const corners = [
+      const corners = ([
         [left, top],
         [left + width, top],
         [left + width, top + height],
         [left, top + height],
-      ].map(([x, y]) => mapPoint(placement, x, y));
+      ] as Point[]).map(([x, y]) => mapPoint(placement, x, y));
       const box = corners.reduce(
         (acc, [x, y]) => ({
           x0: Math.min(acc.x0, x),
@@ -1264,6 +1267,7 @@ class Renderer {
     const interpolate = node.params["interpolate"] !== false;
     const data = toBase64(blob.data);
     const rect = node.bufs["rect"];
+    if (rect === undefined) throw new IrError("raster 缺少 rect 缓冲", id);
     for (let row = 0; row < rect.rows; row++) {
       const x0 = Math.min(rect.data[row * 4] as number, rect.data[row * 4 + 2] as number);
       const y0 = Math.min(rect.data[row * 4 + 1] as number, rect.data[row * 4 + 3] as number);
@@ -1280,7 +1284,7 @@ class Renderer {
       });
       element.setAttribute("href", `data:${blob.mime};base64,${data}`);
       element.setAttributeNS(XLINK_NS, "xlink:href", `data:${blob.mime};base64,${data}`);
-      const corners = [mapPoint(matrix, x0, y0), mapPoint(matrix, x1, y1)];
+      const corners: [Point, Point] = [mapPoint(matrix, x0, y0), mapPoint(matrix, x1, y1)];
       const box = normaliseBox(corners[0][0], corners[0][1], corners[1][0], corners[1][1]);
       this.emit(node, id, parent, viewport, element, row, rect.rows, box);
     }
@@ -1371,10 +1375,12 @@ function arrowPath(groups: Point[][], spec: ArrowSpec): string {
     const points = group.filter((point) => Number.isFinite(point[0]) && Number.isFinite(point[1]));
     if (points.length < 2) continue;
     if (spec.ends === "first" || spec.ends === "both") {
-      parts.push(arrowHead(points[0], points[1], spec));
+      parts.push(arrowHead(points[0] as Point, points[1] as Point, spec));
     }
     if (spec.ends === "last" || spec.ends === "both") {
-      parts.push(arrowHead(points[points.length - 1], points[points.length - 2], spec));
+      parts.push(
+        arrowHead(points[points.length - 1] as Point, points[points.length - 2] as Point, spec),
+      );
     }
   }
   return parts.join("");
@@ -1382,6 +1388,7 @@ function arrowPath(groups: Point[][], spec: ArrowSpec): string {
 
 function pointGroups(node: IrNode, matrix: Matrix): Point[][] {
   const points = node.bufs["points"];
+  if (points === undefined) throw new IrError("points 缺少 points 缓冲", node.kind);
   const ids = node.bufs["id"] ?? null;
   const groups: Point[][] = [];
   let current: Point[] = [];
@@ -1403,9 +1410,10 @@ function pointGroups(node: IrNode, matrix: Matrix): Point[][] {
 
 function sampledPath(sampled: Point[]): SubPath | null {
   if (sampled.length < 2) return null;
-  const sub = pushSubPath([], sampled[0]);
+  const sub = pushSubPath([], sampled[0] as Point);
   for (let index = 1; index < sampled.length; index++) {
-    sub.segments.push(["L", [sampled[index][0], sampled[index][1]]]);
+    const point = sampled[index] as Point;
+    sub.segments.push(["L", [point[0], point[1]]]);
   }
   return sub;
 }
@@ -1427,6 +1435,7 @@ function xsplinePath(node: IrNode, matrix: Matrix, page: [number, number]): stri
 /** grid.curve：先翻到 R 坐标求控制点/采样，再翻回页面坐标（SIL-636）。 */
 function curvePointGroups(node: IrNode, matrix: Matrix, page: [number, number]): Point[][] {
   const ends = node.bufs["ends"];
+  if (ends === undefined) throw new IrError("curve 缺少 ends 缓冲", node.kind);
   const open = node.params["open"] !== false;
   const height = page[1];
   const groups: Point[][] = [];
@@ -1485,7 +1494,7 @@ function baselineAttribute(baseline: string): string {
 function fontSpec(font: string): { family: string; weight: string; style: string } {
   const [rawFamily, ...suffixes] = font.split(":");
   const suffix = suffixes.join(":").trim().toLowerCase();
-  const family = rawFamily.trim() || DEFAULT_FAMILY;
+  const family = (rawFamily ?? "").trim() || DEFAULT_FAMILY;
   const stack = [family, ...FALLBACK_FAMILIES.filter((name) => name !== family)];
   return {
     family: stack.map(quoteFamily).join(", "),

@@ -18,10 +18,12 @@ EXPECTED_CASES = 532
 def main() -> int:
     required = [
         DIST / "index.html",
+        DIST / "_headers",
         DIST / "assets" / "app.js",
         DIST / "assets" / "app.css",
         DIST / "assets" / "fonts" / "roboto-latin.woff2",
         DIST / "assets" / "fonts" / "roboto-mono-latin.woff2",
+        DIST / "assets" / "fonts" / "noto-sans-cjk-sc-subset.woff2",
         DIST / "data" / "gallery.json",
     ]
     missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file()]
@@ -43,6 +45,13 @@ def main() -> int:
 
     ir_bytes = sum(path.stat().st_size for path in ir_files)
     thumb_bytes = sum(path.stat().st_size for path in thumbs)
+    headers = (DIST / "_headers").read_text(encoding="utf-8")
+    for header in (
+        "Cross-Origin-Opener-Policy: same-origin",
+        "Cross-Origin-Embedder-Policy: require-corp",
+    ):
+        if header not in headers:
+            problems.append(f"_headers 缺少 {header}")
     if problems:
         for problem in problems:
             print(problem, file=sys.stderr)

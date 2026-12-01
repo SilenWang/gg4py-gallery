@@ -5,6 +5,8 @@ gg4py 的展示站：浏览 532 张图，点开任意一张就能改代码、在
 - 图库页是纯静态产物，不加载 Pyodide。
 - 详情页的「运行」走 Pyodide worker，调用与桌面端同一个 `ggcore.script.run_script`。
 - 渲染链路是 IR → DOM SVG（零 wasm），与 `gg4py/web/viewer` 同源。
+- 字体全部自托管：Roboto / Roboto Mono 的 latin 子集 + 一份从全部 case 文本
+  收集字形的 CJK 子集（`unicode-range`），没有 Google Fonts CDN。
 
 技术方案见 [docs/technical-plan.md](docs/technical-plan.md)。
 第三方 UI 原型（视觉契约）见 [design/prototype/](design/prototype/)。
@@ -12,14 +14,19 @@ gg4py 的展示站：浏览 532 张图，点开任意一张就能改代码、在
 ## 快速开始
 
 ```bash
-pixi install                 # 依赖（python 3.12 / nodejs 22 / esbuild / brotli）
+pixi install                 # 依赖（python 3.12 / nodejs 22 / esbuild / brotli / fonttools）
 pixi run setup:node          # npm 依赖（@playwright/test、typescript）
 pixi run sync:gg4py          # 拉内核到 .cache/gg4py 并检出 GG4PY_REV
-pixi run build               # 数据产线 + 站点打包 → dist/
+pixi run build               # 数据产线 + 字体子集 + 站点打包 + 运行时 → dist/
+pixi run build:br            # 站点壳层资源的 .br 预压缩（bytes:check 与 dev 依赖它）
 pixi run dev                 # http://127.0.0.1:8000/（COOP/COEP + br 回放）
 ```
 
-`pixi run build` 之后 `dist/` 就是一个完整的静态站，任何静态托管都能直接发布。
+`pixi run build` 之后 `dist/` 就是一个完整的静态站，任何静态托管都能直接发布
+（`dist/_headers` 带 COOP/COEP 与缓存规则，见「部署」）。
+
+`gg4py` 是 public 仓库：`sync:gg4py` 走匿名 HTTPS 克隆，不需要 token；CI 里也
+不预置 `GG4PY_READ_TOKEN`（只有内核转私仓时才需要）。
 
 ## 任务
 
@@ -27,15 +34,19 @@ pixi run dev                 # http://127.0.0.1:8000/（COOP/COEP + br 回放）
 | --- | --- |
 | `sync:gg4py` | 把 `SilenWang/gg4py` 检出到 `.cache/gg4py`，校验 `GG4PY_REV` |
 | `build:data` | `docs/cases/*/` → `dist/data/{gallery.json,ir/,thumb/}`，532 条硬口径 |
-| `build:site` | esbuild 打包图库 bundle / 编辑器 bundle + 复制 HTML、worker 与自托管字体 |
+| `build:fonts` | 内核字体常量 + **CJK 子集**（`unicode-range`），见「字体」 |
+| `build:site` | esbuild 打包图库 bundle / 编辑器 bundle + 复制 HTML、worker、`_headers` 与自托管字体 |
 | `build:runtime` | Pyodide 314.0.7 + numpy/contourpy 轮子 + `gg4py.tar`（`.pyc`）→ `dist/runtime/` |
-| `build` | `build:data` → `build:site` → `build:runtime`，最后校验产物 |
+| `build` | `build:data` → `build:fonts` → `build:site` → `build:runtime`，最后校验产物 |
+| `build:br` | 给 `index.html` / `assets/*.js|css` / `data/gallery.json` 写 `.br`（q11） |
 | `dev` | 本地静态服务（COOP/COEP、`.br` 回放；`--no-isolation` 可关隔离头） |
-| `test:site` | Playwright：9 视口、532 卡、筛选/搜索/深链、zh/en、截图基线 |
+| `test:site` | Playwright：9 视口、532 卡、筛选/搜索/深链、zh/en、字体、截图基线 |
 | `test:editor` | Playwright：9 例 IR digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复 |
-| `bytes:check` | 图库首屏（≤ 500 KB）与编辑器 boot（≤ 7 MB）传输预算 |
-| `check` | `build` + `test:site` + `bytes:check` + `parity:ci` + ruff / tsc / pytest |
-| `setup:node` / `setup:browsers` | npm 依赖；Chromium 装到仓库内 `.playwright-browsers/` |
+| `bytes:check` | 图库首屏（≤ 500 KB）与编辑器 boot（≤ 7 MB）传输预算，读 `.br` 实测 |
+| `parity` / `parity:ci` | 像素对拍：532 条全量 / 28 条固定抽样（同一份 resvg 光栅器） |
+| `check` | `build` + `test:site` + `bytes:check` + `parity:ci` + ruff / tsc / tsc:render / pytest |
+| `setup:node` | npm 依赖 |
+| `setup:browsers` / `setup:browsers:ci` | Chromium 装到仓库内 `.playwright-browsers/`；CI 版带系统库 |
 
 ## 内核依赖
 
@@ -47,7 +58,8 @@ GG4PY_SRC=../gg4py pixi run build:data
 ```
 
 检出不在 `GG4PY_REV` 上会直接失败；开发期确实要跑别的版本时显式
-`GG4PY_ALLOW_DRIFT=1`（会打印警告）。本仓库不保存内核副本。
+`GG4PY_ALLOW_DRIFT=1`（会打印警告）。本仓库不保存内核副本。`sync:gg4py` 只需要
+对 `SilenWang/gg4py` 的只读 HTTPS 访问，公共仓库匿名克隆即可。
 
 ## 数据产线
 
@@ -55,7 +67,9 @@ GG4PY_SRC=../gg4py pixi run build:data
 
 1. `ggcore.plotspec.build_scene` + `ggcore.ir.encode` → `data/ir/<case>.cbor`；
    度量用 `ggcore.metrics.fallback.TableMetrics`，与浏览器/ Pyodide 同一份口径。
-2. `expected.svg` 原样复制 → `data/thumb/<case>.svg`（缩略图只做索引，不做像素断言）。
+2. `expected.svg` 原样复制 → `data/thumb/<case>.svg`，只把根节点宽高从 pt 改写成
+   px（1 pt = 1 px）。缩略图只用于图库占位与列表展示；像素对拍**不读**它，读的是
+   `.cache/thumb-ref/` 里未改写的原件（见「像素对拍」）。
 3. `plot.py` 改成编辑器源码：去掉 `sys.path` / `__file__` 引导、把 `_fixtures`
    内联成自包含数据、补 contour 族的 `contourpy` 依赖；注释与空行保留。
 
@@ -68,22 +82,179 @@ needs / code / ir / thumb`。
 语义部分（去掉 `upstream-`、连字符换空格）。`build_data` 对每条结果断言不含 CJK，
 `tests/test_case_source.py` 对 532 条全量复验。
 
+## 字体
+
+`src/build/emit_fonts.py`（`pixi run build:fonts`）做两件事：
+
+1. **渲染器的字体常量**：从钉住内核的 `ggcore.metrics.rules` 生成
+   `src/site/render/fonts.generated.ts`（字族名与回退顺序必须与内核度量逐字相同）。
+2. **CJK 子集**：从全部 case 文本与 UI 文案收集字形，把 36,144,788 B 的
+   `NotoSansCJKsc-VF.ttf` 子集化成 `.cache/fonts/noto-sans-cjk-sc-subset.woff2`
+   （实测 **214.4 KB / 889 码点**，预算 0.4 MB），并生成
+   `src/site/style/cjk.generated.css`（`@font-face` + 精确到码点的 `unicode-range`）。
+
+字形来源（少一处就会在页面或图里出豆腐块）：
+
+- `dist/data/gallery.json` 的全部字符串（标题、描述、insight、代码——图里的中文
+  标签就写在代码里）；
+- `dist/data/ir/*.cbor` 解码后的 text 串（图表实际要画的文本）；
+- `dist/data/thumb/*.svg` 的文本节点；
+- `web/index.html`、`src/site/i18n.ts`、`family_labels.py`、`title_heads.py`（UI 文案）。
+
+构建期断言每个收集到的 CJK 字符都在子集 cmap 里，缺一个就失败并列出来；
+`tests/test_fonts.py` 对产物再验一遍大小、cmap 覆盖与 `unicode-range` 完整性。
+非 CJK 缺字只有 3 个 emoji（✅😀🚀），按受管回退栈（DejaVu Sans / Noto Color
+Emoji）处理。
+
+三处 UI 字体栈（display / body / mono）与渲染器的图内文本栈指向同一份字节：
+
+```css
+--font-display: Roboto, "Noto Sans CJK SC", Arial, sans-serif;
+--font-body:    Roboto, "Noto Sans CJK SC", Arial, sans-serif;
+--font-mono:    "Roboto Mono", "Noto Sans CJK SC", ui-monospace, Menlo, monospace;
+```
+
+`web/index.html` 用 `<link rel="preload">` 预载 Roboto 与 CJK 子集两个 woff2。
+字体产物不入库；换内核或改文案后重跑 `pixi run build:fonts` 即可。
+
+## 传输预算与预压缩（`.br`）
+
+两条预算（技术方案 §11），`pixi run bytes:check` 逐项打印并给出通过/超出：
+
+| 预算 | 口径 | 上限 | 实测（2026-12-02） |
+| --- | --- | --- | --- |
+| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **443,447 B（433.1 KB）** |
+| 编辑器 boot | Pyodide 核心 + lock + `gg4py.tar` + `editor.js` + worker（br） | 7 MB（7,340,032 B） | **6,744,066 B（6.43 MB）** |
+
+浏览器里用 resource timing 复测首屏（serve.py + Chromium，1440×900）：
+document + css/js/json/woff2 的 `encodedBodySize` 合计 **443,521 B**，与门禁的
+443,447 B 一致；首屏可见的 12 张缩略图另计 26,418 B（`loading="lazy"`，不计入预算）。
+
+`.br` 旁路文件（`pixi run build:br`，q11）：
+
+```
+index.html        16.8K →  4.3K
+assets/app.js     93.3K → 26.9K
+assets/app.css    39.8K →  7.2K
+assets/editor.js 457.8K → 129.2K
+assets/worker.js   9.2K →  3.1K
+data/gallery.json 1481.4K → 106.2K
+```
+
+运行时的 `.br` 由 `build:runtime` 自己写（`dist/runtime/**`）。`src/build/serve.py`
+的回放规则与 README 下面「部署」一致：请求带 `Accept-Encoding: br` 且同名 `.br`
+存在 → 回 `.br` 字节并声明 `Content-Encoding: br`；否则回原文件。两种表示都带
+`Vary: Accept-Encoding`（缓存不会混用）。`tests/test_artifacts.py` 验证 `.br` 解压后与原文逐字节相同、两种请求
+各自拿到正确表示。
+
+## CI（GitHub Actions）
+
+`.github/workflows/ci.yml`，PR 与 push 到 `main` 都跑。完整命令链：
+
+```yaml
+# runs-on: ubuntu-24.04（ubuntu-latest 已是 26.04，Playwright 1.58 不支持其系统库安装）
+- uses: actions/checkout@v4
+- uses: prefix-dev/setup-pixi@v0        # pixi.lock，cache: true
+- uses: actions/cache@v4                # .cache/gg4py（key = hashFiles('pixi.toml')）
+- run: pixi run sync:gg4py              # public 仓匿名克隆，无 token
+- uses: actions/cache@v4                # .playwright-browsers（key = hashFiles('package.json')）
+- run: pixi run setup:node
+- run: pixi run setup:browsers:ci       # playwright install --with-deps chromium
+- run: pixi run build
+- run: pixi run build:br
+- run: pixi run check                   # test:site + bytes:check + parity:ci + ruff/tsc/pytest
+- run: pixi run parity                  # 仅 main：532 条全量
+- run: pixi run test:editor             # 仅 main：编辑器端到端
+```
+
+PR 上跑 28 条抽样（`parity:ci`，固定种子 1078 + 8 条锚点），`main` 上追加 532 条
+全量和编辑器端到端。失败时上传 `test-results/` 与 `.cache/parity/`。
+CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿名 HTTPS 克隆；
+若将来转私仓，再给 workflow 配置一个只读 token 并让 clone URL 带上它。
+
+## 部署（Cloudflare Pages，或任意静态托管）
+
+`dist/` 是完整产物，`dist/_headers` 是随产物发布的响应头配置（Cloudflare Pages
+与 Netlify 都认这个语法）：
+
+```
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+
+/index.html            Cache-Control: public, max-age=0, must-revalidate
+/data/gallery.json     Cache-Control: public, max-age=0, must-revalidate
+/assets/*              Cache-Control: public, max-age=604800
+/data/ir/*             Cache-Control: public, max-age=3600
+/data/thumb/*          Cache-Control: public, max-age=3600
+/runtime/*             Cache-Control: public, max-age=604800
+/*.br                  Content-Type: application/octet-stream
+                       Content-Disposition: attachment
+                       Cache-Control: public, max-age=604800
+```
+
+为什么这样配：
+
+- **COOP/COEP**：Pyodide 的 SharedArrayBuffer 中断（死循环 1 s 内返回）要求
+  `crossOriginIsolated`。缺这两个头时站点自动退化为 `worker.terminate()` 恢复
+  （8 s watchdog，实测 ~1.5 s 重建），功能不缺失——技术方案 §10.2 / §14。
+- **缓存不设 `immutable`**：产物文件名没有内容哈希（`index.html` 引的是
+  `assets/app.js`），换内核 commit 时同名文件内容会变；用 0/604800 秒 + ETag/304。
+- **Content-Encoding**：Cloudflare Pages 在边缘自动 Brotli，不使用 `.br` 旁路
+  文件；`/*.br` 规则把它按二进制附件下发，避免压缩字节被当正文。自托管时
+  （nginx `brotli_static on;` / Caddy `precompressed br` / 本仓库 `serve.py`）直接
+  回放这些 `.br`，这就是 `bytes:check` 换算线上字节的口径。
+
+部署步骤（Cloudflare Pages）：
+
+1. 本地或 CI 跑 `pixi run build && pixi run build:br`，确认 `pixi run bytes:check` 通过。
+2. Pages 项目 → Direct Upload：上传 `dist/`（或用 wrangler：
+   `npx wrangler pages deploy dist --project-name gg4py-gallery`）。
+3. 无需配置构建命令与输出目录（产物已构建好）；绑定自定义域后即可访问。
+4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin`
+   与 `Cross-Origin-Embedder-Policy: require-corp`，`crossOriginIsolated === true`。
+
+其他静态托管：把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走
+terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static` 的托管上生效。
+
 ## 实测数字（2026-12-02，本机 linux-64）
 
 | 指标 | 数字 |
 | --- | --- |
 | case / family | 532 / 58 |
-| `build:data` 耗时 | 13.3 s |
+| `build:data` 耗时 | 14.4 s |
+| `build:fonts`（含子集化） | 2.2 s（891 字符 → 889 码点） |
 | IR 合计 | **4,746,134 B**（532 个 cbor），与内核 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
 | 缩略图合计 | 5.22 MB（532 个 svg） |
-| `gallery.json` | 1.48 MB 原始 · 106.2 KB brotli |
-| 图库首屏传输 | **217.3 KB**（预算 500 KB） |
-| 编辑器 boot 传输 | **6,586.0 KB**（6.43 MB，预算 7 MB） |
-| `app.js` / `editor.js` / `app.css` | 92.4 KB · 457.8 KB · 34.4 KB（minified） |
+| `gallery.json` | 1.52 MB 原始 · 108,739 B brotli |
+| 图库首屏传输 | **443,447 B = 433.1 KB**（预算 500 KB） |
+| 编辑器 boot 传输 | **6,744,066 B = 6.43 MB**（预算 7 MB） |
+| `app.js` / `editor.js` / `app.css` | 93.3 KB · 457.8 KB · 39.8 KB（minified） |
 | `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |
-| 自托管字体 | 74.2 KB（Roboto + Roboto Mono latin woff2） |
+| 自托管字体 | 288.5 KB = Roboto 42.1 + Roboto Mono 32.0 + **CJK 子集 214.4** |
+| `parity`（全量） | **532/532 pass** · 17.1 s · 图差中位 0.52% / 最大 4.21%（阈值 5%） |
+| `parity:ci`（28 条） | 28/28 pass · 2.5 s · 中位 0.43% / 最大 1.68% |
 | 编辑器运行 | 9 例 digest 与 CPython 一致；死循环 1 s 中断、~1.0 s 恢复；无隔离时 8 s watchdog + ~1.5 s 重建 |
-| Playwright | `test:site` 24 passed；`test:editor` 6 passed |
+| Playwright | `test:site` 25 passed（54.7 s）；`test:editor` 6 passed（49.2 s） |
+| `pixi run check` | 全绿，1.5–2 分钟（build + 25 个站点用例 + 28 条对拍 + lint/tsc/pytest） |
+
+## 像素对拍（parity）
+
+`tests/parity.py` 的门禁口径：
+
+- 站点侧：Chromium 里跑站点 bundle 的渲染器（`window.gg4py.renderMarkup`），把
+  IR 渲染成 DOM SVG 后取回独立 SVG（白底）；
+- 参考侧：`.cache/thumb-ref/<case>.svg`——构建期从 `expected.svg` 复制的**未改写**
+  原件（不是 `dist/data/thumb`，那里的根节点宽高已改成 px，拿它当基准就是自证）；
+- 两侧过**同一个** resvg 光栅器后逐像素比较，单像素通道差 > 4/255 记为不同，
+  最大图差 ≤ 5%、平均差 ≤ 1% 才算通过。
+
+`parity:ci` 是固定种子（1078）的 28 条抽样 + 8 条锚点（中文文本、旋转文字、图例、
+渐变、位图、720pt 大图、分面），`parity` 是全量 532 条。
 
 ## 与原型对齐的口径
 
@@ -103,22 +274,25 @@ needs / code / ir / thumb`。
   （图库/详情/筛选/搜索/i18n/深链）、自托管字体、Playwright 门禁。
 - **Stage 2（已合入，`c49f291`）**：IR → DOM SVG 渲染器 + 像素对拍，详情改为现场
   渲染，全站 1 pt = 1 px。
-- **Stage 3（本分支）**：`build:runtime`（Pyodide 314.0.7 + `.pyc` 源码包）、
-  CodeMirror 6 编辑器、Pyodide worker、8 s / 60 s watchdog 与 SIGINT 中断、
+- **Stage 3（已合入，`11fd62f`）**：`build:runtime`（Pyodide 314.0.7 + `.pyc` 源码
+  包）、CodeMirror 6 编辑器、Pyodide worker、8 s / 60 s watchdog 与 SIGINT 中断、
   错误面与编辑持久化、`test:editor` 门禁。
-- Stage 4：字体子集、CI、部署。
+- **Stage 4（本分支）**：CJK 子集与三条 UI 字体栈、`.br` 预压缩与两条预算实测、
+  GitHub Actions 门禁、Cloudflare Pages `_headers` 与部署文档、README 实测数字。
 
 ## 仓库结构
 
 ```
-pixi.toml            唯一依赖与任务入口
-src/build/           构建期 Python（同步内核、gallery.json、IR、站点打包、门禁）
-src/site/            站点 TS/CSS（esbuild 打包成单一 ESM bundle）
-web/index.html       原型改写后的唯一页面
-web/fonts/           自托管 woff2（不依赖 Google Fonts CDN）
-tests/               Playwright 点测 + Python 单测 + 截图基线
-design/prototype/    第三方 UI 原型，原样保留（视觉契约）
-dist/                构建产物（gitignored）
+pixi.toml                 唯一依赖与任务入口
+.github/workflows/ci.yml  PR / main 门禁链
+src/build/                构建期 Python（同步内核、gallery.json、IR、字体、打包、预压缩、门禁）
+src/site/                 站点 TS/CSS（esbuild 打包成单一 ESM bundle）
+web/index.html            原型改写后的唯一页面
+web/_headers              静态托管的响应头（COOP/COEP、缓存）
+web/fonts/                自托管 woff2（不依赖 Google Fonts CDN）
+tests/                    Playwright 点测 + Python 单测 + 截图基线
+design/prototype/         第三方 UI 原型，原样保留（视觉契约）
+dist/                     构建产物（gitignored）
 ```
 
 > 仓库采用 **pixi first**：所有依赖、脚本、构建都在 `pixi.toml` 里声明。

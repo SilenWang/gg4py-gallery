@@ -15,6 +15,8 @@ playwright-report/
 
 # 构建期生成的字体常量（src/build/emit_fonts.py 从钉住的内核生成）
 src/site/render/fonts.generated.ts
+# 构建期生成的 CJK 子集 @font-face（unicode-range 随字形表变化，不入库）
+src/site/style/cjk.generated.css
 
 # Python
 __pycache__/

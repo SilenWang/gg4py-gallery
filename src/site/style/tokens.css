@@ -22,9 +22,14 @@
   --success: #188038;
   --warn: #f9ab00;
   --danger: #d93025;
-  --font-display: "Google Sans", Roboto, Arial, sans-serif;
-  --font-body: Roboto, Arial, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, Menlo, monospace;
+  /* 三条 UI 栈统一到同一份自托管字节：Roboto / Roboto Mono 是 latin 子集，
+   * "Noto Sans CJK SC" 是构建期生成的 CJK 子集（unicode-range 精确到用到的码点，
+   * 技术方案 §9/§11）。字族名与渲染器图内文本的字体栈（fonts.generated.ts 的
+   * DEFAULT_FONT_STACK）一致——全站只有这一份 CJK 字体。原型里的 "Google Sans"
+   * 从未被原型加载（它只引了 Roboto），去掉它不改变任何已渲染的字形。 */
+  --font-display: Roboto, "Noto Sans CJK SC", Arial, sans-serif;
+  --font-body: Roboto, "Noto Sans CJK SC", Arial, sans-serif;
+  --font-mono: "Roboto Mono", "Noto Sans CJK SC", ui-monospace, Menlo, monospace;
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;

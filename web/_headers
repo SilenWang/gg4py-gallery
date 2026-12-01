@@ -1,0 +1,43 @@
+# Cloudflare Pages / Netlify 共用语法（Cloudflare Pages 读 dist/_headers）。
+#
+# 本站要 crossOriginIsolated：Pyodide 的 SharedArrayBuffer 中断（普通死循环 1 s
+# 内返回）只在 COOP/COEP 下可用；缺这两个头时站点自动退化为 terminate 恢复
+# （技术方案 §10.2 / §14），功能不缺失。
+#
+# 缓存口径：产物文件名没有内容哈希（index.html 引的是 assets/app.js），所以
+# **不设 immutable**，只用短 TTL + ETag/304。换内核 commit 时同名文件内容会变，
+# long-lived immutable 会把老客户端钉在旧 bundle 上。
+
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/data/gallery.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=604800
+
+/data/ir/*
+  Cache-Control: public, max-age=3600
+
+/data/thumb/*
+  Cache-Control: public, max-age=3600
+
+/runtime/*
+  Cache-Control: public, max-age=604800
+
+# `.br` 旁路文件只为支持预压缩的静态服务器（nginx `brotli_static on` / Caddy
+# `precompressed br` / 本仓库的 serve.py）准备。Cloudflare Pages 在边缘动态
+# Brotli，不会用它们；这里显式禁掉直接访问，避免把压缩字节当正文下发。
+/*.br
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment
+  Cache-Control: public, max-age=604800

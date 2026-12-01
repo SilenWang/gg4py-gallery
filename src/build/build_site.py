@@ -35,11 +35,23 @@ def main() -> int:
     fonts.mkdir(parents=True, exist_ok=True)
 
     shutil.copyfile(WEB / "index.html", DIST / "index.html")
+    # 静态托管的响应头配置（COOP/COEP、缓存）：与 dist/ 一起发布，任意支持
+    # `_headers` 的托管（Cloudflare Pages / Netlify）直接生效。
+    shutil.copyfile(WEB / "_headers", DIST / "_headers")
     # worker 由浏览器按 `new URL("./worker.js", import.meta.url)` 直接加载：
     # 它是 module worker，esbuild 不打包它（否则 `import.meta.url` 与
     # `new Worker(...)` 的语义会被改写）。
     shutil.copyfile(WEB / "worker.js", assets / "worker.js")
     for font in sorted((WEB / "fonts").glob("*.woff2")):
+        shutil.copyfile(font, fonts / font.name)
+    # 构建期生成的 CJK 子集（build:fonts → .cache/fonts/）；入 dist 后就叫
+    # `fonts/noto-sans-cjk-sc-subset.woff2`，与 cjk.generated.css 的 URL 对应。
+    generated_fonts = ROOT / ".cache" / "fonts"
+    generated = sorted(generated_fonts.glob("*.woff2"))
+    if not generated:
+        print("缺少 CJK 子集：先跑 `pixi run build:fonts`", file=sys.stderr)
+        return 1
+    for font in generated:
         shutil.copyfile(font, fonts / font.name)
 
     run(

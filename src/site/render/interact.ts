@@ -166,7 +166,7 @@ function legendEntries(result: RenderResult): LegendEntry[] {
   for (const viewport of result.viewports) {
     const match = KEY_PATTERN.exec(viewport.name);
     if (match === null) continue;
-    const [, guide, indexText] = match;
+    const [, guide, indexText] = match as unknown as [string, string, string];
     const index = Number(indexText);
     const box = viewport.bbox;
     const members: RenderedLeaf[] = [];
