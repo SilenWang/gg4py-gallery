@@ -105,6 +105,7 @@ const ZH: Dict = {
   "detail.nextAria": "下一个示例",
   "detail.builtin": "内置数据",
   "detail.noGeom": "无几何对象",
+  "detail.chartError": "图形渲染失败，已回退缩略图：",
 
   "code.edit": "编辑",
   "code.cancel": "取消",
@@ -219,6 +220,7 @@ const EN: Dict = {
   "detail.nextAria": "Next example",
   "detail.builtin": "Built-in data",
   "detail.noGeom": "No geoms",
+  "detail.chartError": "Live render failed, showing the thumbnail:",
 
   "code.edit": "Edit",
   "code.cancel": "Cancel",

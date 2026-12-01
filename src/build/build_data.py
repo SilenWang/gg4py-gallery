@@ -6,8 +6,8 @@
 | 产物 | 口径 |
 | --- | --- |
 | `ir/<case>.cbor` | `ggcore.plotspec.build_scene` + `ggcore.ir.encode`（TableMetrics，与浏览器同一份度量） |
-| `thumb/<case>.svg` | `expected.svg` 原样复制（**只做索引**，不做像素断言） |
-| `gallery.json` | 元数据 + 编辑器源码 + IR/缩略图路径 |
+| `thumb/<case>.svg` | `expected.svg` 的副本，**根节点 `width`/`height` 由 pt 改写成 px**（1 pt = 1 px，技术方案 §9）；未改写的原件另存 `.cache/thumb-ref/` 供对拍 |
+| `gallery.json` | 元数据 + 编辑器源码 + IR/缩略图路径 + `size`（px，= IR 的 pt 尺寸） |
 
 任何一条产不出来就整体失败：532 条是硬口径，不允许静默少图。
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -31,6 +32,43 @@ from title_heads import TITLE_HEADS  # noqa: E402
 DIST = ROOT / "dist"
 DATA = DIST / "data"
 EXPECTED_CASES = 532
+#: 未改写的 `expected.svg` 副本（对拍参考）：`dist/data/thumb` 里的宽高已改成 px，
+#: 对拍若直接读它就变成「站点 SVG 和它自己的缩略图比」，门禁失去意义。
+THUMB_REF = ROOT / ".cache" / "thumb-ref"
+
+
+_ROOT_SIZE = re.compile(r"""width=['"](?P<w>[\d.]+)pt['"]\s+height=['"](?P<h>[\d.]+)pt['"]""")
+
+
+def rewrite_thumb_size(source: Path, target: Path, size: tuple[float, float]) -> None:
+    """把 svglite 参考图的根节点尺寸从 pt 改写成 px（1 pt = 1 px）。
+
+    只动根节点的 `width`/`height`：`viewBox` 仍是 pt 坐标，所以浏览器按
+    1 px = 1 用户单位渲染，内在尺寸与详情里现场渲染的 `<svg>` 完全一致
+    （issue「同一 case 在图库/详情尺寸一致」的验收口径）。
+
+    `size` 取 IR 的 `Scene.size`（构建期同一份几何），不解析字符串里的 pt 值：
+    两者本应相等，取 IR 是为了让不一致立刻暴露（下面会断言）。
+    """
+    payload = source.read_text(encoding="utf-8")
+    match = _ROOT_SIZE.search(payload)
+    if match is None:
+        raise ValueError(f"{source.name} 根节点没有 pt 尺寸")
+    declared = (float(match.group("w")), float(match.group("h")))
+    if any(abs(a - b) > 1e-6 for a, b in zip(declared, size, strict=True)):
+        raise ValueError(f"{source.name} 的 pt 尺寸 {declared} 与 IR 的 {size} 不一致")
+    width, height = (num(value) for value in size)
+    target.write_text(
+        payload[: match.start()]
+        + f"width='{width}px' height='{height}px'"
+        + payload[match.end() :],
+        encoding="utf-8",
+    )
+
+
+def num(value: float) -> str:
+    """整数值不带小数点（288 而不是 288.0）。"""
+    return str(int(value)) if float(value).is_integer() else f"{value:g}"
 
 
 def kernel_root() -> Path:
@@ -123,6 +161,9 @@ def main() -> int:
 
     ir_dir = DATA / "ir"
     thumb_dir = DATA / "thumb"
+    if THUMB_REF.exists():
+        shutil.rmtree(THUMB_REF)
+    THUMB_REF.mkdir(parents=True)
     for directory in (ir_dir, thumb_dir):
         if directory.exists():
             shutil.rmtree(directory)
@@ -154,7 +195,9 @@ def main() -> int:
             expected = case / "expected.svg"
             if not expected.is_file():
                 raise FileNotFoundError("expected.svg 缺失")
-            shutil.copyfile(expected, thumb_dir / f"{case.name}.svg")
+            shutil.copyfile(expected, THUMB_REF / f"{case.name}.svg")
+            size = (float(scene.size[0]), float(scene.size[1]))
+            rewrite_thumb_size(expected, thumb_dir / f"{case.name}.svg", size)
         except Exception as error:  # 单条失败也要报全，不能只报第一条
             failures.append(f"{case.name}: {type(error).__name__}: {error}")
             continue
@@ -175,6 +218,11 @@ def main() -> int:
                 "code": source,
                 "ir": f"data/ir/{case.name}.cbor",
                 "thumb": f"data/thumb/{case.name}.svg",
+                # px 内在尺寸 = IR 的 pt 尺寸：卡片 / 精选 / 详情占位都按它写
+                # `<img width height>`，与现场渲染的 `<svg>` 同一口径。
+                "size": [
+                    int(value) if float(value).is_integer() else float(value) for value in size
+                ],
                 "ci": bool(meta.get("ci", False)),
             }
         )
