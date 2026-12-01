@@ -5,8 +5,13 @@
   "type": "module",
   "description": "gg4py 图库：532 张图，点开即可改代码重新出图",
   "devDependencies": {
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
     "@playwright/test": "1.58.1",
-    "typescript": "5.9.3",
-    "@types/node": "22.19.1"
+    "@types/node": "22.19.1",
+    "codemirror": "6.0.2",
+    "typescript": "5.9.3"
   }
 }

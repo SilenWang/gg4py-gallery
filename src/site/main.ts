@@ -5,6 +5,7 @@
  */
 
 import { Detail, copyText, snackbar } from "./detail";
+import { installWasmBridge } from "./editor/bridge";
 import { Gallery, type GalleryElements } from "./gallery";
 import { initI18n, onLocaleChange, t } from "./i18n";
 import { renderToMarkup } from "./render";
@@ -112,6 +113,7 @@ function bindShortcutFocus(): void {
 
 async function main(): Promise<void> {
   initI18n();
+  installWasmBridge();
   bindAppBar();
   bindShortcutFocus();
   bindInstallCopy();
@@ -180,6 +182,25 @@ declare global {
     gg4py?: {
       renderMarkup(bytes: Uint8Array): { markup: string; width: number; height: number };
       plotScale(): number;
+    };
+    /** 原型兼容的运行时扩展点（技术方案 §10.4）。 */
+    GG4PY_WASM?: {
+      render(options: {
+        code: string;
+        exampleId?: string;
+        target?: HTMLElement | string | null;
+      }): Promise<{
+        ir: Uint8Array;
+        digest: string;
+        bytes: number;
+        nodes: number;
+        ms: number;
+        width: number | null;
+        height: number | null;
+        state: string;
+      }>;
+      stats(): { state: string; isolated: boolean; metrics: unknown };
+      reset(): void;
     };
   }
 }
