@@ -28,6 +28,11 @@ pixi run dev                 # http://127.0.0.1:8000/（COOP/COEP + br 回放）
 `gg4py` 是 public 仓库：`sync:gg4py` 走匿名 HTTPS 克隆，不需要 token；CI 里也
 不预置 `GG4PY_READ_TOKEN`（只有内核转私仓时才需要）。
 
+并行跑门禁时注意范围：**跨 checkout 互不干扰**（各自独立的 `.cache/`、`dist/` 与端口）；
+**同一 checkout 内请串行**——`build:data` 与 `build:site` 共用 `.cache/` 和 `dist/`，
+第二路会在 `shutil.rmtree(.cache/thumb-ref)` 上失败。工作区里每个任务各占一个 worktree，
+不受这条限制影响。
+
 ## 任务
 
 | 任务 | 作用 |
@@ -81,6 +86,10 @@ needs / code / ir / thumb`。
 就用登记的说法；未登记且含中文时退回家族的英文标签；`tail` 含中文时用 case id 的
 语义部分（去掉 `upstream-`、连字符换空格）。`build_data` 对每条结果断言不含 CJK，
 `tests/test_case_source.py` 对 532 条全量复验。
+
+`matrix-facet-polar-legend-right` 与 `matrix-facet-wrap-coord-polar` 的中英文标题完全
+相同，是内核 `meta.toml` 里两条 `title` 本身就一样，不是 `title_heads.py` 漏映射
+（54 条表项已覆盖全部「横排」变体）。
 
 ## 字体
 
@@ -218,6 +227,18 @@ CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿
 4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin`
    与 `Cross-Origin-Embedder-Policy: require-corp`，`crossOriginIsolated === true`。
 
+本地静态服务下复验 `.br` 回放（`pixi run dev`，端口以它打印的为准）：
+
+```bash
+curl -s -o /dev/null -D - -H 'Accept-Encoding: br' \
+  http://127.0.0.1:8000/assets/app.js | rg -i 'content-encoding|vary|cross-origin'
+```
+
+必须用 GET：`curl -I` 走 HEAD，而 `serve.py` 只实现了 `do_GET`，会看到未压缩的
+`Content-Length`（95,576 B）且没有 `Content-Encoding: br`，容易误判成预压缩没生效。
+期望输出 `Content-Encoding: br`、`Vary: Accept-Encoding` 与 COOP/COEP/CORP，
+`Content-Length: 27525`。
+
 其他静态托管：把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走
 terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static` 的托管上生效。
 
@@ -277,8 +298,9 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
 - **Stage 3（已合入，`11fd62f`）**：`build:runtime`（Pyodide 314.0.7 + `.pyc` 源码
   包）、CodeMirror 6 编辑器、Pyodide worker、8 s / 60 s watchdog 与 SIGINT 中断、
   错误面与编辑持久化、`test:editor` 门禁。
-- **Stage 4（本分支）**：CJK 子集与三条 UI 字体栈、`.br` 预压缩与两条预算实测、
-  GitHub Actions 门禁、Cloudflare Pages `_headers` 与部署文档、README 实测数字。
+- **Stage 4（已合入，`932670a`；文档回填后 main HEAD `c9c0e96`）**：CJK 子集与三条
+  UI 字体栈、`.br` 预压缩与两条预算实测、GitHub Actions 门禁、Cloudflare Pages
+  `_headers` 与部署文档、README 实测数字。
 
 ## 仓库结构
 
