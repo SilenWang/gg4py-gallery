@@ -28,6 +28,15 @@ async function search(page: Page, value: string): Promise<void> {
   await page.waitForTimeout(260);
 }
 
+const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+
+/** 532 张卡片的当前标题（语言切换后逐条比对用）。 */
+async function cardTitles(page: Page): Promise<string[]> {
+  return page
+    .locator(".card .card-body h3")
+    .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ""));
+}
+
 async function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() => {
     const doc = document.documentElement;
@@ -157,22 +166,34 @@ test.describe("图库", () => {
     await expect(page).not.toHaveURL(/case=/);
   });
 
-  test("zh / en 切换", async ({ page }) => {
+  test("zh / en 切换：英文标题不含中文", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
-    const title = page.locator(".card .card-body h3").first();
-    const zhTitle = await title.textContent();
+    const zhTitles = await cardTitles(page);
+    expect(zhTitles).toHaveLength(TOTAL_CASES);
+    expect(zhTitles.some((value) => CJK.test(value))).toBe(true);
 
     await page.locator("#lang-select").selectOption("en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".chip").first()).toContainText("All");
-    await expect(title).not.toHaveText(zhTitle ?? "");
     await expect(page.locator("#gallery-title")).toContainText("532");
+
+    // 审计的阻塞项：英文模式下 532 张卡的标题必须全部是英文（无 CJK）。
+    const enTitles = await cardTitles(page);
+    expect(enTitles).toHaveLength(TOTAL_CASES);
+    const leaked = enTitles.filter((value) => !value || CJK.test(value));
+    expect(leaked, `含中文的英文标题：${leaked.slice(0, 5).join(" | ")}`).toEqual([]);
+    expect(enTitles[0]).not.toBe(zhTitles[0]);
+
+    // 详情弹窗与族 chips 也要跟着切到英文。
+    await page.locator('.chip[data-cat="geom-point"]').scrollIntoViewIfNeeded();
+    await page.locator('.chip[data-cat="geom-point"]').click();
+    await expect(page.locator('.chip[data-cat="geom-point"]')).toContainText("Scatter");
 
     await page.locator("#lang-select").selectOption("zh");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    await expect(title).toHaveText(zhTitle ?? "");
+    expect(await cardTitles(page)).toEqual(zhTitles);
   });
 
   test("编辑与保存写入 localStorage", async ({ page }) => {

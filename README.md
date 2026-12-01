@@ -58,8 +58,13 @@ GG4PY_SRC=../gg4py pixi run build:data
    内联成自包含数据、补 contour 族的 `contourpy` 依赖；注释与空行保留。
 
 `gallery.json` 的每条包含 `id / family / title{zh,en} / desc / insight / geoms /
-needs / code / ir / thumb`。中文标题取 `meta.toml` 原文；英文标题能直译的部分保留，
-带中文的部分用 case 语义派生（不机器翻译）。
+needs / code / ir / thumb`。
+
+英文标题不做机器翻译，按三条规则派生：`head`（冒号前）命中
+`src/build/title_heads.py` 的 54 条人工术语表（`上游快照` → `Upstream snapshot`）
+就用登记的说法；未登记且含中文时退回家族的英文标签；`tail` 含中文时用 case id 的
+语义部分（去掉 `upstream-`、连字符换空格）。`build_data` 对每条结果断言不含 CJK，
+`tests/test_case_source.py` 对 532 条全量复验。
 
 ## 实测数字（2026-12-02，本机 linux-64）
 
@@ -67,13 +72,25 @@ needs / code / ir / thumb`。中文标题取 `meta.toml` 原文；英文标题�
 | --- | --- |
 | case / family | 532 / 58 |
 | `build:data` 耗时 | 13.3 s |
-| IR 合计 | 4.75 MB（532 个 cbor） |
+| IR 合计 | **4,746,134 B**（532 个 cbor），与内核 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
 | 缩略图合计 | 5.23 MB（532 个 svg） |
 | `gallery.json` | 1.51 MB 原始 · 105.7 KB brotli |
 | 图库首屏传输 | **198.3 KB**（预算 500 KB） |
 | `app.js` / `app.css` | 30.4 KB · 32.4 KB（minified） |
 | 自托管字体 | 74.2 KB（Roboto + Roboto Mono latin woff2） |
-| Playwright | 21 passed（9 视口 + 英文窄屏 + 截图基线 1440/1024/390） |
+| Playwright | 21 passed（9 视口 + 英文窄屏 + 532 条英文标题无 CJK + 截图基线 1440/1024/390） |
+
+## 与原型对齐的口径
+
+`design/prototype/` 是视觉契约，但它的图库是 10 条假数据 + 手绘 SVG，所以**不做
+逐像素对比**。对齐分两层：
+
+- **计算样式比对（人工口径）**：在 1440 / 1024 / 390 三个视口用 Playwright 量
+  `#hero-title` 字号、`.wrap` 最大宽与内边距、app bar 高度、`.filter-bar` 的
+  sticky top、`.gallery-grid` 的列宽、`.card` 圆角，逐项与原型相同；原型自身在
+  390 视口有 14 px 横向溢出，本站为 0。
+- **截图基线（回归口径）**：`tests/__screenshots__/home-*.png` 是本站自己的基线，
+  只用来防回归，不承担「与原型一致」的断言。
 
 ## 阶段状态
 

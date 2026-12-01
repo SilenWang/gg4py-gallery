@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import case_source  # noqa: E402
 from family_labels import FAMILY_LABELS, FEATURED  # noqa: E402
+from title_heads import TITLE_HEADS  # noqa: E402
 
 DIST = ROOT / "dist"
 DATA = DIST / "data"
@@ -39,12 +40,18 @@ def kernel_root() -> Path:
     return ROOT / ".cache" / "gg4py"
 
 
-def _titles(meta_title: str, case_id: str) -> tuple[dict[str, str], dict[str, str]]:
+def _titles(
+    meta_title: str, case_id: str, family_en: str
+) -> tuple[dict[str, str], dict[str, str]]:
     """meta.toml 只有一个标题（多数是「API：中文说明」）。拆成 zh/en 两组标题与简介。
 
-    - zh 用原文；
-    - en 能直译的部分（纯 ASCII 后缀）保留，带中文的后缀用 case id 的语义部分兜底，
-      不机器翻译、不编造。
+    英文标题的三条规则（不机器翻译）：
+
+    1. head 命中 `title_heads.TITLE_HEADS` 的术语表时用登记的说法；
+    2. 否则 head 含中文就退回家族的英文标签（`family_en`），纯 ASCII 原样保留；
+    3. tail 含中文就用 case id 的语义部分（去掉 `upstream-`、连字符换空格）。
+
+    结果保证不含 CJK —— `build_data` 生成每条 entry 时还会再断言一次。
     """
     raw = meta_title.strip()
     for sep in ("：", ":"):
@@ -56,18 +63,24 @@ def _titles(meta_title: str, case_id: str) -> tuple[dict[str, str], dict[str, st
 
     head, tail = head.strip(), tail.strip()
     slug = case_id.removeprefix("upstream-").replace("-", " ").replace("_", " ")
-    en_tail = tail if tail and not case_source.has_cjk(tail) else slug
+
+    head_en = TITLE_HEADS.get(head)
+    if head_en is None:
+        head_en = family_en if case_source.has_cjk(head) else head
+    tail_en = tail if tail and not case_source.has_cjk(tail) else slug
 
     if not head:
-        zh_title = en_title = raw
+        zh_title = raw
+        en_title = raw if not case_source.has_cjk(raw) else family_en
     elif not tail:
-        zh_title, en_title = raw, raw
+        zh_title = raw
+        en_title = head_en
     else:
         zh_title = f"{head}：{tail}"
-        en_title = f"{head}: {en_tail}"
+        en_title = f"{head_en}: {tail_en}"
 
     zh_desc = tail or raw
-    en_desc = en_tail or en_title
+    en_desc = tail_en or en_title
     return (
         {"zh": zh_title, "en": en_title},
         {"zh": zh_desc, "en": en_desc},
@@ -130,7 +143,10 @@ def main() -> int:
             needs = case_source.needs_for(source, family)
             geoms = case_source.geoms_for(source)
 
-            scene = build_scene(load_plot(case, metrics=metrics), metrics=metrics)
+            # 与内核 `tools/gates/pyodide/run_cases.py` 完全同口径：`load_plot` 不传
+            # metrics（部分 case 的 build() 自己决定要不要量文字），`build_scene` 传
+            # TableMetrics。多传一次 metrics 会让这些 case 走另一条分支，IR 差 1,720 B。
+            scene = build_scene(load_plot(case), metrics=metrics)
             payload = ir.encode(scene)
             (ir_dir / f"{case.name}.cbor").write_bytes(payload)
             ir_bytes += len(payload)
@@ -143,8 +159,10 @@ def main() -> int:
             failures.append(f"{case.name}: {type(error).__name__}: {error}")
             continue
 
-        title, desc = _titles(str(meta.get("title", case.name)), case.name)
         label = case_source.family_label(family, FAMILY_LABELS)
+        title, desc = _titles(str(meta.get("title", case.name)), case.name, label["en"])
+        if case_source.has_cjk(title["en"]):
+            raise RuntimeError(f"{case.name}: 英文标题仍含中文：{title['en']!r}")
         entries.append(
             {
                 "id": case.name,

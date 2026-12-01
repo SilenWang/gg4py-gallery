@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -19,6 +20,8 @@ KERNEL = ROOT / ".cache" / "gg4py"
 sys.path.insert(0, str(ROOT / "src" / "build"))
 
 import case_source  # noqa: E402
+
+CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 pytestmark = pytest.mark.skipif(
     not (KERNEL / "docs" / "cases").is_dir(),
@@ -104,14 +107,47 @@ def test_geoms_cover_syntax_and_spec_forms(fixtures) -> None:
 def test_titles_split_into_zh_and_en() -> None:
     import build_data  # noqa: PLC0415
 
-    title, desc = build_data._titles("geom_point：基础散点 + 分组着色", "geom-point-basic")
+    title, desc = build_data._titles(
+        "geom_point：基础散点 + 分组着色", "geom-point-basic", "Scatter"
+    )
     assert title["zh"] == "geom_point：基础散点 + 分组着色"
     assert title["en"].startswith("geom_point: ")
     assert title["en"].isascii()
     assert desc["zh"] == "基础散点 + 分组着色"
 
-    title, _ = build_data._titles("facet：grid r ~ c", "facet-grid-ab")
+    title, _ = build_data._titles("facet：grid r ~ c", "facet-grid-ab", "Facets")
     assert title["en"] == "facet: grid r ~ c"
+
+
+def test_title_head_table_covers_chinese_heads() -> None:
+    """54 个中文 head 都有登记；新 case 引入未登记 head 时这里会指出来。"""
+    from title_heads import TITLE_HEADS  # noqa: PLC0415
+
+    unregistered: list[str] = []
+    for case in cases():
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        raw = str(meta.get("title", "")).strip()
+        head = re.split("[：:]", raw, maxsplit=1)[0].strip()
+        if case_source.has_cjk(head) and head not in TITLE_HEADS:
+            unregistered.append(f"{case.name}: {head}")
+    assert not unregistered, "\n".join(unregistered)
+    assert all(not case_source.has_cjk(value) for value in TITLE_HEADS.values())
+
+
+def test_every_english_title_has_no_cjk() -> None:
+    """532/532 的 title.en 不含中文（审计的阻塞项，门禁化）。"""
+    import build_data  # noqa: PLC0415
+    from family_labels import FAMILY_LABELS  # noqa: PLC0415
+
+    offenders: list[str] = []
+    for case in cases():
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        family = str(meta.get("family", ""))
+        family_en = FAMILY_LABELS.get(family, {"en": family}).get("en", family)
+        title, _ = build_data._titles(str(meta.get("title", case.name)), case.name, family_en)
+        if CJK.search(title["en"]):
+            offenders.append(f"{case.name}: {title['en']!r}")
+    assert not offenders, "\n".join(offenders)
 
 
 def test_gallery_json_matches_kernel() -> None:
@@ -125,5 +161,7 @@ def test_gallery_json_matches_kernel() -> None:
     assert all(item["ir"].startswith("data/ir/") for item in data["cases"])
     assert all(item["thumb"].startswith("data/thumb/") for item in data["cases"])
     assert all(item["title"]["zh"] and item["title"]["en"] for item in data["cases"])
+    leaked = [item["id"] for item in data["cases"] if CJK.search(item["title"]["en"])]
+    assert not leaked, f"{len(leaked)} 条 title.en 含中文：{leaked[:10]}"
     assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 532
     assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 532
