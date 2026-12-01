@@ -13,6 +13,14 @@
 
 export type Point = [number, number];
 
+/** xspline 的四点窗口：固定 4 个点，函数内只用字面量下标。 */
+type Window = [Point, Point, Point, Point];
+
+/** 动态下标的集中收口：`windowPt` / `shapeList` 的长度已由入口检查保证。 */
+function at<T>(items: readonly T[], index: number): T {
+  return items[index] as T;
+}
+
 /** R 的 xspline 在 1200 ppi 的整数网格上算步长。 */
 const PT_TO_XFIG = 1200 / 72;
 const MAX_STEP = 0.2;
@@ -62,7 +70,7 @@ function blend(s1: number, s2: number, k: number, t: number): [number, number, n
   return [a0, a1, a2, a3];
 }
 
-function pointAt(window: Point[], s1: number, s2: number, k: number, t: number): Point {
+function pointAt(window: Window, s1: number, s2: number, k: number, t: number): Point {
   const [a0, a1, a2, a3] = blend(s1, s2, k, t);
   const total = a0 + a1 + a2 + a3;
   if (total === 0 || !Number.isFinite(total)) return window[1];
@@ -74,7 +82,7 @@ function pointAt(window: Point[], s1: number, s2: number, k: number, t: number):
 }
 
 function stepSize(
-  window: Point[],
+  window: Window,
   s1: number,
   s2: number,
   k: number,
@@ -103,7 +111,7 @@ function stepSize(
 
 function segment(
   out: Point[],
-  window: Point[],
+  window: Window,
   s1: number,
   s2: number,
   k: number,
@@ -151,52 +159,60 @@ export function xsplinePoints(
   const out: Point[] = [];
 
   if (!open) {
-    let window: Point[] = [windowPt[count - 1], windowPt[0], windowPt[1], windowPt[2]];
+    let window: Window = [at(windowPt, count - 1), at(windowPt, 0), at(windowPt, 1), at(windowPt, 2)];
     for (let k = 0; k < count; k++) {
       segment(
         out,
         window,
-        shapeList[k % count],
-        shapeList[(k + 1) % count],
+        at(shapeList, k % count),
+        at(shapeList, (k + 1) % count),
         k,
         precision,
         diagonal,
       );
       window = [
-        windowPt[k % count],
-        windowPt[(k + 1) % count],
-        windowPt[(k + 2) % count],
-        windowPt[(k + 3) % count],
+        at(windowPt, k % count),
+        at(windowPt, (k + 1) % count),
+        at(windowPt, (k + 2) % count),
+        at(windowPt, (k + 3) % count),
       ];
     }
   } else if (repEnds) {
-    let window: Point[] = [
-      windowPt[0],
-      windowPt[0],
-      windowPt[1],
-      count === 2 ? windowPt[1] : windowPt[2],
+    let window: Window = [
+      at(windowPt, 0),
+      at(windowPt, 0),
+      at(windowPt, 1),
+      count === 2 ? at(windowPt, 1) : at(windowPt, 2),
     ];
     let k = 0;
     for (;;) {
-      segment(out, window, shapeList[k], shapeList[k + 1], k, precision, diagonal);
+      segment(out, window, at(shapeList, k), at(shapeList, k + 1), k, precision, diagonal);
       if (k + 3 >= count) break;
-      window = [windowPt[k], windowPt[k + 1], windowPt[k + 2], windowPt[k + 3]];
+      window = [at(windowPt, k), at(windowPt, k + 1), at(windowPt, k + 2), at(windowPt, k + 3)];
       k += 1;
     }
     window = [
-      count === 2 ? windowPt[count - 2] : windowPt[count - 3],
-      windowPt[count - 2],
-      windowPt[count - 1],
-      windowPt[count - 1],
+      count === 2 ? at(windowPt, count - 2) : at(windowPt, count - 3),
+      at(windowPt, count - 2),
+      at(windowPt, count - 1),
+      at(windowPt, count - 1),
     ];
-    segment(out, window, shapeList[count - 2], shapeList[count - 1], k, precision, diagonal);
+    segment(out, window, at(shapeList, count - 2), at(shapeList, count - 1), k, precision, diagonal);
     out.push(window[3]);
   } else {
     for (let k = 0; k < count - 3; k++) {
-      const window = [windowPt[k], windowPt[k + 1], windowPt[k + 2], windowPt[k + 3]];
-      segment(out, window, shapeList[k], shapeList[k + 1], k, precision, diagonal);
+      const window: Window = [at(windowPt, k), at(windowPt, k + 1), at(windowPt, k + 2), at(windowPt, k + 3)];
+      segment(out, window, at(shapeList, k), at(shapeList, k + 1), k, precision, diagonal);
     }
-    out.push(pointAt(windowPt.slice(count - 4), shapeList[count - 3], shapeList[count - 2], count - 4, 1.0));
+    out.push(
+      pointAt(
+        windowPt.slice(count - 4) as Window,
+        at(shapeList, count - 3),
+        at(shapeList, count - 2),
+        count - 4,
+        1.0,
+      ),
+    );
   }
 
   return out.map(([x, y]) => [x / PT_TO_XFIG, y / PT_TO_XFIG]);

@@ -4,18 +4,19 @@
 
 | 资源 | 压缩口径 |
 | --- | --- |
-| `index.html` | brotli q11 |
-| `assets/app.css` / `assets/app.js` | brotli q11 |
-| `assets/fonts/*.woff2` | 已压缩，按原始字节 |
-| `data/gallery.json` | brotli q11 |
+| `index.html` | `.br` 预压缩产物（`build:br`，q11） |
+| `assets/app.css` / `assets/app.js` | 同上 |
+| `assets/fonts/*.woff2` | 已压缩，按原始字节（Roboto + CJK 子集） |
+| `data/gallery.json` | 同上（`.br`） |
 
 缩略图是 `loading="lazy"` 的（技术方案 §4.4），不计入首屏。
 
 编辑器 boot = 第一次点「运行」到 Pyodide 可用、Numpy 尚未加载时的字节：
 `dist/runtime/manifest.json` 里的运行时核心 + lock + `gg4py.tar`，加上按需
-`import()` 的 `assets/editor.js`（CodeMirror）与 worker。轮子按需加载，不计入。
+`import()` 的 `assets/editor.js` 与 worker。轮子按需加载，不计入。
 
-预算：首屏 500 KB / 编辑器 boot 7 MB；超出即失败，逐项打印明细。
+预算：首屏 500 KB / 编辑器 boot 7 MB；超出即失败，逐项打印明细。清单与
+`build:br` 共用 `src/build/wire.py`，两边不会各写一份。
 """
 
 from __future__ import annotations
@@ -24,15 +25,16 @@ import json
 import sys
 from pathlib import Path
 
-import brotli
-
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import wire  # noqa: E402
+
 DIST = ROOT / "dist"
 BUDGET = 500 * 1024
 EDITOR_BUDGET = 7 * 1024 * 1024
 RUNTIME_MANIFEST = DIST / "runtime" / "manifest.json"
 
-TEXT_ASSETS = ("index.html", "assets/app.css", "assets/app.js", "data/gallery.json")
 #: boot 到「Pyodide 可用」的运行时文件（与 build_runtime.py 的 BOOT_FILES 同一口径）。
 RUNTIME_BOOT_FILES = (
     "pyodide/pyodide.mjs",
@@ -42,8 +44,6 @@ RUNTIME_BOOT_FILES = (
     "pyodide/pyodide-lock.json",
     "gg4py.tar",
 )
-#: 编辑器额外按需加载的站点资产。
-EDITOR_ASSETS = ("assets/editor.js", "assets/worker.js")
 
 
 def runtime_boot_rows() -> list[tuple[str, int, int]]:
@@ -64,62 +64,74 @@ def runtime_boot_rows() -> list[tuple[str, int, int]]:
 
 def editor_boot_rows() -> list[tuple[str, int, int]]:
     rows = runtime_boot_rows()
-    for name in EDITOR_ASSETS:
+    missing = [name for name in wire.EDITOR_ASSETS if not (DIST / name).is_file()]
+    if missing:
+        raise SystemExit("缺少 " + ", ".join(missing) + "：先跑 `pixi run build:site`")
+    stale = [name for name in wire.EDITOR_ASSETS if not wire.br_path(DIST / name).is_file()]
+    if stale:
+        raise SystemExit("缺少预压缩产物 " + ", ".join(stale) + "：先跑 `pixi run build:br`")
+    for name in wire.EDITOR_ASSETS:
         path = DIST / name
-        if not path.is_file():
-            raise SystemExit(f"缺少 {name}：先跑 `pixi run build:site`")
-        rows.append((name, path.stat().st_size, wire_size(path)))
+        rows.append((name, path.stat().st_size, wire.wire_size(path)))
     return rows
 
 
-def wire_size(path: Path) -> int:
-    """线上字节：文本资源按 brotli q11 估算，预压缩过的字体按原大小。"""
-    if path.suffix == ".woff2":
-        return path.stat().st_size
-    return len(brotli.compress(path.read_bytes(), quality=11))
-
-
 def main() -> int:
-    missing = [name for name in TEXT_ASSETS if not (DIST / name).is_file()]
-    missing += [
-        str(path.relative_to(ROOT))
-        for path in sorted((DIST / "assets" / "fonts").glob("*.woff2"))
-        if not path.is_file()
+    problems: list[str] = []
+
+    first_screen = list(wire.FIRST_SCREEN) + [
+        f"{wire.FONT_DIR}/{path.name}" for path in sorted((DIST / wire.FONT_DIR).glob(wire.FONT_GLOB))
     ]
+    missing = [name for name in first_screen if not (DIST / name).is_file()]
     if missing:
         print("缺少产物：" + ", ".join(missing), file=sys.stderr)
         return 1
+    stale = [
+        name
+        for name in wire.FIRST_SCREEN
+        if not wire.br_path(DIST / name).is_file()
+    ]
+    if stale:
+        problems.append("缺少预压缩产物 " + ", ".join(stale) + "（先跑 `pixi run build:br`）")
 
     rows: list[tuple[str, int, int]] = []
-    for name in TEXT_ASSETS:
+    for name in wire.FIRST_SCREEN:
         path = DIST / name
-        rows.append((name, path.stat().st_size, wire_size(path)))
-    for path in sorted((DIST / "assets" / "fonts").glob("*.woff2")):
-        rows.append((f"assets/fonts/{path.name}", path.stat().st_size, path.stat().st_size))
+        rows.append((name, path.stat().st_size, wire.wire_size(path)))
+    for name in first_screen[len(wire.FIRST_SCREEN) :]:
+        path = DIST / name
+        rows.append((name, path.stat().st_size, path.stat().st_size))
 
     total_raw = sum(raw for _, raw, _ in rows)
-    total_wire = sum(wire for _, _, wire in rows)
+    total_wire = sum(wire_bytes for _, _, wire_bytes in rows)
 
-    print(f"{'资源':<34}{'原始':>10}{'线上':>10}")
-    for name, raw, wire in rows:
-        print(f"{name:<34}{raw / 1024:>9.1f}K{wire / 1024:>9.1f}K")
-    print(f"{'合计':<34}{total_raw / 1024:>9.1f}K{total_wire / 1024:>9.1f}K")
-    print(f"预算 {BUDGET / 1024:.0f} KB · {'通过' if total_wire <= BUDGET else '超出'}")
+    print(f"{'资源':<40}{'原始':>11}{'线上':>11}")
+    for name, raw, wire_bytes in rows:
+        print(f"{name:<40}{raw / 1024:>10.1f}K{wire_bytes / 1024:>10.1f}K")
+    print(f"{'合计':<40}{total_raw / 1024:>10.1f}K{total_wire / 1024:>10.1f}K")
+    print(
+        f"预算 {BUDGET / 1024:.0f} KB（{BUDGET} B）· "
+        f"实测 {total_wire} B · {'通过' if total_wire <= BUDGET else '超出'}"
+    )
 
     print()
     print("编辑器 boot（Pyodide 核心 + lock + gg4py.tar + CodeMirror + worker）")
     editor_rows = editor_boot_rows()
     editor_raw = sum(raw for _, raw, _ in editor_rows)
-    editor_wire = sum(wire for _, _, wire in editor_rows)
-    print(f"{'资源':<34}{'原始':>10}{'线上':>10}")
-    for name, raw, wire in editor_rows:
-        print(f"{name:<34}{raw / 1024:>9.1f}K{wire / 1024:>9.1f}K")
-    print(f"{'合计':<34}{editor_raw / 1024:>9.1f}K{editor_wire / 1024:>9.1f}K")
+    editor_wire = sum(wire_bytes for _, _, wire_bytes in editor_rows)
+    print(f"{'资源':<40}{'原始':>11}{'线上':>11}")
+    for name, raw, wire_bytes in editor_rows:
+        print(f"{name:<40}{raw / 1024:>10.1f}K{wire_bytes / 1024:>10.1f}K")
+    print(f"{'合计':<40}{editor_raw / 1024:>10.1f}K{editor_wire / 1024:>10.1f}K")
     print(
-        f"预算 {EDITOR_BUDGET / 1024 / 1024:.0f} MB · "
-        f"{'通过' if editor_wire <= EDITOR_BUDGET else '超出'}"
+        f"预算 {EDITOR_BUDGET / 1024 / 1024:.0f} MB（{EDITOR_BUDGET} B）· "
+        f"实测 {editor_wire} B · {'通过' if editor_wire <= EDITOR_BUDGET else '超出'}"
     )
 
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if problems:
+        return 1
     return 0 if total_wire <= BUDGET and editor_wire <= EDITOR_BUDGET else 1
 
 

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // 移植自内核 `web/viewer/src/` 的渲染器单独按 `true` 检查（Stage 4 收紧）。
+    // 内核自己的 tsconfig 没开这一项；这里开是因为它读的是 float32 缓冲，
+    // 下标越界在浏览器里是静默的 undefined（NaN 几何），比移植 diff 可读性更贵。
+    // 数量级：curves/render/ir/interact 共约 100 处，都是「长度已由入口检查
+    // 保证」的取值，用局部 `as` / 显式缓冲检查收口，不吞错误。
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src/site/render/**/*.ts"]
+}

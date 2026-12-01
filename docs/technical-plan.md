@@ -152,7 +152,9 @@ gg4py-gallery/
 - `pixi.toml` 记录 `GG4PY_REV`（完整 SHA），构建脚本只接受这个版本。
 - 构建期 `sync:gg4py` 把 `SilenWang/gg4py` 拉到 `.cache/gg4py`（gitignored）；
   本地可用 `GG4PY_SRC=../gg4py` 直接指定已检出的仓库。
-- CI 使用只读 token（`GG4PY_READ_TOKEN`）克隆私仓；不在仓库里提交内核副本。
+- `gg4py` 是 public 仓库：CI 与本地都走匿名 HTTPS 克隆，不需要 token；只有在
+  内核转私仓时才加只读 `GG4PY_READ_TOKEN`（当前 workflow 不预置）。
+- 不在仓库里提交内核副本。
 - 升级内核 = 改一行 SHA + 重跑 `parity` 全量；不一致就停在 PR 上。
 
 ## 8. 数据产线
@@ -190,8 +192,9 @@ gg4py-gallery/
 3. contour 类补 `needs = ["numpy", "contourpy"]`（静态扫描看不见懒加载）。
 4. 保留原始注释与空行；与 `docs/cases` 的差异必须可解释。
 
-缩略图口径：**`expected.svg` 只做索引**，不和详情页渲染做像素断言
-（两者实测差 2.3%–32.8%）。详情页一律显示现场渲染结果。
+缩略图口径：`dist/data/thumb/` 只用于图库占位与列表展示，**不参与像素断言**；
+像素对拍读 `.cache/thumb-ref/` 里未改写的 `expected.svg` 原件，与站点现场渲染的
+DOM SVG 过同一个 resvg 光栅器后比较（见 §12）。详情页一律显示现场渲染结果。
 
 ## 9. 渲染器
 
@@ -206,7 +209,13 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 ```
 
 - 全站统一 `1 pt = 1 px`（`--plot-scale: 1`），导出 PNG 同一倍数，图库/详情/编辑器一致。
-- 字体：图内文本用 CJK 子集（`unicode-range`），度量沿用 `TableMetrics`。
+- 字体：图内文本与三条 UI 栈（display / body / mono）共用一份自托管 CJK 子集
+  （`Noto Sans CJK SC`，889 码点 / 214.4 KB，`unicode-range` 精确到码点），度量沿用
+  `TableMetrics`；子集由全部 case 文本 + UI 文案收集字形，构建期断言无缺字。
+
+- 渲染器目录（`src/site/render/`）单独用 `tsconfig.render.json` 开
+  `noUncheckedIndexedAccess` 复查（`check` 里的 `tsc:render`），其余站点代码本来就按
+  `true` 写。
 - 已知差异：`TableMetrics` 与 `ShaperMetrics` 对 6/532 条 case 的 `text.width` 最多差
   11.83 pt，但位置漂移 ≤0.0025 pt；**不要用 `text.width` 做等价断言**。
 - 交互：本期只做悬停高亮与键盘可访问（SVG 自带 `<title>`），不做缩放/平移。
@@ -255,9 +264,10 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 
 | 指标 | 预算 | 门禁 |
 | --- | --- | --- |
-| 图库首屏传输（无字体浪费） | ≤ 500 KB | `bytes:check` |
+| 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 443,447 B） |
+| CJK 子集体积 | ≤ 400 KB | `build:fonts` + `tests/test_fonts.py`（实测 214.4 KB） |
 | 图库卡片总数 | 532 | `test:site` |
-| 编辑器 boot 传输 | ≤ 7 MB | `bytes:check` |
+| 编辑器 boot 传输 | ≤ 7 MB（7,340,032 B） | `bytes:check`（实测 6,744,066 B） |
 | warm 重跑 | ≤ 200 ms | `test:editor` |
 | 4G（9 Mbps/170 ms）首次运行 | ≤ 25 s（记录，不作硬门禁） | 手动 |
 | DOM SVG 对拍 | 0 fail，最大图差 ≤ 5% | `parity` |
@@ -266,10 +276,12 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 ## 12. 验收门禁
 
 ```bash
-pixi run check          # lint + 单测 + test:site + parity:ci + bytes:check
+pixi run check          # lint + tsc + tsc:render + pytest + test:site + parity:ci + bytes:check
 pixi run build          # 产出 dist/
+pixi run build:br       # 站点壳层 .br 预压缩（bytes:check / dev 依赖）
 pixi run test:editor    # 运行 / 超时 / 错误 / 保存
 pixi run parity         # 532 条全量（合入前一次）
+pixi run bytes:check    # 两条预算（内部先跑 build:br）
 ```
 
 每个 PR 必须贴：`pixi run check` 输出、关键数字（首屏字节、warm 耗时、对拍 pass 数）、
@@ -294,13 +306,15 @@ Stage 1–2 只依赖 gg4py 的构建期能力；Stage 3 才引入 Pyodide。
 | 强杀 worker 后重建慢 | 体验断档 | 预置「重建中」状态，缓存资产，目标 ≤3 s |
 | 静态托管不能设 COOP/COEP | 无法用 SAB 中断 | terminate 作为主策略，SAB 只做增强 |
 | 字体子集漏字（新增 case） | 图内豆腐块 | 子集由全部 case 的文本自动收集；构建期比对缺字 |
-| 私仓 CI 克隆 gg4py | 构建失败 | `GG4PY_READ_TOKEN`；本地 `GG4PY_SRC` 兜底 |
+| 内核转私仓后 CI 克隆失败 | 构建失败 | 当前 public 匿名克隆；转私仓时加只读 `GG4PY_READ_TOKEN`；本地 `GG4PY_SRC` 兜底 |
 | 缩略图与详情渲染不同 | 观感跳变 | 缩略图只做索引，详情必现场渲染；同一 case 尺寸一致 |
 | 用户写死循环/大内存 | 浏览器卡死 | watchdog + terminate；输出截断；IR 上限 |
 
 ## 15. 未决事项
 
-1. 部署账号与域名：Cloudflare Pages（私仓可连）或 GitHub Pages（需公开仓库）。
+1. ~~部署形态~~：已定——`dist/` + `_headers`（COOP/COEP、缓存、编码），
+   Cloudflare Pages Direct Upload 优先，任意静态托管可直接用 `dist/`；README「部署」
+   写了完整步骤与可复跑的验收。账号与域名仍需人工开通（不在代码仓库范围内）。
 2. 仓库可见性：当前 private，与 gg4py 一致；若要公开 demo，需确认内核代码暴露范围。
 3. 是否保留 `/editor` 独立全页路由：本期用详情弹窗内编辑，深链 `?case=`；
    若后续出现「大屏写作」需求再加路由。

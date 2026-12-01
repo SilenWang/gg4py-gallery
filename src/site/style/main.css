@@ -1,4 +1,6 @@
-/* 站点样式入口：token → 原型（视觉契约）→ 生产增量。顺序不能改。 */
+/* 站点样式入口：token → 生成的 CJK @font-face → 原型（视觉契约）→ 生产增量。
+ * 顺序不能改：@font-face 只用 unicode-range 声明码点，不覆盖原型的选择器。 */
 @import "./tokens.css";
+@import "./cjk.generated.css";
 @import "./prototype.css";
 @import "./site.css";

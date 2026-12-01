@@ -313,6 +313,41 @@ test.describe("图库", () => {
   });
 });
 
+test.describe("字体（自托管 + CJK 子集，技术方案 §9/§11）", () => {
+  test("三条 UI 栈都落到同一份自托管 CJK 子集，中文不出豆腐块", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const requested: string[] = [];
+    page.on("request", (request) => {
+      const url = request.url();
+      if (url.endsWith(".woff2")) requested.push(url.split("/").pop() ?? url);
+    });
+    await openGallery(page);
+    await page.evaluate(() => document.fonts.ready);
+
+    // 子集确实被下载，且不是那份 36 MB 的整包（整包不在 dist 里，这只是口径断言）。
+    expect(requested).toContain("noto-sans-cjk-sc-subset.woff2");
+    expect(requested).toContain("roboto-latin.woff2");
+
+    // display / body / mono 三条栈解析出来都指向同一份自托管字节。
+    const stacks = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return {
+        display: root.getPropertyValue("--font-display").trim(),
+        body: root.getPropertyValue("--font-body").trim(),
+        mono: root.getPropertyValue("--font-mono").trim(),
+        cjk: document.fonts.check('400 16px "Noto Sans CJK SC"', "图形语法"),
+        roboto: document.fonts.check('400 16px Roboto', "Gallery"),
+      };
+    });
+    for (const stack of [stacks.display, stacks.body, stacks.mono]) {
+      expect(stack).toContain('"Noto Sans CJK SC"');
+      expect(stack).not.toContain("Google Sans");
+    }
+    expect(stacks.cjk).toBe(true);
+    expect(stacks.roboto).toBe(true);
+  });
+});
+
 test.describe("截图基线（与 design/prototype 同一视觉系统）", () => {
   for (const viewport of [
     { name: "desktop-1440", width: 1440, height: 900 },

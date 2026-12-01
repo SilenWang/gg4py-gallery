@@ -4,7 +4,9 @@
 - 发送 COOP/COEP（stage 3 的 Pyodide 需要 `crossOriginIsolated`，本阶段先按生产口径）；
   `--no-isolation` 可关掉这三条头，用来验证「静态托管不能改响应头时靠 terminate
   恢复」（技术方案 §10.2 / §14）；
-- 若存在 `.br` 预压缩产物则回放（stage 4 生成，本阶段通常没有）；
+- 若存在 `.br` 预压缩产物（`build:br` / `build:runtime`）则按 `Accept-Encoding`
+  回放，并声明 `Content-Encoding: br` 与 `Vary: Accept-Encoding`——与 README
+  「部署」里写的最小静态服务口径一致；
 - 不做目录列表，`/` 落到 `index.html`，`?case=` 深链由前端处理。
 """
 
@@ -43,18 +45,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        # 同一 URL 有 identity / br 两种表示：所有响应都声明 Vary，缓存才不会混用。
+        self.send_header("Vary", "Accept-Encoding")
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def do_GET(self) -> None:  # noqa: N802
-        path = self.translate_path(self.path)
-        br = Path(path + ".br")
+        """`.br` 旁路文件的唯一回放规则（与 README「部署」的静态服务口径一致）。
+
+        请求带 `Accept-Encoding: br` 且同名 `.br` 存在时，发 `.br` 字节并声明
+        `Content-Encoding: br`；否则发原文件。两者都给 `Vary: Accept-Encoding`，
+        避免缓存把两种表示混在一起。
+        """
+        path = Path(self.translate_path(self.path))
+        if path.is_dir():
+            path = path / "index.html"
+        br = path.with_name(path.name + ".br")
         accepts = "br" in self.headers.get("Accept-Encoding", "")
-        if accepts and br.is_file() and not Path(path).is_file():
+        if path.is_file() and accepts and br.is_file():
             data = br.read_bytes()
             self.send_response(200)
             self.send_header("Content-Encoding", "br")
-            self.send_header("Content-Type", self.guess_type(str(Path(path))))
+            self.send_header("Content-Type", self.guess_type(str(path)))
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)

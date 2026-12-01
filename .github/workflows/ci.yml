@@ -1,0 +1,87 @@
+name: CI
+
+# 门禁链（与 README「CI」一节逐条对应）：
+#   setup-pixi → sync:gg4py → setup:node + Chromium → pixi run build → pixi run check
+# PR 上跑 `check`（内含 build / test:site / bytes:check / parity:ci / ruff+tsc+pytest）；
+# push 到 main 追加全量 `parity`（532 条）与 `test:editor`。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # serve.py 的访问日志在 CI 里没有用，关掉能让失败输出更短。
+  GALLERY_QUIET: "1"
+
+jobs:
+  check:
+    name: pixi run check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 pixi 环境（pixi.lock）
+        uses: prefix-dev/setup-pixi@v0
+        with:
+          pixi-version: v0.76.1
+          locked: true
+          cache: true
+
+      # gg4py 是 public 仓库：sync:gg4py 走匿名 HTTPS 克隆，不需要 token。
+      # 若将来内核转私仓，再在仓库里配置 GG4PY_READ_TOKEN 并让 clone URL 带上它；
+      # 现在不预置这个 secret，避免把一个用不到的权限写进流程。
+      - name: 缓存内核检出
+        uses: actions/cache@v4
+        with:
+          path: .cache/gg4py
+          key: gg4py-${{ hashFiles('pixi.toml') }}
+
+      - name: 同步内核（GG4PY_REV）
+        run: pixi run sync:gg4py
+
+      - name: 缓存 Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: .playwright-browsers
+          key: playwright-${{ hashFiles('package.json') }}
+
+      - name: node 依赖 + Chromium（含系统库）
+        run: |
+          pixi run setup:node
+          pixi run setup:browsers:ci
+
+      - name: 构建（data → site → runtime → 预压缩）
+        run: |
+          pixi run build
+          pixi run build:br
+
+      - name: 门禁（test:site / bytes:check / parity:ci / ruff / tsc / pytest）
+        run: pixi run check
+
+      # main 上的全量口径：28 条抽样换成 532 条，并把编辑器端到端也跑掉。
+      - name: 全量像素对拍（main）
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: pixi run parity
+
+      - name: 编辑器端到端（main）
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: pixi run test:editor
+
+      - name: 失败时留证据
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-failure-${{ github.run_id }}
+          path: |
+            test-results/
+            .cache/parity/
+          retention-days: 7
