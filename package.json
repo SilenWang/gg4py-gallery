@@ -1,0 +1,11 @@
+{
+  "name": "gg4py-gallery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "gg4py 图库：532 张图，点开即可改代码重新出图",
+  "devDependencies": {
+    "@playwright/test": "1.58.1",
+    "typescript": "5.9.3"
+  }
+}

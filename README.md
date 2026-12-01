@@ -9,11 +9,92 @@ gg4py 的展示站：浏览 532 张图，点开任意一张就能改代码、在
 技术方案见 [docs/technical-plan.md](docs/technical-plan.md)。
 第三方 UI 原型（视觉契约）见 [design/prototype/](design/prototype/)。
 
-## 开发
+## 快速开始
 
 ```bash
-pixi run dev        # 本地静态服务
-pixi run check      # 全部门禁
+pixi install                 # 依赖（python 3.12 / nodejs 22 / esbuild / brotli）
+pixi run setup:node          # npm 依赖（@playwright/test、typescript）
+pixi run sync:gg4py          # 拉内核到 .cache/gg4py 并检出 GG4PY_REV
+pixi run build               # 数据产线 + 站点打包 → dist/
+pixi run dev                 # http://127.0.0.1:8000/（COOP/COEP + br 回放）
+```
+
+`pixi run build` 之后 `dist/` 就是一个完整的静态站，任何静态托管都能直接发布。
+
+## 任务
+
+| 任务 | 作用 |
+| --- | --- |
+| `sync:gg4py` | 把 `SilenWang/gg4py` 检出到 `.cache/gg4py`，校验 `GG4PY_REV` |
+| `build:data` | `docs/cases/*/` → `dist/data/{gallery.json,ir/,thumb/}`，532 条硬口径 |
+| `build:site` | esbuild 打包 TS/CSS + 复制 HTML 与自托管字体 |
+| `build` | `build:data` → `build:site`，最后校验产物 |
+| `dev` | 本地静态服务（COOP/COEP、`.br` 回放） |
+| `test:site` | Playwright：9 视口、532 卡、筛选/搜索/深链、zh/en、截图基线 |
+| `bytes:check` | 图库首屏传输预算（≤ 500 KB） |
+| `check` | `build` + `test:site` + `bytes:check` + ruff / tsc / pytest |
+| `setup:node` / `setup:browsers` | npm 依赖；Chromium 装到仓库内 `.playwright-browsers/` |
+
+## 内核依赖
+
+`pixi.toml` 的 `GG4PY_REV` 是唯一接受的版本（当前
+`53fe6b850b9213ea4459d9ba28a5cafdb14f18ff`）。本地已有一份 gg4py 检出时可以：
+
+```bash
+GG4PY_SRC=../gg4py pixi run build:data
+```
+
+检出不在 `GG4PY_REV` 上会直接失败；开发期确实要跑别的版本时显式
+`GG4PY_ALLOW_DRIFT=1`（会打印警告）。本仓库不保存内核副本。
+
+## 数据产线
+
+`src/build/build_data.py` 对每条 case 做三件事（技术方案 §8）：
+
+1. `ggcore.plotspec.build_scene` + `ggcore.ir.encode` → `data/ir/<case>.cbor`；
+   度量用 `ggcore.metrics.fallback.TableMetrics`，与浏览器/ Pyodide 同一份口径。
+2. `expected.svg` 原样复制 → `data/thumb/<case>.svg`（缩略图只做索引，不做像素断言）。
+3. `plot.py` 改成编辑器源码：去掉 `sys.path` / `__file__` 引导、把 `_fixtures`
+   内联成自包含数据、补 contour 族的 `contourpy` 依赖；注释与空行保留。
+
+`gallery.json` 的每条包含 `id / family / title{zh,en} / desc / insight / geoms /
+needs / code / ir / thumb`。中文标题取 `meta.toml` 原文；英文标题能直译的部分保留，
+带中文的部分用 case 语义派生（不机器翻译）。
+
+## 实测数字（2026-12-02，本机 linux-64）
+
+| 指标 | 数字 |
+| --- | --- |
+| case / family | 532 / 58 |
+| `build:data` 耗时 | 13.3 s |
+| IR 合计 | 4.75 MB（532 个 cbor） |
+| 缩略图合计 | 5.23 MB（532 个 svg） |
+| `gallery.json` | 1.51 MB 原始 · 105.7 KB brotli |
+| 图库首屏传输 | **198.3 KB**（预算 500 KB） |
+| `app.js` / `app.css` | 30.4 KB · 32.4 KB（minified） |
+| 自托管字体 | 74.2 KB（Roboto + Roboto Mono latin woff2） |
+| Playwright | 21 passed（9 视口 + 英文窄屏 + 截图基线 1440/1024/390） |
+
+## 阶段状态
+
+- **Stage 1（本分支）**：仓库骨架、`pixi.toml`、数据产线、原型移植（图库/详情/
+  筛选/搜索/i18n/深链）、自托管字体、Playwright 门禁。详情页左侧用构建期缩略图，
+  「运行」按钮未接入（Stage 3）。
+- Stage 2：IR → DOM SVG 渲染器 + 像素对拍，详情改为现场渲染。
+- Stage 3：CodeMirror + Pyodide worker + 超时恢复。
+- Stage 4：字体子集、CI、部署。
+
+## 仓库结构
+
+```
+pixi.toml            唯一依赖与任务入口
+src/build/           构建期 Python（同步内核、gallery.json、IR、站点打包、门禁）
+src/site/            站点 TS/CSS（esbuild 打包成单一 ESM bundle）
+web/index.html       原型改写后的唯一页面
+web/fonts/           自托管 woff2（不依赖 Google Fonts CDN）
+tests/               Playwright 点测 + Python 单测 + 截图基线
+design/prototype/    第三方 UI 原型，原样保留（视觉契约）
+dist/                构建产物（gitignored）
 ```
 
 > 仓库采用 **pixi first**：所有依赖、脚本、构建都在 `pixi.toml` 里声明。

@@ -1,0 +1,462 @@
+/** 详情弹窗：左图右码、上一个/下一个、复制、编辑与保存（localStorage）。
+ *
+ * stage 1 的图是构建期缩略图；stage 2 把 `#d-chart` 换成 IR 现场渲染，右侧代码区
+ * 与本地存储契约不变。运行按钮在本阶段不出现（原型 HTML 里已移除）。
+ */
+
+import { highlight } from "./highlight";
+import { pick, t } from "./i18n";
+import type { GalleryCase } from "./types";
+
+const EDITS_KEY = "gg4py.gallery.edits.v1";
+
+export interface DetailOptions {
+  visible: () => GalleryCase[];
+  get: (id: string) => GalleryCase | undefined;
+  familyLabel: (family: string) => string;
+  onNavigate: (id: string | null) => void;
+}
+
+type StatusKind = "" | "ok" | "error";
+
+export class Detail {
+  private readonly dialog = document.getElementById("detail") as HTMLDialogElement;
+  private readonly dCat = document.getElementById("d-cat") as HTMLElement;
+  private readonly dTitle = document.getElementById("d-title") as HTMLElement;
+  private readonly dDesc = document.getElementById("d-desc") as HTMLElement;
+  private readonly dChart = document.getElementById("d-chart") as HTMLElement;
+  private readonly dLegend = document.getElementById("d-legend") as HTMLElement;
+  private readonly dInsight = document.getElementById("d-insight") as HTMLElement;
+  private readonly dData = document.getElementById("d-data") as HTMLElement;
+  private readonly dGeoms = document.getElementById("d-geoms") as HTMLElement;
+  private readonly dCode = document.getElementById("d-code") as HTMLElement;
+  private readonly dCopy = document.getElementById("d-copy") as HTMLButtonElement;
+  private readonly dIndex = document.getElementById("d-index") as HTMLElement;
+  private readonly dPrev = document.getElementById("d-prev") as HTMLButtonElement;
+  private readonly dNext = document.getElementById("d-next") as HTMLButtonElement;
+  private readonly dClose = document.getElementById("d-close") as HTMLButtonElement;
+  private readonly dEdit = document.getElementById("d-edit") as HTMLButtonElement;
+  private readonly dCodeView = document.getElementById("d-code-view") as HTMLElement;
+  private readonly dCodeEditor = document.getElementById("d-code-editor") as HTMLElement;
+  private readonly dHighlight = document.getElementById("d-highlight") as HTMLElement;
+  private readonly dHighlightPre = this.dHighlight.parentElement as HTMLElement;
+  private readonly dInput = document.getElementById("d-code-input") as HTMLTextAreaElement;
+  private readonly dStatus = document.getElementById("d-code-status") as HTMLElement;
+  private readonly dHint = document.getElementById("d-code-hint") as HTMLElement;
+  private readonly dBadge = document.getElementById("d-code-badge") as HTMLElement;
+  private readonly dCancel = document.getElementById("d-cancel") as HTMLButtonElement;
+  private readonly dSave = document.getElementById("d-save") as HTMLButtonElement;
+
+  private edits: Record<string, string> = this.loadEdits();
+  private currentId: string | null = null;
+  private trigger: HTMLElement | null = null;
+  private editingId: string | null = null;
+
+  constructor(private readonly options: DetailOptions) {
+    this.bind();
+  }
+
+  get isOpen(): boolean {
+    return this.dialog.open;
+  }
+
+  get current(): string | null {
+    return this.currentId;
+  }
+
+  open(id: string, trigger: HTMLElement | null = null): void {
+    const item = this.options.get(id);
+    if (!item) return;
+    this.currentId = id;
+    this.trigger = trigger;
+    this.fill(item);
+    if (!this.dialog.open) {
+      this.dialog.showModal();
+      document.body.classList.add("no-scroll");
+    }
+    this.resetScroll();
+    this.dClose.focus();
+    this.options.onNavigate(id);
+  }
+
+  close(): void {
+    if (this.dialog.open) this.dialog.close();
+  }
+
+  /** 语言切换后重绘当前详情（不动编辑状态）。 */
+  relocalize(): void {
+    if (!this.dialog.open || !this.currentId) return;
+    const item = this.options.get(this.currentId);
+    if (!item) return;
+    if (this.editingId) {
+      this.dHint.textContent = t("code.hint");
+      this.updateBadge(item);
+      return;
+    }
+    this.fill(item);
+  }
+
+  private resetScroll(): void {
+    const grid = this.dialog.querySelector<HTMLElement>(".detail-grid");
+    const left = this.dialog.querySelector<HTMLElement>(".detail-left");
+    const pre = this.dialog.querySelector<HTMLElement>(".detail-pre");
+    if (grid) grid.scrollTop = 0;
+    if (left) left.scrollTop = 0;
+    if (pre) {
+      pre.scrollTop = 0;
+      pre.scrollLeft = 0;
+    }
+  }
+
+  private fill(item: GalleryCase): void {
+    this.dCat.textContent = `${this.options.familyLabel(item.family)} · ${item.geoms[0] ?? item.family}`;
+    this.dTitle.textContent = pick(item.title);
+    this.dDesc.textContent = pick(item.desc);
+
+    const insight = pick(item.insight);
+    this.dInsight.textContent = insight;
+    this.dInsight.hidden = !insight;
+    this.dData.textContent = t("detail.builtin");
+
+    this.dGeoms.innerHTML = "";
+    const geoms = item.geoms.length ? item.geoms : [t("detail.noGeom")];
+    for (const geom of geoms) {
+      const code = document.createElement("code");
+      code.textContent = geom;
+      this.dGeoms.appendChild(code);
+    }
+
+    this.dLegend.hidden = true;
+    this.dLegend.innerHTML = "";
+
+    this.dChart.innerHTML = `<img class="chart-img" src="${item.thumb}" alt="" decoding="async" width="480" height="360">`;
+    this.showCodeView(item);
+
+    const list = this.options.visible();
+    let index = list.findIndex((entry) => entry.id === item.id);
+    if (index === -1) {
+      index = this.options.visible().findIndex((entry) => entry.id === item.id);
+    }
+    this.dIndex.textContent = `${index + 1} / ${list.length || this.options.visible().length}`;
+    this.dPrev.disabled = list.length < 2;
+    this.dNext.disabled = list.length < 2;
+  }
+
+  private codeFor(item: GalleryCase): string {
+    return this.edits[item.id] ?? item.code;
+  }
+
+  private loadEdits(): Record<string, string> {
+    try {
+      const raw = window.localStorage.getItem(EDITS_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private persistEdits(): void {
+    try {
+      window.localStorage.setItem(EDITS_KEY, JSON.stringify(this.edits));
+    } catch {
+      /* 配额满或被禁用时保存只生效到本次会话。 */
+    }
+  }
+
+  private setStatus(key: string | null, kind: StatusKind = ""): void {
+    if (!key) {
+      this.dStatus.hidden = true;
+      this.dStatus.textContent = "";
+      this.dStatus.className = "code-status";
+      return;
+    }
+    this.dStatus.hidden = false;
+    this.dStatus.textContent = t(key);
+    this.dStatus.className =
+      "code-status" + (kind === "ok" ? " is-ok" : kind === "error" ? " is-error" : "");
+  }
+
+  private updateBadge(item: GalleryCase): void {
+    this.dBadge.hidden = !this.edits[item.id];
+  }
+
+  private showCodeView(item: GalleryCase): void {
+    this.editingId = null;
+    this.dCodeView.hidden = false;
+    this.dCodeEditor.hidden = true;
+    this.dEdit.hidden = false;
+    this.dCopy.hidden = false;
+    this.dCancel.hidden = true;
+    this.dSave.hidden = true;
+    this.dHint.textContent = t("code.hintView");
+    this.dCode.innerHTML = highlight(this.codeFor(item));
+    const pre = this.dCode.parentElement;
+    if (pre) {
+      pre.scrollTop = 0;
+      pre.scrollLeft = 0;
+    }
+    this.dCopy.textContent = t("detail.copy");
+    this.dCopy.classList.remove("is-done");
+    this.updateBadge(item);
+    this.setStatus(null);
+  }
+
+  private enterEdit(): void {
+    const item = this.currentId ? this.options.get(this.currentId) : undefined;
+    if (!item) return;
+    this.editingId = item.id;
+    this.dInput.value = this.codeFor(item);
+    this.refreshHighlight();
+    this.dCodeView.hidden = true;
+    this.dCodeEditor.hidden = false;
+    this.dEdit.hidden = true;
+    this.dCopy.hidden = true;
+    this.dCancel.hidden = false;
+    this.dSave.hidden = false;
+    this.dHint.textContent = t("code.hint");
+    this.setStatus("code.status.editing");
+    this.dInput.scrollTop = 0;
+    this.dInput.scrollLeft = 0;
+    this.dInput.focus();
+    this.dInput.setSelectionRange(this.dInput.value.length, this.dInput.value.length);
+    this.syncScroll();
+  }
+
+  private cancelEdit(): void {
+    const item = this.currentId ? this.options.get(this.currentId) : undefined;
+    if (item) this.showCodeView(item);
+  }
+
+  private syncScroll(): void {
+    this.dHighlightPre.scrollTop = this.dInput.scrollTop;
+    this.dHighlightPre.scrollLeft = this.dInput.scrollLeft;
+  }
+
+  private refreshHighlight(): void {
+    this.dHighlight.innerHTML = highlight(this.dInput.value + "\n");
+    this.syncScroll();
+  }
+
+  private save(): void {
+    const item = this.currentId ? this.options.get(this.currentId) : undefined;
+    if (!item) return;
+    const code = this.dInput.value;
+    const check = checkStructure(code);
+    if (!check.ok) {
+      this.setStatus(check.key ?? "code.err.invalid", "error");
+      snackbar(t("code.snack.blocked"));
+      return;
+    }
+    this.setStatus("code.status.checking");
+    if (code === item.code) delete this.edits[item.id];
+    else this.edits[item.id] = code;
+    this.persistEdits();
+    this.showCodeView(item);
+    this.setStatus("code.status.saved", "ok");
+    snackbar(t("code.snack.saved"));
+  }
+
+  private navigate(step: number): void {
+    if (!this.dialog.open || !this.currentId) return;
+    const list = this.options.visible();
+    if (!list.length) return;
+    const index = list.findIndex((entry) => entry.id === this.currentId);
+    if (index === -1) return;
+    const next = list[(index + step + list.length) % list.length];
+    if (!next) return;
+    this.currentId = next.id;
+    this.fill(next);
+    this.resetScroll();
+    this.options.onNavigate(next.id);
+  }
+
+  private async copyCode(): Promise<void> {
+    const item = this.currentId ? this.options.get(this.currentId) : undefined;
+    if (!item) return;
+    const ok = await copyText(this.codeFor(item));
+    if (ok) {
+      this.dCopy.textContent = t("copy.done");
+      this.dCopy.classList.add("is-done");
+      window.setTimeout(() => {
+        this.dCopy.textContent = t("detail.copy");
+        this.dCopy.classList.remove("is-done");
+      }, 1700);
+      snackbar(t("copy.codeDone"));
+    } else {
+      snackbar(t("copy.failMsg"));
+    }
+  }
+
+  private bind(): void {
+    this.dPrev.addEventListener("click", () => this.navigate(-1));
+    this.dNext.addEventListener("click", () => this.navigate(1));
+    this.dClose.addEventListener("click", () => this.dialog.close());
+    this.dialog.addEventListener("click", (event) => {
+      if (event.target === this.dialog) this.dialog.close();
+    });
+    this.dialog.addEventListener("close", () => {
+      document.body.classList.remove("no-scroll");
+      this.currentId = null;
+      this.editingId = null;
+      this.options.onNavigate(null);
+      const trigger = this.trigger;
+      if (trigger && document.contains(trigger) && !trigger.closest("[hidden]")) {
+        trigger.focus();
+      } else {
+        this.dialog
+          .querySelector<HTMLElement>(".card:not([hidden]) .card-cover")
+          ?.focus();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!this.dialog.open || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      const target = event.target as HTMLElement | null;
+      const tag = (target?.tagName ?? "").toLowerCase();
+      if (tag === "input" || tag === "textarea") return;
+      if (target?.closest(".detail-right")) return;
+      event.preventDefault();
+      this.navigate(event.key === "ArrowRight" ? 1 : -1);
+    });
+
+    this.dEdit.addEventListener("click", () => this.enterEdit());
+    this.dCancel.addEventListener("click", () => this.cancelEdit());
+    this.dSave.addEventListener("click", () => this.save());
+    this.dCopy.addEventListener("click", () => void this.copyCode());
+    this.dInput.addEventListener("input", () => {
+      this.refreshHighlight();
+      this.setStatus("code.status.unsaved");
+    });
+    this.dInput.addEventListener("scroll", () => this.syncScroll());
+    this.dInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab" || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault();
+      const start = this.dInput.selectionStart;
+      const end = this.dInput.selectionEnd;
+      const value = this.dInput.value;
+      this.dInput.value = `${value.slice(0, start)}  ${value.slice(end)}`;
+      this.dInput.selectionStart = this.dInput.selectionEnd = start + 2;
+      this.refreshHighlight();
+      this.setStatus("code.status.unsaved");
+    });
+  }
+}
+
+/** 结构检查：括号配平、字符串闭合、存在绘图调用。忽略注释与字符串内容。 */
+export function checkStructure(code: string): {
+  ok: boolean;
+  key?: string;
+  token?: string;
+} {
+  if (!code.trim()) return { ok: false, key: "code.err.empty" };
+  const stack: string[] = [];
+  let quote: string | null = null;
+  let triple = false;
+  let i = 0;
+  while (i < code.length) {
+    const ch = code[i];
+    if (quote) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (triple) {
+        if (ch === quote && code.slice(i, i + 3) === quote.repeat(3)) {
+          quote = null;
+          triple = false;
+          i += 3;
+          continue;
+        }
+      } else if (ch === quote) {
+        quote = null;
+        i += 1;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === "#") {
+      while (i < code.length && code[i] !== "\n") i += 1;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      if (code.slice(i, i + 3) === ch.repeat(3)) {
+        quote = ch;
+        triple = true;
+        i += 3;
+        continue;
+      }
+      quote = ch;
+      triple = false;
+      i += 1;
+      continue;
+    }
+    if (ch === "(" || ch === "[" || ch === "{") {
+      stack.push(ch);
+      i += 1;
+      continue;
+    }
+    if (ch === ")" || ch === "]" || ch === "}") {
+      const pair = ch === ")" ? "(" : ch === "]" ? "[" : "{";
+      if (stack.pop() !== pair) return { ok: false, key: "code.err.brackets", token: ch };
+      i += 1;
+      continue;
+    }
+    i += 1;
+  }
+  if (quote) return { ok: false, key: "code.err.string" };
+  if (stack.length) {
+    return { ok: false, key: "code.err.brackets", token: stack[stack.length - 1] };
+  }
+  // 532 条 case 有三种形态：语法层 ggplot(...)、spec dict（"layers"）、裸 grob/gtable。
+  // 三者共同的锚点是 `build()`；新写的代码只要命中任一形态即可。
+  if (
+    !/(?:gg\.)?ggplot\s*\(|["']layers["']\s*:|["'](?:grob|gtable)["']\s*:|def\s+build\s*\(/.test(
+      code,
+    )
+  ) {
+    return { ok: false, key: "code.err.noPlot" };
+  }
+  return { ok: true };
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return legacyCopy(text);
+    }
+  }
+  return legacyCopy(text);
+}
+
+function legacyCopy(text: string): boolean {
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+let snackbarTimer: number | null = null;
+
+export function snackbar(message: string): void {
+  const node = document.getElementById("snackbar");
+  if (!node) return;
+  node.textContent = message;
+  node.classList.add("is-visible");
+  if (snackbarTimer) window.clearTimeout(snackbarTimer);
+  snackbarTimer = window.setTimeout(() => node.classList.remove("is-visible"), 2400);
+}
