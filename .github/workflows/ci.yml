@@ -24,7 +24,9 @@ env:
 jobs:
   check:
     name: pixi run check
-    runs-on: ubuntu-latest
+    # 钉 24.04：`ubuntu-latest` 已指向 26.04，Playwright 1.58 还不支持它的
+    # 系统库安装（`playwright install --with-deps` 直接失败）。
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

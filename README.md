@@ -152,6 +152,7 @@ data/gallery.json 1481.4K → 106.2K
 `.github/workflows/ci.yml`，PR 与 push 到 `main` 都跑。完整命令链：
 
 ```yaml
+# runs-on: ubuntu-24.04（ubuntu-latest 已是 26.04，Playwright 1.58 不支持其系统库安装）
 - uses: actions/checkout@v4
 - uses: prefix-dev/setup-pixi@v0        # pixi.lock，cache: true
 - uses: actions/cache@v4                # .cache/gg4py（key = hashFiles('pixi.toml')）
