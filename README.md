@@ -19,7 +19,7 @@ pixi run setup:node          # npm 依赖（@playwright/test、typescript）
 pixi run sync:gg4py          # 拉内核到 .cache/gg4py 并检出 GG4PY_REV
 pixi run build               # 数据产线 + 字体子集 + 站点打包 + 运行时 → dist/
 pixi run build:br            # 站点壳层资源的 .br 预压缩（bytes:check 与 dev 依赖它）
-pixi run dev                 # http://127.0.0.1:8000/（COOP/COEP + br 回放）
+pixi run dev                 # 本地静态服务（端口从 8000 起取第一个空闲的，看启动打印）
 ```
 
 `pixi run build` 之后 `dist/` 就是一个完整的静态站，任何静态托管都能直接发布
@@ -225,8 +225,9 @@ CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿
 5. 冒烟 `.br`（自托管时）——用 GET，不要用 `curl -I`：
 
    ```bash
+   PORT=<pixi run dev 打印的端口>   # serve.py 从 8000 起找空闲端口，被占会顺延
    curl -s -o /dev/null -D - -H 'Accept-Encoding: br' \
-     http://127.0.0.1:8000/assets/app.js
+     "http://127.0.0.1:$PORT/assets/app.js"
    ```
 
    应看到 `Content-Encoding: br`、`Content-Length: 27525`（即 26.9 KB 的 br 字节）
