@@ -1,0 +1,43 @@
+"""`pixi run check` 的收口：lint + 单测。
+
+`build` / `test:site` / `bytes:check` 已由 pixi 的 depends-on 跑过，这里不重复；
+只跑它们覆盖不到的静态检查与 Python 单测。
+
+    lint  = ruff（src/build、tests）+ tsc --noEmit（src/site、tests）
+    单测  = pytest tests/
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def step(name: str, command: list[str]) -> bool:
+    print(f"\n▶ {name}")
+    result = subprocess.run(command, cwd=ROOT)
+    if result.returncode != 0:
+        print(f"✘ {name} 失败（退出码 {result.returncode}）")
+        return False
+    print(f"✔ {name}")
+    return True
+
+
+def main() -> int:
+    checks = [
+        ("ruff", ["ruff", "check", "src/build", "tests"]),
+        ("tsc", ["node_modules/.bin/tsc", "--noEmit"]),
+        ("pytest", [sys.executable, "-m", "pytest", "-q", "tests"]),
+    ]
+    for name, command in checks:
+        if not step(name, command):
+            return 1
+    print("\n✔ check 全绿")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,167 @@
+"""数据产线的单测：编辑器源码转换、needs 推导、gallery.json 口径。
+
+这些断言都是 `pixi run build:data` 的契约（技术方案 §8）。跑之前需要
+`pixi run sync:gg4py`；没有内核检出时整组 skip，而不是假装通过。
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+KERNEL = ROOT / ".cache" / "gg4py"
+sys.path.insert(0, str(ROOT / "src" / "build"))
+
+import case_source  # noqa: E402
+
+CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+
+pytestmark = pytest.mark.skipif(
+    not (KERNEL / "docs" / "cases").is_dir(),
+    reason="没有内核检出：先跑 pixi run sync:gg4py",
+)
+
+
+def cases() -> list[Path]:
+    return sorted(
+        path
+        for path in (KERNEL / "docs" / "cases").iterdir()
+        if (path / "meta.toml").is_file()
+    )
+
+
+@pytest.fixture(scope="module")
+def fixtures():
+    return case_source.load_fixtures(KERNEL)
+
+
+def test_532_cases() -> None:
+    assert len(cases()) == 532
+
+
+def test_every_case_converts_without_local_dependencies(fixtures) -> None:
+    """532/532 可解析，且不再依赖 _fixtures / sys.path / __file__。"""
+    failures: list[str] = []
+    for case in cases():
+        try:
+            source, _ = case_source.editor_source(case, fixtures)
+            ast.parse(source)
+            compile(source, f"{case.name}.py", "exec")
+        except Exception as error:  # noqa: BLE001 - 要把所有失败一起报出来
+            failures.append(f"{case.name}: {type(error).__name__}: {error}")
+    assert not failures, "\n".join(failures)
+
+
+def test_conversion_is_deterministic(fixtures) -> None:
+    case = KERNEL / "docs" / "cases" / "geom-point-basic"
+    assert case_source.editor_source(case, fixtures) == case_source.editor_source(case, fixtures)
+
+
+def test_path_bootstrap_removed() -> None:
+    case = next(
+        path
+        for path in cases()
+        if "sys.path.insert" in (path / "plot.py").read_text(encoding="utf-8")
+    )
+    source, _ = case_source.editor_source(case, case_source.load_fixtures(KERNEL))
+    assert "sys.path" not in source
+    assert "__file__" not in source
+    ast.parse(source)
+
+
+def test_fixtures_inlined() -> None:
+    case = KERNEL / "docs" / "cases" / "upstream-guide-axis-capped-ends"
+    source, used = case_source.editor_source(case, case_source.load_fixtures(KERNEL))
+    assert "mtcars" in used
+    assert "_fixtures" not in source
+    assert "mtcars = {" in source
+    ast.parse(source)
+
+
+def test_needs_always_include_numpy_and_contour_cases_include_contourpy(fixtures) -> None:
+    for case in cases():
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        source, _ = case_source.editor_source(case, fixtures)
+        needs = case_source.needs_for(source, str(meta.get("family", "")))
+        assert needs[0] == "numpy", case.name
+        if "contour" in str(meta.get("family", "")):
+            assert "contourpy" in needs, case.name
+
+
+def test_geoms_cover_syntax_and_spec_forms(fixtures) -> None:
+    syntax = case_source.geoms_for("p = ggplot(d) + geom_point() + geom_line()")
+    assert syntax == ["geom_point", "geom_line"]
+
+    spec_case = KERNEL / "docs" / "cases" / "geom-point-basic"
+    source, _ = case_source.editor_source(spec_case, fixtures)
+    assert case_source.geoms_for(source) == ["geom_point"]
+
+
+def test_titles_split_into_zh_and_en() -> None:
+    import build_data  # noqa: PLC0415
+
+    title, desc = build_data._titles(
+        "geom_point：基础散点 + 分组着色", "geom-point-basic", "Scatter"
+    )
+    assert title["zh"] == "geom_point：基础散点 + 分组着色"
+    assert title["en"].startswith("geom_point: ")
+    assert title["en"].isascii()
+    assert desc["zh"] == "基础散点 + 分组着色"
+
+    title, _ = build_data._titles("facet：grid r ~ c", "facet-grid-ab", "Facets")
+    assert title["en"] == "facet: grid r ~ c"
+
+
+def test_title_head_table_covers_chinese_heads() -> None:
+    """54 个中文 head 都有登记；新 case 引入未登记 head 时这里会指出来。"""
+    from title_heads import TITLE_HEADS  # noqa: PLC0415
+
+    unregistered: list[str] = []
+    for case in cases():
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        raw = str(meta.get("title", "")).strip()
+        head = re.split("[：:]", raw, maxsplit=1)[0].strip()
+        if case_source.has_cjk(head) and head not in TITLE_HEADS:
+            unregistered.append(f"{case.name}: {head}")
+    assert not unregistered, "\n".join(unregistered)
+    assert all(not case_source.has_cjk(value) for value in TITLE_HEADS.values())
+
+
+def test_every_english_title_has_no_cjk() -> None:
+    """532/532 的 title.en 不含中文（审计的阻塞项，门禁化）。"""
+    import build_data  # noqa: PLC0415
+    from family_labels import FAMILY_LABELS  # noqa: PLC0415
+
+    offenders: list[str] = []
+    for case in cases():
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        family = str(meta.get("family", ""))
+        family_en = FAMILY_LABELS.get(family, {"en": family}).get("en", family)
+        title, _ = build_data._titles(str(meta.get("title", case.name)), case.name, family_en)
+        if CJK.search(title["en"]):
+            offenders.append(f"{case.name}: {title['en']!r}")
+    assert not offenders, "\n".join(offenders)
+
+
+def test_gallery_json_matches_kernel() -> None:
+    gallery = ROOT / "dist" / "data" / "gallery.json"
+    if not gallery.is_file():
+        pytest.skip("还没有 dist：先跑 pixi run build:data")
+    data = json.loads(gallery.read_text(encoding="utf-8"))
+    assert len(data["cases"]) == 532
+    assert len(data["families"]) == 58
+    assert len({item["id"] for item in data["cases"]}) == 532
+    assert all(item["ir"].startswith("data/ir/") for item in data["cases"])
+    assert all(item["thumb"].startswith("data/thumb/") for item in data["cases"])
+    assert all(item["title"]["zh"] and item["title"]["en"] for item in data["cases"])
+    leaked = [item["id"] for item in data["cases"] if CJK.search(item["title"]["en"])]
+    assert not leaked, f"{len(leaked)} 条 title.en 含中文：{leaked[:10]}"
+    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 532
+    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 532

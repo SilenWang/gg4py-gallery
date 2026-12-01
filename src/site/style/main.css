@@ -1,0 +1,4 @@
+/* 站点样式入口：token → 原型（视觉契约）→ 生产增量。顺序不能改。 */
+@import "./tokens.css";
+@import "./prototype.css";
+@import "./site.css";

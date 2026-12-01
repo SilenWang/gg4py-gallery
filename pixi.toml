@@ -1,0 +1,82 @@
+[workspace]
+channels = ["conda-forge"]
+name = "gg4py-gallery"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+# ---------------------------------------------------------------------------
+# gg4py-gallery —— 532 张 gg4py 图的静态展示站。
+#
+# 唯一依赖与任务入口：`pixi run <task>`。没有 requirements.txt / package-lock.json；
+# 锁文件只有 pixi 自己生成的 `pixi.lock`。
+#
+# 目录约定（见 docs/technical-plan.md §6）：
+#   src/build/   构建期 Python：同步内核、gallery.json、IR、缩略图、字体
+#   src/site/    站点 TS/CSS（esbuild 打包）
+#   web/         index.html（原型改写）
+#   tests/       Playwright 端到端
+#   dist/        构建产物（gitignored）
+#   .cache/      内核检出与中间产物（gitignored）
+# ---------------------------------------------------------------------------
+
+[dependencies]
+python = "3.12.*"
+nodejs = "22.*"
+esbuild = ">=0.25,<0.29"
+
+[pypi-dependencies]
+# 内核 gg4py 的运行期依赖（ggcore 只用 numpy；IR 是规范 CBOR；contour 族按需）。
+# **精确**钉到内核 pixi.lock 的版本（53fe6b85）：numpy 的 float32 结果与 cbor2 的
+# 浮点编码都会影响 IR 字节，浮动区间会让「同一份 IR」在两端不同。升级内核时一起改。
+numpy = "==2.5.4"
+cbor2 = "==6.1.5"
+contourpy = "==1.3.3"
+# 构建期预压缩（bytes:check 用同一实现换算线上字节）。
+brotli = ">=1.1,<2"
+
+[feature.dev.pypi-dependencies]
+ruff = ">=0.14,<1"
+pytest = ">=8.4,<10"
+
+[feature.dev.tasks]
+lint-py = "ruff check src/build tests"
+test-py = "python -m pytest -q tests"
+
+# Playwright 走 node 侧（package.json 的 `@playwright/test`）：pypi 的 playwright
+# 自带 node 驱动需要系统 libatomic，而 conda 环境不保证有；npm 的 CLI 用的是
+# pixi 管理的 nodejs，浏览器也由它安装。任务名与调用仍然只在 pixi.toml 里。
+
+[environments]
+default = { features = ["dev"], solve-group = "default" }
+
+[activation.env]
+# 内核钉版本：构建脚本只接受这个 commit（docs/technical-plan.md §7）。
+GG4PY_REV = "53fe6b850b9213ea4459d9ba28a5cafdb14f18ff"
+GG4PY_REPO = "https://github.com/SilenWang/gg4py"
+# 站点产物根；脚本与测试都读它，避免各处硬编码。
+GALLERY_DIST = "dist"
+# Playwright 的浏览器与 node 依赖都放进仓库目录，保持 $HOME 干净。
+PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
+
+[tasks]
+# --- 环境准备 ---------------------------------------------------------------
+"setup:browsers" = { cmd = "node_modules/.bin/playwright install chromium", depends-on = ["setup:node"] }
+"setup:node" = "npm install --no-package-lock --no-fund --no-audit"
+
+# --- 数据产线 ---------------------------------------------------------------
+# 把 gg4py 拉到 `.cache/gg4py` 并检出 GG4PY_REV；本地可用 GG4PY_SRC 指向已有检出。
+"sync:gg4py" = "python src/build/sync_gg4py.py"
+# docs/cases/*/ → dist/data/{ir,thumb,gallery.json}；532 条口径不对就直接失败。
+"build:data" = { cmd = "python src/build/build_data.py", depends-on = ["sync:gg4py"] }
+
+# --- 站点 -------------------------------------------------------------------
+# 原型 CSS/token + esbuild 打包 TS（单一 ESM bundle），字体与静态资源同源复制。
+"build:site" = "python src/build/build_site.py"
+build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site"] }
+# 本地静态服务：COOP/COEP + br 回放（stage 3 的 Pyodide 需要，本阶段同样口径）。
+dev = { cmd = "python src/build/serve.py", depends-on = ["build"] }
+
+# --- 门禁 -------------------------------------------------------------------
+"test:site" = { cmd = "node_modules/.bin/playwright test -c tests/playwright.config.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
+"bytes:check" = "python src/build/bytes_check.py"
+check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "bytes:check"] }

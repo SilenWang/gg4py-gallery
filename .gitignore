@@ -1,0 +1,19 @@
+# pixi 环境
+.pixi/
+
+# 内核检出与构建中间产物（docs/technical-plan.md §7）
+.cache/
+
+# 站点产物
+dist/
+
+# node 依赖与 Playwright
+node_modules/
+.playwright-browsers/
+test-results/
+playwright-report/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/

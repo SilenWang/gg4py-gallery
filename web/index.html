@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gg4py 图库 — 图形语法的样例集</title>
+<meta name="description" content="gg4py 的样例图库：532 张图，532 段可直接运行的代码。按类别浏览，打开任意示例查看完整实现。">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a73e8'/%3E%3Cpath d='M8 24V9M8 24h16' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cx='14' cy='18' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='13' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='23' cy='19' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<a class="skip-link" href="#gallery" data-i18n="skip">跳到图库</a>
+
+<header class="app-bar">
+  <div class="wrap app-bar__inner">
+    <a class="brand" href="#top" aria-label="gg4py 图库首页" data-i18n-aria="brand.aria">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M7 25V7M7 25h19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="14" cy="18.5" r="2.5" fill="var(--accent)"/>
+        <circle cx="19" cy="13" r="2.5" fill="var(--accent)"/>
+        <circle cx="23.5" cy="19" r="2.5" fill="var(--accent)"/>
+      </svg>
+      <span class="brand-name">gg4py<span class="brand-sub">gallery</span></span>
+    </a>
+
+    <nav class="app-nav" aria-label="主导航">
+      <a href="#gallery" data-i18n="nav.gallery">图库</a>
+      <a href="#idea" data-i18n="nav.idea">理念</a>
+      <a href="#install" data-i18n="nav.install">安装</a>
+    </nav>
+
+    <div class="app-actions">
+      <label class="lang-switch">
+        <svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.92 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8 8 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8 8 0 0 1 0 4h-3.38z"/></svg>
+        <select id="lang-select" class="lang-select" data-lang-select aria-label="语言" data-i18n-aria="lang.label"></select>
+      </label>
+      <a class="btn btn-text app-cta" href="#install" data-i18n="nav.cta">开始使用</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">GG4PY · 样例图库</span></p>
+      <h1 id="hero-title" data-i18n-html="hero.titleHtml">用 Python<br>重实现<span class="mark">图形语法</span>。</h1>
+      <p class="lead" data-i18n="hero.lead">gg4py 是 ggplot2 4.0.3 图形语法的 Python 重实现：自有 IR、自有渲染器，核心只依赖 numpy。下面每一张图，都附有可以直接运行的代码。</p>
+
+      <div class="install" id="install">
+        <div class="install-cmd">
+          <span class="install-prompt" aria-hidden="true">$</span>
+          <code id="install-code">pip install gg4py</code>
+        </div>
+        <button class="copy-btn" id="copy-install" type="button" aria-label="复制安装命令" data-i18n-aria="copy.installAria" data-i18n="copy.install">复制</button>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#gallery" data-i18n="hero.browse">浏览图库</a>
+        <a class="btn btn-secondary" href="#idea" data-i18n="hero.philosophy">设计理念</a>
+      </div>
+
+      <dl class="hero-stats">
+        <div class="tile"><dt data-i18n="stat.examples">示例</dt><dd data-stat="examples">532</dd></div>
+        <div class="tile"><dt data-i18n="stat.families">族</dt><dd data-stat="families">58</dd></div>
+        <div class="tile"><dt data-i18n="stat.geoms">几何对象</dt><dd data-stat="geoms">—</dd></div>
+        <div class="tile"><dt data-i18n="stat.charts">图表</dt><dd data-stat="charts">532</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-viz">
+      <article class="feature">
+        <button class="card-cover" type="button" data-open="geom-point-basic" aria-label="查看精选示例的完整代码"></button>
+        <div class="feature-top">
+          <span class="feature-tag" data-i18n="feature.tag">精选示例</span>
+          <span class="micro" data-i18n="feature.micro">散点图 / SCATTER</span>
+        </div>
+        <div class="feature-chart" data-feature-chart></div>
+        <div class="feature-foot">
+          <div class="feature-caption">
+            <h2 data-feature-field="title">散点图</h2>
+            <p data-feature-field="desc" data-i18n="feature.desc">按物种着色，三个簇几乎自动分开。</p>
+          </div>
+          <div class="feature-actions">
+            <code class="micro-tag" data-feature-field="geom">geom_point</code>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="gallery.eyebrow">图表图库</span></p>
+          <h2 id="gallery-title" data-i18n="gallery.title">532 张图，一套语法</h2>
+        </div>
+        <p class="section-note" data-i18n="gallery.note">按族浏览。点击任意卡片，查看放大的图形、说明与完整代码。</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="wrap filter-inner">
+        <div class="filter-left">
+          <div class="chips" id="chips" role="group" aria-label="按族筛选" data-i18n-aria="filter.aria"></div>
+        </div>
+        <div class="filter-right">
+          <span class="result-count" id="count" aria-live="polite"></span>
+          <label class="search-field">
+            <span class="search-label" data-i18n="search.label">搜索示例</span>
+            <input id="q" type="search" placeholder=" " autocomplete="off">
+            <svg class="od-icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="gallery-grid" id="grid">
+        <p class="gallery-state" id="gallery-state" data-i18n="gallery.loading">正在加载 532 张图…</p>
+      </div>
+
+      <div class="empty" id="empty" hidden>
+        <p class="empty-title" data-i18n="empty.title">没有匹配的示例</p>
+        <p class="empty-text" data-i18n="empty.text">换一个关键词，或清除筛选后重新浏览。</p>
+        <button class="btn btn-secondary" id="clear-filters" type="button" data-i18n="empty.clear">清除筛选</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="idea" id="idea" aria-labelledby="idea-title">
+    <div class="wrap">
+      <div class="idea-grid">
+        <div class="idea-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="idea.eyebrow">为什么是 gg4py</span></p>
+          <h2 id="idea-title" data-i18n="idea.title">重实现，而不是封装。</h2>
+          <p class="lead" data-i18n="idea.lead">gg4py 以 ggplot2 4.0.3 的图形语法为参照，从零实现语法核心、IR 与渲染器，并以 311 份上游 SVG 快照逐像素校准。它不是 matplotlib 或 plotnine 的外壳——核心只依赖 numpy。</p>
+
+          <ol class="principles">
+            <li>
+              <span class="principle-no">01</span>
+              <div>
+                <h3 data-i18n="principle.1.title">从零实现的语法核心</h3>
+                <p data-i18n-html="principle.1.pHtml"><code>aes</code>、统计变换、几何对象、标度、坐标与分面由纯 Python + numpy 实现，不依赖 pandas 或任何绘图库。</p>
+              </div>
+            </li>
+            <li>
+              <span class="principle-no">02</span>
+              <div>
+                <h3 data-i18n="principle.2.title">一份 IR，多种渲染器</h3>
+                <p data-i18n="principle.2.p">解析后的几何写入 float32 缓冲与规范 CBOR，成为核心与渲染器之间唯一的交接；桌面交给 skia，浏览器交给 DOM SVG。</p>
+              </div>
+            </li>
+            <li>
+              <span class="principle-no">03</span>
+              <div>
+                <h3 data-i18n="principle.3.title">在浏览器里直接运行</h3>
+                <p data-i18n="principle.3.p">语法核心可在 Pyodide 中运行，配合 CodeMirror 与 DOM SVG，构成无需后端的在线编辑器。</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="idea-actions">
+            <a class="btn btn-secondary" href="https://github.com/SilenWang/gg4py" target="_blank" rel="noopener">
+              <span data-i18n="idea.github">在 GitHub 查看 gg4py</span>
+              <svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="idea-code">
+          <div class="code-head">
+            <span class="code-lang" data-i18n="idea.codeLang">最小示例</span>
+            <span class="micro">python</span>
+          </div>
+          <pre class="code-block idea-pre"><code><span class="tok-kw">import</span> gg4py <span class="tok-kw">as</span> gg
+<span class="tok-kw">from</span> gg4py.data <span class="tok-kw">import</span> penguins
+
+<span class="tok-fn">gg.ggplot</span>(
+    penguins,
+    <span class="tok-fn">gg.aes</span>(x<span class="tok-pun">=</span><span class="tok-str">"bill_mm"</span>, y<span class="tok-pun">=</span><span class="tok-str">"flipper_mm"</span>, color<span class="tok-pun">=</span><span class="tok-str">"species"</span>)
+<span class="tok-pun">)</span> <span class="tok-pun">+</span> <span class="tok-fn">gg.geom_point</span>() \
+  <span class="tok-pun">+</span> <span class="tok-fn">gg.theme_minimal</span>()</code></pre>
+          <p class="idea-note" data-i18n="idea.note">同一段图层语法，桌面端可导出 PNG/SVG/PDF，浏览器端交给 DOM SVG；在线编辑器直接运行在 Pyodide 上。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <span class="brand-name">gg4py</span>
+      <p data-i18n="footer.desc">ggplot2 4.0.3 图形语法的 Python 重实现：从零构建语法核心、IR 与渲染器。示例数据来自 gg4py 案例库，页面内的图形由构建期产出的 SVG 呈现。</p>
+    </div>
+    <nav class="foot-nav" aria-label="页脚导航">
+      <a href="#gallery" data-i18n="nav.gallery">图库</a>
+      <a href="#idea" data-i18n="nav.idea">理念</a>
+      <a href="#install" data-i18n="nav.install">安装</a>
+      <a href="https://github.com/SilenWang/gg4py" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <p class="foot-note" data-i18n="footer.note">© 2026 gg4py · 示例代码为演示用途</p>
+  </div>
+</footer>
+
+<dialog class="detail" id="detail" aria-labelledby="d-title">
+  <div class="detail-inner">
+    <header class="detail-head">
+      <div class="detail-heading">
+        <p class="detail-cat" id="d-cat"></p>
+        <h2 id="d-title"></h2>
+        <p class="detail-desc" id="d-desc"></p>
+      </div>
+      <div class="detail-actions">
+        <button class="icon-btn detail-close" id="d-close" type="button" aria-label="关闭详情" data-i18n-aria="detail.close">
+          <svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="detail-chart" id="d-chart"></div>
+        <div class="legend" id="d-legend" hidden></div>
+        <p class="detail-insight" id="d-insight"></p>
+        <div class="detail-meta">
+          <div class="meta-block">
+            <span class="meta-label" data-i18n="detail.dataset">数据集</span>
+            <span class="meta-val" id="d-data"></span>
+          </div>
+          <div class="meta-block">
+            <span class="meta-label" data-i18n="detail.geom">几何对象</span>
+            <span class="geoms" id="d-geoms"></span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="detail-right" aria-label="示例代码">
+        <div class="code-head">
+          <span class="code-lang" id="d-code-lang">Python · gg4py</span>
+          <span class="code-badge" id="d-code-badge" hidden data-i18n="code.badge">已修改</span>
+          <div class="code-head-actions">
+            <button class="code-action" id="d-edit" type="button" data-i18n="code.edit">编辑</button>
+            <button class="code-copy" id="d-copy" type="button" data-i18n="detail.copy">复制代码</button>
+          </div>
+        </div>
+
+        <pre class="code-block detail-pre" id="d-code-view"><code id="d-code"></code></pre>
+
+        <div class="code-editor" id="d-code-editor" hidden>
+          <pre class="code-highlight" aria-hidden="true"><code id="d-highlight"></code></pre>
+          <textarea class="code-input" id="d-code-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="编辑示例代码" data-i18n-aria="code.inputAria"></textarea>
+        </div>
+
+        <p class="code-status" id="d-code-status" role="status" aria-live="polite" hidden></p>
+
+        <div class="code-foot">
+          <span class="code-hint" id="d-code-hint" data-i18n="code.hintView">点击「编辑」可直接修改图形代码。</span>
+          <div class="code-foot-actions">
+            <button class="btn btn-text" id="d-cancel" type="button" data-i18n="code.cancel" hidden>取消</button>
+            <button class="btn btn-primary" id="d-save" type="button" data-i18n="code.save" hidden>保存</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="detail-foot">
+      <button class="nav-btn" id="d-prev" type="button" aria-label="上一个示例" data-i18n-aria="detail.prevAria">
+        <svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg><span data-i18n="detail.prev">上一个</span>
+      </button>
+      <span class="detail-index" id="d-index">1 / 532</span>
+      <button class="nav-btn" id="d-next" type="button" aria-label="下一个示例" data-i18n-aria="detail.nextAria">
+        <span data-i18n="detail.next">下一个</span><svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+      </button>
+    </footer>
+  </div>
+</dialog>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

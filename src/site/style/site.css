@@ -1,0 +1,101 @@
+/* 生产增量样式：只补原型没有的东西，不改原型的选择器与数值。
+ * 视觉契约仍是 prototype.css；这里的每条规则都能用一句话说清为什么需要。 */
+
+/* 自托管 Roboto / Roboto Mono（原型走 Google Fonts CDN；COOP/COEP 下 CDN 不可用，
+ * 技术方案 §10.2）。两个文件都是 latin 子集的可变字体。 */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("fonts/roboto-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/roboto-mono-latin.woff2") format("woff2");
+}
+
+/* 532 张卡片：缩略图是构建期从 expected.svg 复制的参考图（技术方案 §8）。
+ * 尺寸口径与原型手绘 SVG 相同——撑满卡片宽度、高度自适应。 */
+.card-chart img.chart-img,
+.detail-chart img.chart-img,
+.feature-chart img.chart-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 长列表的渲染开销：卡片只在接近视口时参与布局（技术方案 §4.4）。 */
+.card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+/* 58 个 family 的 chips 在一行里横向滚动，sticky filter bar 的高度与原型的
+ * 单行 chips 完全一致（原型 5 个 chips 时不出现滚动条）。 */
+.chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.filter-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* flex-basis 0：chips 的 max-content 宽（58 个族 ≈ 3900px）不能当作基准宽，
+   * 否则 sticky filter bar 会把页面撑出横向滚动。 */
+  flex: 1 1 0%;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .filter-left {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* 图库首屏的加载 / 失败状态；成功渲染后由脚本移除。 */
+.gallery-state {
+  grid-column: 1 / -1;
+  padding: var(--space-12) 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.gallery-state[hidden] {
+  display: none;
+}
+
+/* 卡片缩略图未解码前保留 4:3 的占位，避免 532 张图把滚动高度撑塌。 */
+.card-chart {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.card-chart img.chart-img {
+  max-height: 100%;
+  object-fit: contain;
+}
+.detail-chart,
+.feature-chart {
+  min-height: 120px;
+}
+
+/* 360–430px 下 brand + 语言选择 + CTA 在英文文案里会超出视口；原型 400px 断点
+ * 只处理了安装命令，这里补上 app bar 的收缩（与原型同一策略：先收起次要 CTA）。 */
+@media (max-width: 430px) {
+  .app-cta {
+    display: none;
+  }
+}
