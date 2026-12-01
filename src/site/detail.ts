@@ -1,11 +1,13 @@
 /** 详情弹窗：左图右码、上一个/下一个、复制、编辑与保存（localStorage）。
  *
- * stage 1 的图是构建期缩略图；stage 2 把 `#d-chart` 换成 IR 现场渲染，右侧代码区
- * 与本地存储契约不变。运行按钮在本阶段不出现（原型 HTML 里已移除）。
+ * stage 2 起图表是现场渲染：`#d-chart` 先放缩略图，再 fetch `data/ir/<case>.cbor`
+ * 交给 `src/site/render` 渲染成 DOM SVG 并替换。缩略图只是加载占位，不是最终图
+ * （技术方案 §8 的缩略图口径）；渲染失败时回退缩略图并给出原因。
  */
 
 import { highlight } from "./highlight";
 import { pick, t } from "./i18n";
+import { renderScene } from "./render";
 import type { GalleryCase } from "./types";
 
 const EDITS_KEY = "gg4py.gallery.edits.v1";
@@ -25,6 +27,7 @@ export class Detail {
   private readonly dTitle = document.getElementById("d-title") as HTMLElement;
   private readonly dDesc = document.getElementById("d-desc") as HTMLElement;
   private readonly dChart = document.getElementById("d-chart") as HTMLElement;
+  private readonly dChartNote = document.getElementById("d-chart-note") as HTMLElement;
   private readonly dLegend = document.getElementById("d-legend") as HTMLElement;
   private readonly dInsight = document.getElementById("d-insight") as HTMLElement;
   private readonly dData = document.getElementById("d-data") as HTMLElement;
@@ -51,6 +54,11 @@ export class Detail {
   private currentId: string | null = null;
   private trigger: HTMLElement | null = null;
   private editingId: string | null = null;
+  /** IR 字节缓存：在「上一个 / 下一个」之间来回切时不重复下载。 */
+  private readonly irCache = new Map<string, Promise<Uint8Array>>();
+  /** 同一时刻只让最后一次渲染写 DOM；切 case 时旧请求作废。 */
+  private chartToken = 0;
+  private chartSvg: SVGSVGElement | null = null;
 
   constructor(private readonly options: DetailOptions) {
     this.bind();
@@ -93,7 +101,7 @@ export class Detail {
       this.updateBadge(item);
       return;
     }
-    this.fill(item);
+    this.fill(item, false);
   }
 
   private resetScroll(): void {
@@ -108,7 +116,7 @@ export class Detail {
     }
   }
 
-  private fill(item: GalleryCase): void {
+  private fill(item: GalleryCase, rerender = true): void {
     this.dCat.textContent = `${this.options.familyLabel(item.family)} · ${item.geoms[0] ?? item.family}`;
     this.dTitle.textContent = pick(item.title);
     this.dDesc.textContent = pick(item.desc);
@@ -129,7 +137,17 @@ export class Detail {
     this.dLegend.hidden = true;
     this.dLegend.innerHTML = "";
 
-    this.dChart.innerHTML = `<img class="chart-img" src="${item.thumb}" alt="" decoding="async" width="480" height="360">`;
+    if (rerender || this.chartSvg === null) {
+      // 缩略图只做加载占位；现场渲染完成后整块替换（技术方案 §8）。
+      this.showThumb(item);
+      this.dChart.dataset.render = "loading";
+      this.setChartNote("");
+      void this.renderChart(item);
+    } else {
+      // 切语言只换文案：同一张图不重建，避免闪烁与重复布局。
+      this.chartSvg.setAttribute("aria-label", pick(item.title));
+    }
+
     this.showCodeView(item);
 
     const list = this.options.visible();
@@ -144,6 +162,66 @@ export class Detail {
 
   private codeFor(item: GalleryCase): string {
     return this.edits[item.id] ?? item.code;
+  }
+
+  /* --- 现场渲染（stage 2） ------------------------------------------------ */
+
+  private showThumb(item: GalleryCase): void {
+    this.dChart.innerHTML = `<img class="chart-img" src="${item.thumb}" alt="" decoding="async" width="480" height="360">`;
+  }
+
+  private setChartNote(message: string, kind: "error" | "" = ""): void {
+    this.dChartNote.textContent = message;
+    this.dChartNote.hidden = message === "";
+    this.dChartNote.dataset.state = kind;
+  }
+
+  /** 下载 IR（按 case 缓存）；失败时不缓存，下次重开可重试。 */
+  private loadIr(item: GalleryCase): Promise<Uint8Array> {
+    const cached = this.irCache.get(item.id);
+    if (cached) return cached;
+    const request = fetch(item.ir, { credentials: "same-origin" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((buffer) => new Uint8Array(buffer))
+      .catch((error: unknown) => {
+        this.irCache.delete(item.id);
+        throw error;
+      });
+    this.irCache.set(item.id, request);
+    return request;
+  }
+
+  private async renderChart(item: GalleryCase): Promise<void> {
+    const token = ++this.chartToken;
+    this.chartSvg = null;
+    try {
+      const bytes = await this.loadIr(item);
+      if (token !== this.chartToken || this.currentId !== item.id) return;
+      const rendered = renderScene(this.dChart, bytes, {
+        scale: plotScale(),
+        label: pick(item.title),
+        onError: (error) => this.chartFailed(item, error, token),
+      });
+      if (!rendered || token !== this.chartToken) return;
+      this.chartSvg = rendered.svg;
+      this.dChart.dataset.render = "ok";
+      this.dChart.dataset.size = `${rendered.width}x${rendered.height}`;
+    } catch (error) {
+      this.chartFailed(item, error, token);
+    }
+  }
+
+  /** 渲染失败：保留缩略图占位并说明原因（技术方案 §8 / §13 stage 2）。 */
+  private chartFailed(item: GalleryCase, error: unknown, token: number): void {
+    if (token !== this.chartToken) return;
+    console.warn(`IR 渲染失败（${item.id}）`, error);
+    const detail = error instanceof Error ? error.message : String(error);
+    if (this.chartSvg === null) this.showThumb(item);
+    this.dChart.dataset.render = "error";
+    this.setChartNote(`${t("detail.chartError")} ${detail}`, "error");
   }
 
   private loadEdits(): Record<string, string> {
@@ -298,6 +376,8 @@ export class Detail {
       document.body.classList.remove("no-scroll");
       this.currentId = null;
       this.editingId = null;
+      this.chartToken += 1;
+      this.chartSvg = null;
       this.options.onNavigate(null);
       const trigger = this.trigger;
       if (trigger && document.contains(trigger) && !trigger.closest("[hidden]")) {
@@ -418,6 +498,13 @@ export function checkStructure(code: string): {
     return { ok: false, key: "code.err.noPlot" };
   }
   return { ok: true };
+}
+
+/** 全站 pt → px 倍数。token 定义在 `site.css`，图库、详情、编辑器共用一份。 */
+function plotScale(): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--plot-scale");
+  const value = Number.parseFloat(raw);
+  return Number.isFinite(value) && value > 0 ? value : 1;
 }
 
 export async function copyText(text: string): Promise<boolean> {

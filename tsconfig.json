@@ -8,7 +8,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
+    // 站点代码按 `true` 写；从内核 `web/viewer/src` 逐行移植的渲染器
+    // （`src/site/render/`）做不到——内核自己的 tsconfig 没开这一项，打开它要
+    // 在 float32 缓冲的每次取值上加非空断言（约 100 处），会让「与上游逐行
+    // 对拍」的 diff 失去可读性。type-check 是单项目编译，没法按目录切换这一
+    // 开关，所以整项目按移植代码的强度检查；站点代码本身没有新增的索引取值。
+    "noUncheckedIndexedAccess": false,
     "exactOptionalPropertyTypes": false,
     "skipLibCheck": true,
     "noEmit": true,

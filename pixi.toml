@@ -23,6 +23,15 @@ version = "0.1.0"
 python = "3.12.*"
 nodejs = "22.*"
 esbuild = ">=0.25,<0.29"
+# 对拍两侧必须过**同一个**光栅器：resvg 钉内核的 0.47（0.50 起 pattern 的
+# `patternTransform` 处理有变，图案填充族的图差从 1.3% 涨到 9.5%）。
+resvg = ">=0.47,<0.48"
+# 对拍读像素；fonttools 读 cap height，把 `dominant-baseline` 折成显式基线。
+pillow = ">=11,<14"
+font-ttf-noto = ">=20201206,<20201207"
+font-ttf-noto-cjk = ">=2.4,<3"
+font-ttf-dejavu = ">=2.37,<3"
+fonttools = ">=4.50,<5"
 
 [pypi-dependencies]
 # 内核 gg4py 的运行期依赖（ggcore 只用 numpy；IR 是规范 CBOR；contour 族按需）。
@@ -70,8 +79,11 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 "build:data" = { cmd = "python src/build/build_data.py", depends-on = ["sync:gg4py"] }
 
 # --- 站点 -------------------------------------------------------------------
+# 渲染器的字族名 / 回退栈来自钉住的内核（`ggcore.metrics.rules`），构建期生成；
+# 产物 `src/site/render/fonts.generated.ts` 不入库（技术方案 §9）。
+"build:fonts" = { cmd = "python src/build/emit_fonts.py", depends-on = ["sync:gg4py"] }
 # 原型 CSS/token + esbuild 打包 TS（单一 ESM bundle），字体与静态资源同源复制。
-"build:site" = "python src/build/build_site.py"
+"build:site" = { cmd = "python src/build/build_site.py", depends-on = ["build:fonts"] }
 build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site"] }
 # 本地静态服务：COOP/COEP + br 回放（stage 3 的 Pyodide 需要，本阶段同样口径）。
 dev = { cmd = "python src/build/serve.py", depends-on = ["build"] }
@@ -79,4 +91,9 @@ dev = { cmd = "python src/build/serve.py", depends-on = ["build"] }
 # --- 门禁 -------------------------------------------------------------------
 "test:site" = { cmd = "node_modules/.bin/playwright test -c tests/playwright.config.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
 "bytes:check" = "python src/build/bytes_check.py"
-check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "bytes:check"] }
+# 像素对拍：532 条全量（合入前跑），或 28 条固定抽样（挂进 check）。
+# 两侧都由 resvg 光栅化；站点渲染器在 Chromium 里通过 `window.gg4py.renderMarkup`
+# 跑（技术方案 §12）。
+parity = { cmd = "python tests/parity.py", depends-on = ["build", "setup:node", "setup:browsers"] }
+"parity:ci" = { cmd = "python tests/parity.py --ci", depends-on = ["build", "setup:node", "setup:browsers"] }
+check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "bytes:check", "parity:ci"] }

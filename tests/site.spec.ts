@@ -152,10 +152,14 @@ test.describe("图库", () => {
     const dialog = page.locator("#detail");
     await expect(dialog).toHaveAttribute("open", "");
     await expect(page.locator("#d-title")).not.toBeEmpty();
-    await expect(page.locator("#d-chart img")).toHaveAttribute(
-      "src",
-      /data\/thumb\/geom-point-basic\.svg$/,
-    );
+    // stage 2：详情是现场渲染，不是缩略图（缩略图只做加载占位）。
+    const chart = page.locator("#d-chart svg.gg-svg");
+    await expect(chart).toHaveAttribute("width", "288");
+    await expect(chart).toHaveAttribute("height", "216");
+    await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "ok");
+    await expect(page.locator("#d-chart")).toHaveAttribute("data-size", "288x216");
+    await expect(page.locator("#d-chart img")).toHaveCount(0);
+    await expect(page.locator("#d-chart-note")).toBeHidden();
     await expect(page.locator("#d-code")).toContainText("ggplot");
 
     // 关闭后深链参数被清理；上一个/下一个会重写它。

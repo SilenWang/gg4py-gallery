@@ -7,6 +7,7 @@
 import { Detail, copyText, snackbar } from "./detail";
 import { Gallery, type GalleryElements } from "./gallery";
 import { initI18n, onLocaleChange, t } from "./i18n";
+import { renderToMarkup } from "./render";
 import type { GalleryData } from "./types";
 
 const DATA_URL = "data/gallery.json";
@@ -115,6 +116,17 @@ async function main(): Promise<void> {
   bindShortcutFocus();
   bindInstallCopy();
 
+  // 只读调试入口（与内核查看器的 `window.ggViewer` 同一用途）：对拍脚本
+  // （`tests/parity.py`）通过它把同一份 IR 渲染成独立 SVG，测的就是页面上
+  // 真正跑的渲染器；stage 3 的编辑器也会走 `src/site/render` 的同一入口。
+  window.gg4py = {
+    renderMarkup: (bytes: Uint8Array) => renderToMarkup(bytes),
+    plotScale: () =>
+      Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--plot-scale"),
+      ) || 1,
+  };
+
   let detail: Detail;
   const gallery = new Gallery(elements());
 
@@ -161,3 +173,13 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+declare global {
+  interface Window {
+    /** 对拍 / 调试用的只读渲染入口（技术方案 §9）。 */
+    gg4py?: {
+      renderMarkup(bytes: Uint8Array): { markup: string; width: number; height: number };
+      plotScale(): number;
+    };
+  }
+}

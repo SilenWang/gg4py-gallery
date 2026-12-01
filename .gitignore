@@ -13,6 +13,9 @@ node_modules/
 test-results/
 playwright-report/
 
+# 构建期生成的字体常量（src/build/emit_fonts.py 从钉住的内核生成）
+src/site/render/fonts.generated.ts
+
 # Python
 __pycache__/
 *.py[cod]

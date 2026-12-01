@@ -99,3 +99,75 @@
     display: none;
   }
 }
+
+/* ---------- 现场渲染（stage 2） ---------------------------------------- */
+
+/* 全站唯一的 pt → px 倍数；`defaults.css` 的 token 集是视觉契约，不改它，
+ * 在这里补站点自己的口径（技术方案 §9）。 */
+:root {
+  --plot-scale: 1;
+}
+
+/* IR → DOM SVG 的内在尺寸就是 pt 尺寸（1 pt = 1 px），不随容器拉伸：
+ * 同一 case 在图库占位、详情、编辑器里的尺寸必须是同一个数。容器只负责居中，
+ * 窄视口用 max-width 等比收缩，不产生第二套坐标。 */
+.detail-chart,
+.card-chart,
+.feature-chart {
+  position: relative;
+}
+.detail-chart .gg-svg,
+.feature-chart .gg-svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* 图例 key 的点击热区与 hover 命中区；两个状态都沿用原型的色板。 */
+.chart-svg .gg-legend-key {
+  cursor: pointer;
+}
+.chart-tooltip .tooltip-text {
+  max-width: 220px;
+  white-space: pre-wrap;
+}
+.chart-svg .gg-legend-key:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.chart-svg [data-row].is-hover {
+  filter: brightness(0.82);
+}
+
+/* hover 提示：查看器原型的 tooltip 是固定黑底小卡片，这里沿用同一视觉语言。 */
+.chart-tooltip {
+  position: absolute;
+  z-index: 3;
+  max-width: 260px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--fg) 92%, transparent);
+  color: var(--surface);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+}
+.chart-tooltip .tooltip-title {
+  font-weight: 600;
+}
+.chart-tooltip .tooltip-meta {
+  opacity: 0.72;
+}
+
+/* 渲染失败说明：占位缩略图下面一行，不遮挡图本身。 */
+.chart-note {
+  margin-top: var(--space-2);
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+.chart-note[hidden] {
+  display: none;
+}
