@@ -16,6 +16,8 @@ export interface GalleryCase {
   code: string;
   ir: string;
   thumb: string;
+  /** 内在尺寸（px）= IR 的 pt 尺寸（1 pt = 1 px），卡片/精选/详情占位与现场 SVG 共用。 */
+  size: [number, number];
   ci: boolean;
 }
 

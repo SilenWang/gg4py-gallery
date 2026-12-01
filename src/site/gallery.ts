@@ -183,7 +183,7 @@ export class Gallery {
       card.innerHTML = [
         `<button class="card-cover" type="button" data-open="${escapeHtml(item.id)}" aria-label="${escapeHtml(open)}"></button>`,
         `<div class="card-top"><span class="cat-tag">${escapeHtml(this.familyLabelFor(item.family))}</span><span class="card-idx">${String(index + 1).padStart(3, "0")}</span></div>`,
-        `<div class="card-chart"><img class="chart-img" src="${escapeHtml(item.thumb)}" alt="" loading="lazy" decoding="async" width="480" height="360"></div>`,
+        `<div class="card-chart">${this.thumbMarkup(item, "lazy")}</div>`,
         `<div class="card-body"><h3>${escapeHtml(pick(item.title))}</h3><p>${escapeHtml(pick(item.desc))}</p></div>`,
         `<div class="card-foot"><code>${escapeHtml(geom)}</code><div class="card-actions"><span class="go">${escapeHtml(t("card.viewCode"))}<svg class="od-icon go-arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span></div></div>`,
       ].join("");
@@ -219,11 +219,13 @@ export class Gallery {
     if (desc) desc.textContent = pick(item.desc);
     if (geom) geom.textContent = item.geoms[0] ?? item.family;
     const chart = feature.querySelector<HTMLElement>("[data-feature-chart]");
-    if (chart) chart.innerHTML = this.thumbMarkup(item);
+    if (chart) chart.innerHTML = this.thumbMarkup(item, "eager");
   }
 
-  private thumbMarkup(item: GalleryCase): string {
-    return `<img class="chart-img" src="${escapeHtml(item.thumb)}" alt="" loading="eager" decoding="async" width="480" height="360">`;
+  /** 缩略图：`width`/`height` 用 case 自己的 px 尺寸，与现场渲染的 `<svg>` 同口径。 */
+  private thumbMarkup(item: GalleryCase, loading: "eager" | "lazy"): string {
+    const [width, height] = item.size;
+    return `<img class="chart-img" src="${escapeHtml(item.thumb)}" alt="" loading="${loading}" decoding="async" width="${width}" height="${height}">`;
   }
 
   private haystack(item: GalleryCase): string {

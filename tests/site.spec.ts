@@ -170,6 +170,84 @@ test.describe("图库", () => {
     await expect(page).not.toHaveURL(/case=/);
   });
 
+  test("1 px/pt：图库卡 / 精选 / 详情占位 / 现场 SVG 同一内在尺寸", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGallery(page);
+
+    // 1) 图库卡：缩略图的内在尺寸 = case 的 px 尺寸（288×216），不是 96dpi 的 384×288。
+    const card = page.locator('.card[data-id="geom-point-basic"] img.chart-img');
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(async () => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(288);
+    expect(await card.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(216);
+    expect(await card.getAttribute("width")).toBe("288");
+    expect(await card.getAttribute("height")).toBe("216");
+
+    // 2) 精选卡：同一个 case 走 `.feature-chart` 分支，尺寸口径相同。
+    const feature = page.locator('[data-feature-chart] img.chart-img');
+    await expect
+      .poll(async () => feature.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(288);
+    expect(await feature.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(216);
+
+    // 3) 详情占位：把 IR 请求卡住，占位缩略图必须与现场 SVG 同尺寸（替换不跳变）。
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/data/ir/geom-point-basic.cbor", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto("/?case=geom-point-basic", { waitUntil: "domcontentloaded" });
+    const placeholder = page.locator("#d-chart img.chart-img");
+    await expect(placeholder).toBeVisible();
+    await expect
+      .poll(async () => placeholder.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(288);
+    expect(await placeholder.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(216);
+    await expect(page.locator("#d-chart svg.gg-svg")).toHaveCount(0);
+
+    // 4) 现场 SVG：放行 IR 后内在尺寸等于占位缩略图，显示层撑满左栏（width:100%）。
+    release();
+    const chart = page.locator("#d-chart svg.gg-svg");
+    await expect(chart).toHaveAttribute("width", "288");
+    await expect(chart).toHaveAttribute("height", "216");
+    await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "ok");
+    const display = await chart.evaluate((node) => ({
+      css: getComputedStyle(node).width,
+      host: node.parentElement?.clientWidth ?? 0,
+      placeholder: 0,
+    }));
+    expect(Number.parseFloat(display.css)).toBeGreaterThanOrEqual(display.host - 1);
+
+    // 5) 720×576 的 case 同一口径：缩略图不是 96 dpi 的 960×768。
+    await page.goto("/?case=upstream-geom-path-lines", { waitUntil: "networkidle" });
+    const bigChart = page.locator("#d-chart svg.gg-svg");
+    await expect(bigChart).toHaveAttribute("width", "720");
+    await expect(bigChart).toHaveAttribute("height", "576");
+    await page.goto("/", { waitUntil: "networkidle" });
+    const bigCard = page.locator('.card[data-id="upstream-geom-path-lines"] img.chart-img');
+    await bigCard.scrollIntoViewIfNeeded();
+    await expect
+      .poll(async () => bigCard.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(720);
+    expect(await bigCard.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(576);
+  });
+
+  test("IR 取不到时回退缩略图并给出原因", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route("**/data/ir/geom-point-basic.cbor", (route) => route.abort());
+    await page.goto("/?case=geom-point-basic", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "error");
+    const thumb = page.locator("#d-chart img.chart-img");
+    await expect(thumb).toBeVisible();
+    await expect(thumb).toHaveAttribute("src", /data\/thumb\/geom-point-basic\.svg$/);
+    await expect(page.locator("#d-chart svg.gg-svg")).toHaveCount(0);
+    await expect(page.locator("#d-chart-note")).toBeVisible();
+    await expect(page.locator("#d-chart-note")).toContainText(/渲染失败|render failed/i);
+  });
+
   test("zh / en 切换：英文标题不含中文", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
@@ -249,4 +327,19 @@ test.describe("截图基线（与 design/prototype 同一视觉系统）", () =>
       });
     });
   }
+
+  // 详情弹窗的视觉基线：现场渲染的 SVG 撑满左栏（与占位缩略图同尺寸），
+  // 属性断言抓不到「缩成 288px、两侧留白」这类回归，所以按截图钉住。
+  test("desktop-1440 详情弹窗", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await expect(page.locator("#d-chart svg.gg-svg")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot("detail-1440-geom-point-basic.png", {
+      animations: "disabled",
+      caret: "hide",
+      maxDiffPixelRatio: 0.02,
+      scale: "css",
+    });
+  });
 });

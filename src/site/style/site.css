@@ -108,9 +108,10 @@
   --plot-scale: 1;
 }
 
-/* IR → DOM SVG 的内在尺寸就是 pt 尺寸（1 pt = 1 px），不随容器拉伸：
- * 同一 case 在图库占位、详情、编辑器里的尺寸必须是同一个数。容器只负责居中，
- * 窄视口用 max-width 等比收缩，不产生第二套坐标。 */
+/* IR → DOM SVG 的 `width`/`height` 属性就是 pt 尺寸（1 pt = 1 px），内在尺寸与
+ * 图库缩略图的 `<img>` 一致；显示层按原型撑满左栏（prototype.css 的
+ * `.detail-chart .chart-svg { width:100%; height:auto }`），与占位缩略图同一
+ * 显示尺寸，替换时不跳变。缩放只发生在显示层，不产生第二套几何。 */
 .detail-chart,
 .card-chart,
 .feature-chart {
@@ -119,10 +120,8 @@
 .detail-chart .gg-svg,
 .feature-chart .gg-svg {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
-  max-width: 100%;
-  margin: 0 auto;
 }
 
 /* 图例 key 的点击热区与 hover 命中区；两个状态都沿用原型的色板。 */

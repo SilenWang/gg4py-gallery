@@ -1,4 +1,4 @@
-"""像素对拍：站点现场渲染的 DOM SVG vs 构建期缩略图（= 内核 `expected.svg`）。
+"""像素对拍：站点现场渲染的 DOM SVG vs 内核 `expected.svg`（未改写的原件）。
 
     pixi run parity                 # 532 条全量（合入前一次）
     pixi run parity:ci              # 28 条固定抽样（挂进 check）
@@ -8,8 +8,12 @@
 一条 case 的链路：
 
     dist/data/ir/<case>.cbor → 站点 bundle 里的 renderScene（Chromium 里跑）
-    → 取回独立 SVG（白底） → resvg --dpi 72 → 与 dist/data/thumb/<case>.svg
-    同一条 resvg 管线光栅化 → 像素差分
+    → 取回独立 SVG（白底） → resvg --dpi 72 → 与 .cache/thumb-ref/<case>.svg
+    （构建期从 expected.svg 复制的原件）同一条 resvg 管线光栅化 → 像素差分
+
+参考图**不读** `dist/data/thumb`：那里的根节点宽高在构建期已经从 pt 改写成 px
+（图库占位与现场 `<svg>` 同口径），拿它当基准就是「站点 SVG 和它自己的缩略图
+比」，门禁自证。
 
 为什么取 DOM 里的 SVG 而不是截图：参考图是 R svglite 的 SVG，两侧必须过**同一个
 光栅器**，否则字体/抗锯齿的差异会盖住几何差异（技术方案 §8 / 内核的
@@ -43,6 +47,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
+#: 未改写的 `expected.svg` 副本（`build:data` 写入）；对拍只读这里。
+THUMB_REF = ROOT / ".cache" / "thumb-ref"
 WORK = ROOT / ".cache" / "parity"
 CAPTURE_SRC = ROOT / "tests" / "capture.ts"
 CAPTURE_JS = WORK / "capture.mjs"
@@ -240,9 +246,11 @@ def compare(case: dict[str, object], actual: Path, fonts: str) -> Result:
 
     case_id = str(case["id"])
     family = str(case["family"])
-    expected = DIST / "data" / "thumb" / f"{case_id}.svg"
+    # 参考图取**未改写**的 `expected.svg` 副本：`dist/data/thumb` 的宽高在构建期
+    # 已从 pt 改成 px，拿它当基准就是「站点 SVG 和自己的缩略图比」，门禁自证。
+    expected = THUMB_REF / f"{case_id}.svg"
     if not expected.is_file():
-        return Result(case_id, family, "fail", detail="缺少参考图 data/thumb/*.svg")
+        return Result(case_id, family, "fail", detail="缺少参考图 .cache/thumb-ref/*.svg")
     if not actual.is_file():
         return Result(case_id, family, "fail", detail="渲染器没有产出 SVG")
 

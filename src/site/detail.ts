@@ -167,7 +167,8 @@ export class Detail {
   /* --- 现场渲染（stage 2） ------------------------------------------------ */
 
   private showThumb(item: GalleryCase): void {
-    this.dChart.innerHTML = `<img class="chart-img" src="${item.thumb}" alt="" decoding="async" width="480" height="360">`;
+    const [width, height] = item.size;
+    this.dChart.innerHTML = `<img class="chart-img" src="${item.thumb}" alt="" decoding="async" width="${width}" height="${height}">`;
   }
 
   private setChartNote(message: string, kind: "error" | "" = ""): void {
