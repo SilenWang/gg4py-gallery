@@ -27,12 +27,14 @@ pixi run dev                 # http://127.0.0.1:8000/（COOP/COEP + br 回放）
 | --- | --- |
 | `sync:gg4py` | 把 `SilenWang/gg4py` 检出到 `.cache/gg4py`，校验 `GG4PY_REV` |
 | `build:data` | `docs/cases/*/` → `dist/data/{gallery.json,ir/,thumb/}`，532 条硬口径 |
-| `build:site` | esbuild 打包 TS/CSS + 复制 HTML 与自托管字体 |
-| `build` | `build:data` → `build:site`，最后校验产物 |
-| `dev` | 本地静态服务（COOP/COEP、`.br` 回放） |
+| `build:site` | esbuild 打包图库 bundle / 编辑器 bundle + 复制 HTML、worker 与自托管字体 |
+| `build:runtime` | Pyodide 314.0.7 + numpy/contourpy 轮子 + `gg4py.tar`（`.pyc`）→ `dist/runtime/` |
+| `build` | `build:data` → `build:site` → `build:runtime`，最后校验产物 |
+| `dev` | 本地静态服务（COOP/COEP、`.br` 回放；`--no-isolation` 可关隔离头） |
 | `test:site` | Playwright：9 视口、532 卡、筛选/搜索/深链、zh/en、截图基线 |
-| `bytes:check` | 图库首屏传输预算（≤ 500 KB） |
-| `check` | `build` + `test:site` + `bytes:check` + ruff / tsc / pytest |
+| `test:editor` | Playwright：9 例 IR digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复 |
+| `bytes:check` | 图库首屏（≤ 500 KB）与编辑器 boot（≤ 7 MB）传输预算 |
+| `check` | `build` + `test:site` + `bytes:check` + `parity:ci` + ruff / tsc / pytest |
 | `setup:node` / `setup:browsers` | npm 依赖；Chromium 装到仓库内 `.playwright-browsers/` |
 
 ## 内核依赖
@@ -73,12 +75,15 @@ needs / code / ir / thumb`。
 | case / family | 532 / 58 |
 | `build:data` 耗时 | 13.3 s |
 | IR 合计 | **4,746,134 B**（532 个 cbor），与内核 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
-| 缩略图合计 | 5.23 MB（532 个 svg） |
-| `gallery.json` | 1.51 MB 原始 · 105.7 KB brotli |
-| 图库首屏传输 | **198.3 KB**（预算 500 KB） |
-| `app.js` / `app.css` | 30.4 KB · 32.4 KB（minified） |
+| 缩略图合计 | 5.22 MB（532 个 svg） |
+| `gallery.json` | 1.48 MB 原始 · 106.2 KB brotli |
+| 图库首屏传输 | **217.2 KB**（预算 500 KB） |
+| 编辑器 boot 传输 | **6,586.0 KB**（6.43 MB，预算 7 MB） |
+| `app.js` / `editor.js` / `app.css` | 92.4 KB · 457.8 KB · 34.4 KB（minified） |
+| `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |
 | 自托管字体 | 74.2 KB（Roboto + Roboto Mono latin woff2） |
-| Playwright | 21 passed（9 视口 + 英文窄屏 + 532 条英文标题无 CJK + 截图基线 1440/1024/390） |
+| 编辑器运行 | 9 例 digest 与 CPython 一致；死循环 1 s 中断、~1.0 s 恢复；无隔离时 8 s watchdog + ~1.5 s 重建 |
+| Playwright | `test:site` 24 passed；`test:editor` 6 passed |
 
 ## 与原型对齐的口径
 
@@ -94,11 +99,13 @@ needs / code / ir / thumb`。
 
 ## 阶段状态
 
-- **Stage 1（本分支）**：仓库骨架、`pixi.toml`、数据产线、原型移植（图库/详情/
-  筛选/搜索/i18n/深链）、自托管字体、Playwright 门禁。详情页左侧用构建期缩略图，
-  「运行」按钮未接入（Stage 3）。
-- Stage 2：IR → DOM SVG 渲染器 + 像素对拍，详情改为现场渲染。
-- Stage 3：CodeMirror + Pyodide worker + 超时恢复。
+- **Stage 1（已合入，`69d2ed2`）**：仓库骨架、`pixi.toml`、数据产线、原型移植
+  （图库/详情/筛选/搜索/i18n/深链）、自托管字体、Playwright 门禁。
+- **Stage 2（已合入，`c49f291`）**：IR → DOM SVG 渲染器 + 像素对拍，详情改为现场
+  渲染，全站 1 pt = 1 px。
+- **Stage 3（本分支）**：`build:runtime`（Pyodide 314.0.7 + `.pyc` 源码包）、
+  CodeMirror 6 编辑器、Pyodide worker、8 s / 60 s watchdog 与 SIGINT 中断、
+  错误面与编辑持久化、`test:editor` 门禁。
 - Stage 4：字体子集、CI、部署。
 
 ## 仓库结构

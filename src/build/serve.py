@@ -2,6 +2,8 @@
 
 - `dist/` 为站点根；
 - 发送 COOP/COEP（stage 3 的 Pyodide 需要 `crossOriginIsolated`，本阶段先按生产口径）；
+  `--no-isolation` 可关掉这三条头，用来验证「静态托管不能改响应头时靠 terminate
+  恢复」（技术方案 §10.2 / §14）；
 - 若存在 `.br` 预压缩产物则回放（stage 4 生成，本阶段通常没有）；
 - 不做目录列表，`/` 落到 `index.html`，`?case=` 深链由前端处理。
 """
@@ -33,11 +35,14 @@ MIME = {
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **MIME}
+    #: `--no-isolation` 时为 False：不发送 COOP/COEP，`crossOriginIsolated` 因此为 false。
+    isolation = True
 
     def end_headers(self) -> None:  # noqa: D102
-        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
-        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        if self.isolation:
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
@@ -73,6 +78,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument(
+        "--no-isolation",
+        action="store_true",
+        help="不发送 COOP/COEP：验证无 SharedArrayBuffer 时 terminate 兜底（技术方案 §10.2）",
+    )
     args = parser.parse_args()
 
     if not (DIST / "index.html").is_file():
@@ -80,6 +90,9 @@ def main() -> int:
         return 1
 
     port = args.port or free_port(8000)
+    if args.no_isolation:
+        # `SimpleHTTPRequestHandler.__init__` 只认 `directory=`；isolation 是类属性。
+        Handler.isolation = False
     handler = functools.partial(Handler, directory=str(DIST))
     with http.server.ThreadingHTTPServer((args.host, port), handler) as server:
         print(f"http://{args.host}:{port}/  (根目录 dist/)")

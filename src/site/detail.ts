@@ -5,6 +5,8 @@
  * （技术方案 §8 的缩略图口径）；渲染失败时回退缩略图并给出原因。
  */
 
+import { EditorPanel } from "./editor/panel";
+import type { RunSuccess } from "./editor/runtime";
 import { highlight } from "./highlight";
 import { pick, t } from "./i18n";
 import { renderScene } from "./render";
@@ -49,6 +51,8 @@ export class Detail {
   private readonly dBadge = document.getElementById("d-code-badge") as HTMLElement;
   private readonly dCancel = document.getElementById("d-cancel") as HTMLButtonElement;
   private readonly dSave = document.getElementById("d-save") as HTMLButtonElement;
+  private readonly dReset = document.getElementById("d-reset") as HTMLButtonElement;
+  private readonly panel: EditorPanel;
 
   private edits: Record<string, string> = this.loadEdits();
   private currentId: string | null = null;
@@ -61,6 +65,20 @@ export class Detail {
   private chartSvg: SVGSVGElement | null = null;
 
   constructor(private readonly options: DetailOptions) {
+    this.panel = new EditorPanel({
+      currentId: () => this.currentId,
+      getCode: () =>
+        this.editingId !== null
+          ? this.panel.value()
+          : this.currentId
+            ? this.codeFor(this.options.get(this.currentId) as GalleryCase)
+            : "",
+      onRunSuccess: (result) => this.showRunChart(result),
+      onEditChange: (text) => {
+        this.dInput.value = text;
+        this.setStatus("code.status.unsaved");
+      },
+    });
     this.bind();
   }
 
@@ -261,12 +279,14 @@ export class Detail {
 
   private showCodeView(item: GalleryCase): void {
     this.editingId = null;
+    this.panel.leave();
     this.dCodeView.hidden = false;
     this.dCodeEditor.hidden = true;
     this.dEdit.hidden = false;
     this.dCopy.hidden = false;
     this.dCancel.hidden = true;
     this.dSave.hidden = true;
+    this.dReset.hidden = true;
     this.dHint.textContent = t("code.hintView");
     this.dCode.innerHTML = highlight(this.codeFor(item));
     const pre = this.dCode.parentElement;
@@ -284,6 +304,7 @@ export class Detail {
     const item = this.currentId ? this.options.get(this.currentId) : undefined;
     if (!item) return;
     this.editingId = item.id;
+    // 先喂给 textarea（CodeMirror 加载失败时的回退），再异步挂载 CodeMirror。
     this.dInput.value = this.codeFor(item);
     this.refreshHighlight();
     this.dCodeView.hidden = true;
@@ -292,13 +313,11 @@ export class Detail {
     this.dCopy.hidden = true;
     this.dCancel.hidden = false;
     this.dSave.hidden = false;
+    this.dReset.hidden = false;
     this.dHint.textContent = t("code.hint");
     this.setStatus("code.status.editing");
-    this.dInput.scrollTop = 0;
-    this.dInput.scrollLeft = 0;
-    this.dInput.focus();
-    this.dInput.setSelectionRange(this.dInput.value.length, this.dInput.value.length);
-    this.syncScroll();
+    this.panel.reset();
+    void this.panel.enter(this.codeFor(item));
   }
 
   private cancelEdit(): void {
@@ -319,7 +338,7 @@ export class Detail {
   private save(): void {
     const item = this.currentId ? this.options.get(this.currentId) : undefined;
     if (!item) return;
-    const code = this.dInput.value;
+    const code = this.panel.value();
     const check = checkStructure(code);
     if (!check.ok) {
       this.setStatus(check.key ?? "code.err.invalid", "error");
@@ -333,6 +352,43 @@ export class Detail {
     this.showCodeView(item);
     this.setStatus("code.status.saved", "ok");
     snackbar(t("code.snack.saved"));
+  }
+
+  /** 运行成功的 IR：与详情页首次渲染共用同一条 `renderScene` 路径。 */
+  private showRunChart(result: RunSuccess): void {
+    const item = this.currentId ? this.options.get(this.currentId) : undefined;
+    if (!item) return;
+    // 作废正在进行的 fetch 渲染，避免它稍后覆盖运行结果。
+    this.chartToken += 1;
+    const rendered = renderScene(this.dChart, result.ir, {
+      scale: plotScale(),
+      label: pick(item.title),
+    });
+    if (!rendered) {
+      this.chartFailed(item, new Error(t("detail.chartError")), this.chartToken);
+      return;
+    }
+    this.chartSvg = rendered.svg;
+    this.dChart.dataset.render = "ok";
+    this.dChart.dataset.run = "ok";
+    this.dChart.dataset.size = `${rendered.width}x${rendered.height}`;
+    this.setChartNote("");
+  }
+
+  /** 「恢复默认」：清掉该 case 的本地修改，编辑器回到内核产线的原始代码。 */
+  private resetEdit(): void {
+    const item = this.currentId ? this.options.get(this.currentId) : undefined;
+    if (!item) return;
+    delete this.edits[item.id];
+    this.persistEdits();
+    this.panel.setValue(item.code);
+    this.panel.reset();
+    this.dInput.value = item.code;
+    this.dCode.innerHTML = highlight(item.code);
+    this.refreshHighlight();
+    this.updateBadge(item);
+    this.setStatus("code.status.reset", "ok");
+    snackbar(t("code.status.reset"));
   }
 
   private navigate(step: number): void {
@@ -403,6 +459,7 @@ export class Detail {
     this.dEdit.addEventListener("click", () => this.enterEdit());
     this.dCancel.addEventListener("click", () => this.cancelEdit());
     this.dSave.addEventListener("click", () => this.save());
+    this.dReset.addEventListener("click", () => this.resetEdit());
     this.dCopy.addEventListener("click", () => void this.copyCode());
     this.dInput.addEventListener("input", () => {
       this.refreshHighlight();

@@ -170,3 +170,84 @@
 .chart-note[hidden] {
   display: none;
 }
+
+/* ---------- 编辑器与运行时（stage 3） ------------------------------------ */
+
+/* CodeMirror 挂在 `.code-editor` 的同一块绝对定位区域，尺寸/滚动口径与
+ * Stage 1 的 textarea + 高亮 overlay 完全一致，切换时不跳变。 */
+.code-cm {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.code-cm .cm-editor {
+  height: 100%;
+}
+.code-run {
+  color: var(--accent);
+  font-weight: 600;
+}
+.code-run:disabled {
+  color: var(--muted);
+  cursor: progress;
+}
+.code-head-actions {
+  flex-wrap: wrap;
+}
+
+/* 运行输出 / 错误面：紧贴状态行，可折叠，不挤占图表列。 */
+.run-output {
+  max-height: 40vh;
+  overflow: auto;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+.run-error {
+  padding: var(--space-3) var(--space-5);
+  border-left: 3px solid var(--danger);
+  background: color-mix(in oklab, var(--danger), transparent 94%);
+}
+.run-error__message {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  word-break: break-word;
+}
+.run-error__line {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}
+.run-error__line:empty {
+  display: none;
+}
+.run-error__trace,
+.run-stream {
+  margin-top: var(--space-2);
+}
+.run-error__trace summary,
+.run-stream summary {
+  cursor: pointer;
+  color: var(--muted);
+  user-select: none;
+}
+.run-error__trace pre,
+.run-stream pre {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  max-height: 28vh;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-warm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.run-stream {
+  padding: 0 var(--space-5) var(--space-3);
+}

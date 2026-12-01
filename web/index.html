@@ -246,6 +246,7 @@
           <span class="code-lang" id="d-code-lang">Python · gg4py</span>
           <span class="code-badge" id="d-code-badge" hidden data-i18n="code.badge">已修改</span>
           <div class="code-head-actions">
+            <button class="code-action code-run" id="d-run" type="button" data-i18n="code.run">运行</button>
             <button class="code-action" id="d-edit" type="button" data-i18n="code.edit">编辑</button>
             <button class="code-copy" id="d-copy" type="button" data-i18n="detail.copy">复制代码</button>
           </div>
@@ -256,13 +257,30 @@
         <div class="code-editor" id="d-code-editor" hidden>
           <pre class="code-highlight" aria-hidden="true"><code id="d-highlight"></code></pre>
           <textarea class="code-input" id="d-code-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="编辑示例代码" data-i18n-aria="code.inputAria"></textarea>
+          <div class="code-cm" id="d-cm" hidden></div>
         </div>
 
         <p class="code-status" id="d-code-status" role="status" aria-live="polite" hidden></p>
 
+        <div class="run-output" id="d-run-output" hidden>
+          <div class="run-error" id="d-run-error" role="alert" hidden>
+            <p class="run-error__message" id="d-run-message"></p>
+            <p class="run-error__line" id="d-run-line"></p>
+            <details class="run-error__trace">
+              <summary data-i18n="code.traceback">Traceback</summary>
+              <pre id="d-run-trace"></pre>
+            </details>
+          </div>
+          <details class="run-stream" id="d-run-stream" hidden>
+            <summary id="d-run-stream-label" data-i18n="code.output">输出</summary>
+            <pre id="d-run-text"></pre>
+          </details>
+        </div>
+
         <div class="code-foot">
           <span class="code-hint" id="d-code-hint" data-i18n="code.hintView">点击「编辑」可直接修改图形代码。</span>
           <div class="code-foot-actions">
+            <button class="btn btn-text" id="d-reset" type="button" data-i18n="code.reset" hidden>恢复默认</button>
             <button class="btn btn-text" id="d-cancel" type="button" data-i18n="code.cancel" hidden>取消</button>
             <button class="btn btn-primary" id="d-save" type="button" data-i18n="code.save" hidden>保存</button>
           </div>

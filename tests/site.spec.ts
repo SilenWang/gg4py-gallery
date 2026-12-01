@@ -283,12 +283,13 @@ test.describe("图库", () => {
     await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
 
     await page.locator("#d-edit").click();
-    const input = page.locator("#d-code-input");
-    await expect(input).toBeVisible();
+    // stage 3 起编辑态是 CodeMirror（按需加载）；textarea 只做加载失败的回退。
+    const editor = page.locator("#d-cm .cm-content");
+    await expect(editor).toBeVisible();
 
-    const original = await input.inputValue();
-    const edited = `${original}\n# edited by the site test\n`;
-    await input.fill(edited);
+    await editor.click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.insertText("\n# edited by the site test\n");
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-badge")).toBeVisible();
 
@@ -303,7 +304,10 @@ test.describe("图库", () => {
 
     // 结构检查：空代码不允许保存。
     await page.locator("#d-edit").click();
-    await page.locator("#d-code-input").fill("   ");
+    await expect(editor).toBeVisible();
+    await editor.click();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.insertText("   ");
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-status")).toHaveText(/不能为空|empty/i);
   });

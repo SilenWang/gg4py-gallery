@@ -82,14 +82,20 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 # 渲染器的字族名 / 回退栈来自钉住的内核（`ggcore.metrics.rules`），构建期生成；
 # 产物 `src/site/render/fonts.generated.ts` 不入库（技术方案 §9）。
 "build:fonts" = { cmd = "python src/build/emit_fonts.py", depends-on = ["sync:gg4py"] }
-# 原型 CSS/token + esbuild 打包 TS（单一 ESM bundle），字体与静态资源同源复制。
+# 原型 CSS/token + esbuild 打包 TS（图库 bundle + 按需加载的编辑器 bundle），
+# 字体与静态资源同源复制。
 "build:site" = { cmd = "python src/build/build_site.py", depends-on = ["build:fonts"] }
-build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site"] }
+# 浏览器运行时：Pyodide 314.0.7 + wheels（按需）+ gg4py.tar（.pyc 预编译，
+# 由 GG4PY_REV 的内核构建）+ 9 例 CPython IR 摘要。产物只落 dist/runtime/。
+"build:runtime" = { cmd = "python src/build/build_runtime.py", depends-on = ["sync:gg4py", "build:data"] }
+build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site", "build:runtime"] }
 # 本地静态服务：COOP/COEP + br 回放（stage 3 的 Pyodide 需要，本阶段同样口径）。
 dev = { cmd = "python src/build/serve.py", depends-on = ["build"] }
 
 # --- 门禁 -------------------------------------------------------------------
-"test:site" = { cmd = "node_modules/.bin/playwright test -c tests/playwright.config.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
+"test:site" = { cmd = "python tests/run_tests.py site.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
+# 编辑器端到端：9 例 digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复。
+"test:editor" = { cmd = "python tests/run_tests.py editor.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
 "bytes:check" = "python src/build/bytes_check.py"
 # 像素对拍：532 条全量（合入前跑），或 28 条固定抽样（挂进 check）。
 # 两侧都由 resvg 光栅化；站点渲染器在 Chromium 里通过 `window.gg4py.renderMarkup`
