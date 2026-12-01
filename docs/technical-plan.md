@@ -264,7 +264,7 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 
 | 指标 | 预算 | 门禁 |
 | --- | --- | --- |
-| 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 443,447 B） |
+| 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 443,521 B） |
 | CJK 子集体积 | ≤ 400 KB | `build:fonts` + `tests/test_fonts.py`（实测 214.4 KB） |
 | 图库卡片总数 | 532 | `test:site` |
 | 编辑器 boot 传输 | ≤ 7 MB（7,340,032 B） | `bytes:check`（实测 6,744,066 B） |
@@ -307,7 +307,7 @@ Stage 1–2 只依赖 gg4py 的构建期能力；Stage 3 才引入 Pyodide。
 | 静态托管不能设 COOP/COEP | 无法用 SAB 中断 | terminate 作为主策略，SAB 只做增强 |
 | 字体子集漏字（新增 case） | 图内豆腐块 | 子集由全部 case 的文本自动收集；构建期比对缺字 |
 | 内核转私仓后 CI 克隆失败 | 构建失败 | 当前 public 匿名克隆；转私仓时加只读 `GG4PY_READ_TOKEN`；本地 `GG4PY_SRC` 兜底 |
-| 缩略图与详情渲染不同 | 观感跳变 | 缩略图只做索引，详情必现场渲染；同一 case 尺寸一致 |
+| 缩略图与详情渲染不同 | 观感跳变 | 缩略图只做列表占位，详情必现场渲染；`parity` 用 `expected.svg` 原件对拍现场渲染，缩略图不参与断言；同一 case 尺寸一致 |
 | 用户写死循环/大内存 | 浏览器卡死 | watchdog + terminate；输出截断；IR 上限 |
 
 ## 15. 未决事项

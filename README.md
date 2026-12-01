@@ -123,12 +123,12 @@ Emoji）处理。
 
 | 预算 | 口径 | 上限 | 实测（2026-12-02） |
 | --- | --- | --- | --- |
-| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **443,447 B（433.1 KB）** |
+| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **443,521 B（433.1 KB）** |
 | 编辑器 boot | Pyodide 核心 + lock + `gg4py.tar` + `editor.js` + worker（br） | 7 MB（7,340,032 B） | **6,744,066 B（6.43 MB）** |
 
 浏览器里用 resource timing 复测首屏（serve.py + Chromium，1440×900）：
 document + css/js/json/woff2 的 `encodedBodySize` 合计 **443,521 B**，与门禁的
-443,447 B 一致；首屏可见的 12 张缩略图另计 26,418 B（`loading="lazy"`，不计入预算）。
+443,521 B 一致；首屏可见的 12 张缩略图另计 26,418 B（`loading="lazy"`，不计入预算）。
 
 `.br` 旁路文件（`pixi run build:br`，q11）：
 
@@ -231,7 +231,7 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
 | IR 合计 | **4,746,134 B**（532 个 cbor），与内核 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
 | 缩略图合计 | 5.22 MB（532 个 svg） |
 | `gallery.json` | 1.52 MB 原始 · 108,739 B brotli |
-| 图库首屏传输 | **443,447 B = 433.1 KB**（预算 500 KB） |
+| 图库首屏传输 | **443,521 B = 433.1 KB**（预算 500 KB） |
 | 编辑器 boot 传输 | **6,744,066 B = 6.43 MB**（预算 7 MB） |
 | `app.js` / `editor.js` / `app.css` | 93.3 KB · 457.8 KB · 39.8 KB（minified） |
 | `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |
