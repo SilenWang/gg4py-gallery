@@ -82,6 +82,11 @@ needs / code / ir / thumb`。
 语义部分（去掉 `upstream-`、连字符换空格）。`build_data` 对每条结果断言不含 CJK，
 `tests/test_case_source.py` 对 532 条全量复验。
 
+有一对 case（`matrix-facet-polar-legend-right` 与 `matrix-facet-wrap-coord-polar`）
+中英文标题完全相同，因为内核 `meta.toml` 里这两条的 `title` 本来就一样——这是上游
+数据，不是 `title_heads.py` 的映射缺陷（54 条表项已覆盖全部「横排」变体）。
+`title_heads.py` 的模块注释里也记了这一条，免得下一轮再查一遍。
+
 ## 字体
 
 `src/build/emit_fonts.py`（`pixi run build:fonts`）做两件事：
@@ -217,6 +222,17 @@ CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿
 3. 无需配置构建命令与输出目录（产物已构建好）；绑定自定义域后即可访问。
 4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin`
    与 `Cross-Origin-Embedder-Policy: require-corp`，`crossOriginIsolated === true`。
+5. 冒烟 `.br`（自托管时）——用 GET，不要用 `curl -I`：
+
+   ```bash
+   curl -s -o /dev/null -D - -H 'Accept-Encoding: br' \
+     http://127.0.0.1:8000/assets/app.js
+   ```
+
+   应看到 `Content-Encoding: br`、`Content-Length: 27525`（即 26.9 KB 的 br 字节）
+   与 `Vary: Accept-Encoding`；同样的请求加 `-I` 走 HEAD 会回未压缩的
+   `Content-Length: 95576` 且没有 `Content-Encoding`，因为 `serve.py` 只有
+   `do_GET`，`curl -I` 的结果不能用来判断预压缩是否生效。
 
 其他静态托管：把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走
 terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static` 的托管上生效。
@@ -241,6 +257,20 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
 | 编辑器运行 | 9 例 digest 与 CPython 一致；死循环 1 s 中断、~1.0 s 恢复；无隔离时 8 s watchdog + ~1.5 s 重建 |
 | Playwright | `test:site` 25 passed（54.7 s）；`test:editor` 6 passed（49.2 s） |
 | `pixi run check` | 全绿，1.5–2 分钟（build + 25 个站点用例 + 28 条对拍 + lint/tsc/pytest） |
+
+### 并行跑 `pixi run check`
+
+`check` 的 `build:data` / `bytes:check` 会写 checkout 内的 `.cache/`（含
+`thumb-ref/`）与 `dist/`，所以并行范围只到 checkout 为止：
+
+- **跨 checkout 并行**：互不干扰。两个独立 checkout 各跑一份 `check`，实测各自
+  25 passed、测试服务端口互不冲突（9014 / 9151）。
+- **同一 checkout 并行**：请串行。第二路会在 `build:data` 挂：两路共用同一份
+  `.cache/` 与 `dist/`，先后执行的 `shutil.rmtree(.cache/thumb-ref)` 让后一路抛
+  `FileNotFoundError`（`src/build/build_data.py:165`）。
+
+工作区里每个任务各占一个 worktree，日常并行验证不受影响；在同一个目录里连跑两次
+请排队。
 
 ## 像素对拍（parity）
 
@@ -277,8 +307,11 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
 - **Stage 3（已合入，`11fd62f`）**：`build:runtime`（Pyodide 314.0.7 + `.pyc` 源码
   包）、CodeMirror 6 编辑器、Pyodide worker、8 s / 60 s watchdog 与 SIGINT 中断、
   错误面与编辑持久化、`test:editor` 门禁。
-- **Stage 4（本分支）**：CJK 子集与三条 UI 字体栈、`.br` 预压缩与两条预算实测、
+- **Stage 4（已合入，`932670a`）**：CJK 子集与三条 UI 字体栈、`.br` 预压缩与两条预算实测、
   GitHub Actions 门禁、Cloudflare Pages `_headers` 与部署文档、README 实测数字。
+  文档回填后 `main` HEAD 为 `c9c0e96`。
+
+四个 stage 都已合入 `main`；分支前缀只用于回溯合并点。
 
 ## 仓库结构
 

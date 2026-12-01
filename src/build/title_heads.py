@@ -7,6 +7,10 @@
 新增 case 引入未登记的中文 head 时，`build_data` 会退回家族的英文标签（见
 `case_source.family_label`），并且 `tests/test_case_source.py` 的全量断言仍然保证
 `title.en` 不含 CJK —— 不会再悄悄漏出中文。
+
+有一对 case（`matrix-facet-polar-legend-right` 与 `matrix-facet-wrap-coord-polar`）
+中英文标题完全相同，来源是内核 `meta.toml` 里两条 `title` 本身就一样，不是本表
+的映射遗漏；本表 54 条已覆盖全部「横排」变体。查同名标题时先看上游，再动这里。
 """
 
 from __future__ import annotations
