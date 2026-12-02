@@ -85,7 +85,6 @@ needs / code / ir / thumb`。
 有一对 case（`matrix-facet-polar-legend-right` 与 `matrix-facet-wrap-coord-polar`）
 中英文标题完全相同，因为内核 `meta.toml` 里这两条的 `title` 本来就一样——这是上游
 数据，不是 `title_heads.py` 的映射缺陷（54 条表项已覆盖全部「横排」变体）。
-`title_heads.py` 的模块注释里也记了这一条，免得下一轮再查一遍。
 
 ## 字体
 
