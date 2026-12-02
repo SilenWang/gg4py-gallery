@@ -13,6 +13,8 @@ import { renderScene } from "./render";
 import type { GalleryCase } from "./types";
 
 const EDITS_KEY = "gg4py.gallery.edits.v1";
+const SVG_NS = "http://www.w3.org/2000/svg";
+const XLINK_NS = "http://www.w3.org/1999/xlink";
 
 export interface DetailOptions {
   visible: () => GalleryCase[];
@@ -30,6 +32,8 @@ export class Detail {
   private readonly dDesc = document.getElementById("d-desc") as HTMLElement;
   private readonly dChart = document.getElementById("d-chart") as HTMLElement;
   private readonly dChartNote = document.getElementById("d-chart-note") as HTMLElement;
+  private readonly dExportSvg = document.getElementById("d-export-svg") as HTMLButtonElement;
+  private readonly dExportPng = document.getElementById("d-export-png") as HTMLButtonElement;
   private readonly dLegend = document.getElementById("d-legend") as HTMLElement;
   private readonly dInsight = document.getElementById("d-insight") as HTMLElement;
   private readonly dData = document.getElementById("d-data") as HTMLElement;
@@ -52,6 +56,7 @@ export class Detail {
   private readonly dCancel = document.getElementById("d-cancel") as HTMLButtonElement;
   private readonly dSave = document.getElementById("d-save") as HTMLButtonElement;
   private readonly dReset = document.getElementById("d-reset") as HTMLButtonElement;
+  private readonly dRun = document.getElementById("d-run") as HTMLButtonElement;
   private readonly panel: EditorPanel;
 
   private edits: Record<string, string> = this.loadEdits();
@@ -187,6 +192,12 @@ export class Detail {
   private showThumb(item: GalleryCase): void {
     const [width, height] = item.size;
     this.dChart.innerHTML = `<img class="chart-img" src="${item.thumb}" alt="" decoding="async" width="${width}" height="${height}">`;
+    this.setExportReady(false);
+  }
+
+  private setExportReady(ready: boolean): void {
+    this.dExportSvg.disabled = !ready;
+    this.dExportPng.disabled = !ready;
   }
 
   private setChartNote(message: string, kind: "error" | "" = ""): void {
@@ -226,6 +237,7 @@ export class Detail {
       });
       if (!rendered || token !== this.chartToken) return;
       this.chartSvg = rendered.svg;
+      this.setExportReady(true);
       this.dChart.dataset.render = "ok";
       this.dChart.dataset.size = `${rendered.width}x${rendered.height}`;
     } catch (error) {
@@ -238,7 +250,10 @@ export class Detail {
     if (token !== this.chartToken) return;
     console.warn(`IR 渲染失败（${item.id}）`, error);
     const detail = error instanceof Error ? error.message : String(error);
-    if (this.chartSvg === null) this.showThumb(item);
+    if (this.chartSvg === null) {
+      this.showThumb(item);
+      this.setExportReady(false);
+    }
     this.dChart.dataset.render = "error";
     this.setChartNote(`${t("detail.chartError")} ${detail}`, "error");
   }
@@ -287,6 +302,7 @@ export class Detail {
     this.dCancel.hidden = true;
     this.dSave.hidden = true;
     this.dReset.hidden = true;
+    this.dRun.hidden = true;
     this.dHint.textContent = t("code.hintView");
     this.dCode.innerHTML = highlight(this.codeFor(item));
     const pre = this.dCode.parentElement;
@@ -314,6 +330,7 @@ export class Detail {
     this.dCancel.hidden = false;
     this.dSave.hidden = false;
     this.dReset.hidden = false;
+    this.dRun.hidden = false;
     this.dHint.textContent = t("code.hint");
     this.setStatus("code.status.editing");
     this.panel.reset();
@@ -369,10 +386,39 @@ export class Detail {
       return;
     }
     this.chartSvg = rendered.svg;
+    this.setExportReady(true);
     this.dChart.dataset.render = "ok";
     this.dChart.dataset.run = "ok";
     this.dChart.dataset.size = `${rendered.width}x${rendered.height}`;
     this.setChartNote("");
+  }
+
+  /* --- 导出（PNG / SVG） -------------------------------------------------- */
+
+  /**
+   * 导出当前图表：直接把 `renderScene` 产出的 DOM SVG 序列化，不再走一遍取数；
+   * PNG 用浏览器原生 canvas 位图化，不引入后端或运行时依赖。
+   */
+  private async exportChart(format: "svg" | "png"): Promise<void> {
+    const svg = this.chartSvg;
+    if (!svg) {
+      snackbar(t("detail.exportFail"));
+      return;
+    }
+    const id = this.currentId ?? "chart";
+    try {
+      const { markup, width, height } = serializeSvg(svg);
+      const blob =
+        format === "svg"
+          ? new Blob([markup], { type: "image/svg+xml;charset=utf-8" })
+          : await rasterizeSvg(markup, width, height);
+      const name = `${id}.${format}`;
+      downloadBlob(blob, name);
+      snackbar(t("detail.exportDone", { name }));
+    } catch (error) {
+      console.warn(`导出 ${format} 失败`, error);
+      snackbar(t("detail.exportFail"));
+    }
   }
 
   /** 「恢复默认」：清掉该 case 的本地修改，编辑器回到内核产线的原始代码。 */
@@ -435,6 +481,7 @@ export class Detail {
       this.editingId = null;
       this.chartToken += 1;
       this.chartSvg = null;
+      this.setExportReady(false);
       this.options.onNavigate(null);
       const trigger = this.trigger;
       if (trigger && document.contains(trigger) && !trigger.closest("[hidden]")) {
@@ -461,6 +508,8 @@ export class Detail {
     this.dSave.addEventListener("click", () => this.save());
     this.dReset.addEventListener("click", () => this.resetEdit());
     this.dCopy.addEventListener("click", () => void this.copyCode());
+    this.dExportSvg.addEventListener("click", () => void this.exportChart("svg"));
+    this.dExportPng.addEventListener("click", () => void this.exportChart("png"));
     this.dInput.addEventListener("input", () => {
       this.refreshHighlight();
       this.setStatus("code.status.unsaved");
@@ -478,6 +527,89 @@ export class Detail {
       this.setStatus("code.status.unsaved");
     });
   }
+}
+
+/** 把页面里已经画好的 DOM SVG 变成可独立打开的文本：补命名空间与白底，
+ * 宽高沿用 `<svg>` 的内在尺寸（1 pt = 1 px），保证下载文件与画布一致。 */
+function serializeSvg(svg: SVGSVGElement): {
+  markup: string;
+  width: number;
+  height: number;
+} {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", SVG_NS);
+  clone.setAttribute("xmlns:xlink", XLINK_NS);
+  const width = svg.width.baseVal.value || Number.parseFloat(svg.getAttribute("width") ?? "");
+  const height = svg.height.baseVal.value || Number.parseFloat(svg.getAttribute("height") ?? "");
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    throw new Error("图表尺寸无效");
+  }
+  clone.setAttribute("width", String(width));
+  clone.setAttribute("height", String(height));
+
+  // 页面里的 SVG 依赖页面底色；独立文件补一层白底，避免透明背景观感不一致。
+  const background = document.createElementNS(SVG_NS, "rect");
+  background.setAttribute("x", "0");
+  background.setAttribute("y", "0");
+  background.setAttribute("width", String(width));
+  background.setAttribute("height", String(height));
+  background.setAttribute("fill", "#ffffff");
+  const defs = clone.querySelector("defs");
+  if (defs) defs.after(background);
+  else clone.prepend(background);
+
+  return { markup: new XMLSerializer().serializeToString(clone), width, height };
+}
+
+/** 用浏览器原生 canvas 把同一份 SVG 位图化成 PNG（不新增依赖）。 */
+function rasterizeSvg(markup: string, width: number, height: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
+    const image = new Image();
+    image.decoding = "async";
+    const cleanup = () => URL.revokeObjectURL(url);
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(width));
+        canvas.height = Math.max(1, Math.round(height));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("canvas 2d 不可用");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            cleanup();
+            if (blob) resolve(blob);
+            else reject(new Error("canvas.toBlob 返回空"));
+          },
+          "image/png",
+        );
+      } catch (error) {
+        cleanup();
+        reject(error instanceof Error ? error : new Error(String(error)));
+      }
+    };
+    image.onerror = () => {
+      cleanup();
+      reject(new Error("SVG 位图化失败"));
+    };
+    image.src = url;
+  });
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  // 立即 revoke 会让部分浏览器（含 Chromium 的下载路径）拿不到内容，下一帧再回收。
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** 结构检查：括号配平、字符串闭合、存在绘图调用。忽略注释与字符串内容。 */

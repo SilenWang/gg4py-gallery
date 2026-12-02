@@ -92,15 +92,45 @@
   min-height: 120px;
 }
 
-/* 360–430px 下 brand + 语言选择 + CTA 在英文文案里会超出视口；原型 400px 断点
- * 只处理了安装命令，这里补上 app bar 的收缩（与原型同一策略：先收起次要 CTA）。 */
+/* 360–430px 下 brand + 语言选择在英文文案里会超出视口；原型 400px 断点
+ * 只处理了安装命令，这里补上 app bar 的收缩。 */
 @media (max-width: 430px) {
-  .app-cta {
-    display: none;
+  .app-actions {
+    gap: var(--space-1);
   }
 }
 
 /* ---------- 现场渲染（stage 2） ---------------------------------------- */
+
+/* 导出入口：贴着图表上方右对齐，复用代码区的 pill 按钮，不引入新组件语言。
+ * 图表尚未渲染完成时按钮禁用，避免导出一张还没画出来的图。 */
+.chart-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.chart-tools-label {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.chart-tools-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.chart-export {
+  font-variant-numeric: tabular-nums;
+}
+.chart-export:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.chart-export:disabled:hover {
+  background: var(--surface);
+  color: var(--muted);
+}
 
 /* 全站唯一的 pt → px 倍数；`defaults.css` 的 token 集是视觉契约，不改它，
  * 在这里补站点自己的口径（技术方案 §9）。 */

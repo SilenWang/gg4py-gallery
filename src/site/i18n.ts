@@ -27,7 +27,6 @@ const ZH: Dict = {
   "nav.gallery": "图库",
   "nav.idea": "理念",
   "nav.install": "安装",
-  "nav.cta": "开始使用",
   "lang.label": "语言",
 
   "hero.eyebrow": "GG4PY · 样例图库",
@@ -106,6 +105,11 @@ const ZH: Dict = {
   "detail.builtin": "内置数据",
   "detail.noGeom": "无几何对象",
   "detail.chartError": "图形渲染失败，已回退缩略图：",
+  "detail.export": "导出图形",
+  "detail.exportSvgAria": "导出为 SVG",
+  "detail.exportPngAria": "导出为 PNG",
+  "detail.exportDone": "已导出 {name}",
+  "detail.exportFail": "图形还没准备好，暂时无法导出。",
 
   "code.edit": "编辑",
   "code.cancel": "取消",
@@ -162,7 +166,6 @@ const EN: Dict = {
   "nav.gallery": "Gallery",
   "nav.idea": "Design",
   "nav.install": "Install",
-  "nav.cta": "Get started",
   "lang.label": "Language",
 
   "hero.eyebrow": "GG4PY · SAMPLE GALLERY",
@@ -243,6 +246,11 @@ const EN: Dict = {
   "detail.builtin": "Built-in data",
   "detail.noGeom": "No geoms",
   "detail.chartError": "Live render failed, showing the thumbnail:",
+  "detail.export": "Export chart",
+  "detail.exportSvgAria": "Export as SVG",
+  "detail.exportPngAria": "Export as PNG",
+  "detail.exportDone": "Exported {name}",
+  "detail.exportFail": "The chart is not ready to export yet.",
 
   "code.edit": "Edit",
   "code.cancel": "Cancel",

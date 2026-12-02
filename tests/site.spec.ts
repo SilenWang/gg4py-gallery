@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 /** 技术方案 §13 / DESIGN-HANDOFF 的 2025–2026 视口矩阵。 */
 const VIEWPORTS = [
@@ -143,6 +144,61 @@ test.describe("图库", () => {
     await page.locator("#clear-filters").click();
     await expect(page.locator(".card:not([hidden])")).toHaveCount(TOTAL_CASES);
     await expect(page.locator("#q")).toHaveValue("");
+  });
+
+  test("右上角没有「开始使用」入口", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGallery(page);
+
+    await expect(page.locator(".app-cta")).toHaveCount(0);
+    await expect(page.locator(".app-bar")).not.toContainText("开始使用");
+    await page.locator("#lang-select").selectOption("en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".app-bar")).not.toContainText("Get started");
+  });
+
+  test("「运行」入口只在编辑态出现", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "ok");
+
+    // 查看态：没有「运行」入口（不编辑就不会变图）。
+    await expect(page.locator("#d-run")).toBeHidden();
+
+    await page.locator("#d-edit").click();
+    await expect(page.locator("#d-run")).toBeVisible();
+    await page.locator("#d-cancel").click();
+    await expect(page.locator("#d-run")).toBeHidden();
+  });
+
+  test("导出 SVG / PNG：能打开且尺寸与画布一致", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "ok");
+    await expect(page.locator("#d-export-svg")).toBeEnabled();
+    await expect(page.locator("#d-export-png")).toBeEnabled();
+
+    const [svgDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#d-export-svg").click(),
+    ]);
+    expect(svgDownload.suggestedFilename()).toBe("geom-point-basic.svg");
+    const svg = readFileSync((await svgDownload.path()) as string, "utf8");
+    const root = svg.match(/^<svg\b[^>]*>/)?.[0] ?? "";
+    expect(root).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(root).toMatch(/\bwidth="288"/);
+    expect(root).toMatch(/\bheight="216"/);
+    expect(svg).toContain('fill="#ffffff"');
+
+    const [pngDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#d-export-png").click(),
+    ]);
+    expect(pngDownload.suggestedFilename()).toBe("geom-point-basic.png");
+    const png = readFileSync((await pngDownload.path()) as string);
+    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(288);
+    expect(png.readUInt32BE(20)).toBe(216);
   });
 
   test("?case= 深链直接打开详情", async ({ page }) => {
