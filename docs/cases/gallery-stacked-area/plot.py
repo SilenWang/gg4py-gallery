@@ -6,8 +6,9 @@
 `geom_area(alpha = 0.6, size = 0.5, colour = "white")` +
 `scale_fill_viridis(discrete = TRUE)` + `theme_ipsum()` + 标题 “The race between ...”。
 
-口径：`runif()` 固定种子；`size = 0.5`（mm）折算成 linewidth；
-`theme_ipsum()` 用 `theme_minimal()` 近似。
+口径：`runif()` 固定种子；R 的 `size = 0.5` 是 mm 口径，ggplot2 4.x 对应
+`linewidth = 0.5`，这里直传 `0.5`（7 层堆叠之间的白色分隔线）；`theme_ipsum()`
+用 `theme_minimal()` 近似。
 """
 
 import csv
@@ -83,7 +84,7 @@ def build():
     )
     p = (
         ggplot(table, aes(x="time", y="value", fill="group"))
-        + geom_area(alpha=0.6, colour="white", linewidth=0.5 / 2.845276)
+        + geom_area(alpha=0.6, colour="white", linewidth=0.5)
         + scale_fill_viridis_d()
         + theme_minimal()
         + labs(title="The race between ...")

@@ -1663,7 +1663,7 @@ def build():
     p = (
         ggplot(table, aes(x="name", y="value", fill="name"))
         + geom_boxplot(alpha=0.6)
-        + geom_jitter(position=position_jitter(seed=89), colour="black", size=1, alpha=0.9)
+        + geom_jitter(position=position_jitter(seed=89), colour="black", size=0.4, alpha=0.9)
         + scale_fill_viridis_d()
         + theme_minimal()
         + theme(**{"legend.position": "none", "plot.title": element_text(size=11)})

@@ -6,8 +6,8 @@
 `geom_line(color = "#69b3a2", size = 2)` +
 `geom_point(size = 3, color = "#69b3a2")` + `theme_ipsum()` + 标题 “Evolution of something”。
 
-口径：`rnorm()` 固定种子；`size = 2`（mm）折算成 linewidth；
-`theme_ipsum()` 用 `theme_minimal()` 近似。
+口径：`rnorm()` 固定种子；R 的 `size = 2` 是 mm 口径，ggplot2 4.x 对应
+`linewidth = 2`，这里直传 `2.0`；`theme_ipsum()` 用 `theme_minimal()` 近似。
 """
 
 import csv
@@ -44,7 +44,7 @@ def build():
     p = (
         ggplot(table, aes(x="xValue", y="yValue"))
         + geom_area(fill="#69b3a2", alpha=0.4)
-        + geom_line(colour="#69b3a2", linewidth=2 / 2.845276)
+        + geom_line(colour="#69b3a2", linewidth=2.0)
         + geom_point(size=3, colour="#69b3a2")
         + theme_minimal()
         + labs(title="Evolution of something")

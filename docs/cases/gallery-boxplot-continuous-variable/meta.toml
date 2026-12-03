@@ -3,4 +3,4 @@ features = ["geom-boxplot", "cut-width"]
 ci = false
 title = "箱线图：连续变量分箱后的价格分布"
 source = "local:r-graph-gallery/268-ggplot2-boxplot-from-continuous-variable"
-notes = "R Graph Gallery 复刻（268）；diamonds 按 0.5 carat 分箱，每箱固定种子抽 120 行；carat>4.5 的两个单行箱因内核 stat_boxplot 缺陷未画；theme_ipsum 以 theme_minimal 近似。"
+notes = "R Graph Gallery 复刻（268）；diamonds 按 0.5 carat 分箱，每箱固定种子抽 120 行；(4,4.5]、(4.5,5] 两个单行箱因内核 stat_boxplot 缺陷未画；theme_ipsum 以 theme_minimal 近似。"

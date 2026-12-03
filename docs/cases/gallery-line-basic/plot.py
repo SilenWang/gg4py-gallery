@@ -5,8 +5,9 @@
 `geom_line(color = "#69b3a2", size = 2, alpha = 0.9, linetype = 2)` +
 `theme_ipsum()` + 标题 “Evolution of something”。
 
-口径：`rnorm()` 固定种子；`size = 2`（mm）按 2 pt 折算成 linewidth；
-`theme_ipsum()` 用 `theme_minimal()` 近似。
+口径：`rnorm()` 固定种子；R 的 `size = 2` 是 mm 口径，ggplot2 4.x 对应
+`linewidth = 2`，这里直传 `2.0`（与内核 `geom-line-width` 的 mm → stroke 系数
+2.134 一致：2 mm ≈ 4.27 pt 描边）；`theme_ipsum()` 用 `theme_minimal()` 近似。
 """
 
 import csv
@@ -44,7 +45,7 @@ def build():
         ggplot(table, aes(x="xValue", y="yValue"))
         + geom_line(
             colour="#69b3a2",
-            linewidth=2 / 2.845276,
+            linewidth=2.0,
             alpha=0.9,
             linetype="dashed",
         )
