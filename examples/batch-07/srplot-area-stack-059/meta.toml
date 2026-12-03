@@ -1,0 +1,7 @@
+family = "geom-area"
+features = ["geom-area", "position-stack", "scale-fill-manual", "wide-to-long", "legend-right"]
+ci = false
+title = "SRplot：堆叠面积图（4 序列）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_area_stack_059_en"
+data = "页面 demo 矩阵（xticks A..E × data1..data4），宽表转长表后内联在 plot.py"
+notes = "页面输入是「列 = x、行 = 序列」的宽表；示例把转置规则显式写在代码里，NPG 四色按页面默认。"

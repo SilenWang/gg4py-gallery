@@ -1,0 +1,7 @@
+family = "geom-col"
+features = ["geom-col", "geom-line", "geom-text", "scale-fill-manual", "highlight-group"]
+ci = false
+title = "SRplot：单组柱状图 + 趋势线"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_one_group_vertical_bar_with_trend_061_en"
+data = "页面 demo 数据（Mon..Sun 步数 + colors 高亮列），内联在 plot.py"
+notes = "红色虚线是逐柱连接（页面的趋势线），柱色由 colors 列决定；数值标在柱顶上 0.5 行。"

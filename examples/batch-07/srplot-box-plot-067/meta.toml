@@ -1,0 +1,7 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "grouped-position", "scale-fill-manual", "wide-to-long"]
+ci = false
+title = "SRplot：分组箱线图（A/B 两组 × 3 重复）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_vertical_horizontal_box_plot_067_en"
+data = "页面 demo 矩阵（10 基因 × A1..B3），按样本列转长表后内联在 plot.py"
+notes = "页面同一个矩阵分别画竖/横两种布局；这里交付纵向分组箱线图，坐标翻转只需加 coord_flip()。箱体按 A/B 着色，位置用 dodge。"
