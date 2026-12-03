@@ -1,0 +1,7 @@
+family = "geom-polygon"
+features = ["geom-text", "scale-discrete"]
+ci = true
+title = "梯形漏斗图：转化五阶段"
+source = "SRplot: plot_basic_trapezoid_funnel_plot_006_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 5 行 × 2 列（items + value）。每层上沿 = 本层数值、下沿 = 下一层数值，band 颜色取 NPG 前十色的前五色（SRplot 表单 color1–color5）。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"

@@ -1,0 +1,7 @@
+family = "geom-bar"
+features = ["coord-polar", "scale-discrete", "geom-text"]
+ci = true
+title = "2D 饼图：TSS 区域占比"
+source = "SRplot: plot_basic_2D_pie_plot_002_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 6 行 × 2 列（class + percent：TSS200 20.93 / TSS1500 21.68 / 5'UTR 21.45 / Gene body 20.86 / 3'UTR 6.36 / 1st exon 8.72，合计 100）。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"

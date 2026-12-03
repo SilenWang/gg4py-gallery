@@ -1,0 +1,7 @@
+family = "geom-col"
+features = ["coord-polar", "multi-layer", "scale-discrete"]
+ci = true
+title = "双层圆环图：两天四人类别"
+source = "SRplot: plot_basic_two_layer_donut_chart_004_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "与 003 同一份 demo（day1 = 1/2/3/4、day2 = 2/5/4/7）；柱宽 0.75 让圆心留孔，两环占比各自归一。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"

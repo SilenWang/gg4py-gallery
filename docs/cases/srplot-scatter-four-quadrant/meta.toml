@@ -1,0 +1,7 @@
+family = "geom-point"
+features = ["aes-mapping", "colour-aes", "annotation-text"]
+ci = true
+title = "四象限散点图：基因表达"
+source = "SRplot: plot_basic_four_quadrant_scatter_plot_010_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 4 行 × 3 列（gene + y + x，Y 在前）。vline / hline 在 0，点按象限归色（表单 color1–color4），四个象限名用 annotate() 写在四角。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"
