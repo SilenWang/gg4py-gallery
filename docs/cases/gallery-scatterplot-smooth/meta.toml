@@ -1,0 +1,6 @@
+family = "geom-smooth"
+features = ["stat-smooth", "theme-minimal"]
+ci = false
+title = "散点图：线性拟合与置信区间"
+source = "local:r-graph-gallery/50-51-52-scatter-plot-with-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/50-51-52-scatter-plot-with-ggplot2.html）；1:100 + rnorm 的合成数据用固定种子，theme_ipsum 以 theme_minimal 近似。"

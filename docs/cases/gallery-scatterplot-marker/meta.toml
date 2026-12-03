@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["colour-aes", "aes-mapping", "guide-legend", "theme-minimal"]
+ci = false
+title = "散点图：把 Species 映射到标记颜色"
+source = "local:r-graph-gallery/274-map-a-variable-to-ggplot2-scatterplot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/274-map-a-variable-to-ggplot2-scatterplot.html）；iris 三列逐值内联，完整数据见 data/iris.csv；theme_ipsum 以 theme_minimal 近似。"

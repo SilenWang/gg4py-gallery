@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping"]
+ci = false
+title = "散点图：轴边地毯展示单变量分布"
+source = "local:r-graph-gallery/276-scatterplot-with-rug-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/276-scatterplot-with-rug-ggplot2.html）；iris 的花萼长 / 花瓣长两列内联，完整数据见 data/iris.csv。"
