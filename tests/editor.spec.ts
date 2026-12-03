@@ -21,7 +21,7 @@ import path from "node:path";
 const REPO = process.cwd();
 const CASES = JSON.parse(
   readFileSync(path.join(REPO, "dist/data/gallery.json"), "utf-8"),
-) as { cases: { id: string; code: string }[] };
+) as { cases: { id: string; codePath: string }[] };
 const DIGESTS = JSON.parse(
   readFileSync(path.join(REPO, "dist/runtime/editor-digests.json"), "utf-8"),
 ) as {
@@ -30,6 +30,11 @@ const DIGESTS = JSON.parse(
 
 const CASE = "geom-point-basic";
 const byId = new Map(CASES.cases.map((item) => [item.id, item]));
+
+/** 编辑器源码按需落盘（`data/code/<id>.py`），digest 链路直接读文件。 */
+function sourceCode(item: { codePath: string }): string {
+  return readFileSync(path.join(REPO, "dist", item.codePath), "utf-8");
+}
 
 const NORMAL_CODE = [
   "from ggcore.plot import ggplot, aes, geom_point",
@@ -125,7 +130,7 @@ async function renderViaBridge(
     } catch (error) {
       return { ok: false as const, error };
     }
-  }, [source.code, id]);
+  }, [sourceCode(source), id]);
 }
 
 test.describe("编辑器 · 运行时", () => {

@@ -14,7 +14,7 @@ const VIEWPORTS = [
   { name: "wide-1920", width: 1920, height: 1080 },
 ] as const;
 
-const TOTAL_CASES = 532;
+const TOTAL_CASES = 611;
 const TOTAL_FAMILIES = 58;
 
 async function openGallery(page: Page): Promise<void> {
@@ -77,14 +77,14 @@ test.describe("英文文案", () => {
 });
 
 test.describe("图库", () => {
-  test("532 张卡片、58 个族 + 全部", async ({ page }) => {
+  test("611 张卡片、58 个族 + 全部", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
     await expect(page.locator(".card")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".card:not([hidden])")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".chip")).toHaveCount(TOTAL_FAMILIES + 1);
-    await expect(page.locator("#count")).toHaveText(/532/);
+    await expect(page.locator("#count")).toHaveText(/611/);
     await expect(page.locator('[data-stat="examples"]')).toHaveText(String(TOTAL_CASES));
     await expect(page.locator('[data-stat="families"]')).toHaveText(String(TOTAL_FAMILIES));
 
@@ -315,7 +315,7 @@ test.describe("图库", () => {
     await page.locator("#lang-select").selectOption("en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".chip").first()).toContainText("All");
-    await expect(page.locator("#gallery-title")).toContainText("532");
+    await expect(page.locator("#gallery-title")).toContainText("611");
 
     // 审计的阻塞项：英文模式下 532 张卡的标题必须全部是英文（无 CJK）。
     const enTitles = await cardTitles(page);

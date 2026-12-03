@@ -1,6 +1,6 @@
 """像素对拍：站点现场渲染的 DOM SVG vs 内核 `expected.svg`（未改写的原件）。
 
-    pixi run parity                 # 532 条全量（合入前一次）
+    pixi run parity                 # 611 条全量（合入前一次）
     pixi run parity:ci              # 28 条固定抽样（挂进 check）
     pixi run parity -- --case geom-point-basic
     pixi run parity -- --report .cache/parity/report.json
@@ -53,7 +53,7 @@ WORK = ROOT / ".cache" / "parity"
 CAPTURE_SRC = ROOT / "tests" / "capture.ts"
 CAPTURE_JS = WORK / "capture.mjs"
 
-TOTAL_CASES = 532
+TOTAL_CASES = 611
 CI_SAMPLE_SIZE = 28
 # 固定种子：抽样名单必须可复现（技术方案 §12 的 28 条口径）。
 CI_SAMPLE_SEED = 1078

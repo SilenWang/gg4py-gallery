@@ -15,8 +15,8 @@
 
    字形来源（少一处就会在页面/图里出豆腐块）：
 
-   - `dist/data/gallery.json` 的全部字符串（标题、描述、insight、代码——图里的
-     中文标签就写在代码里）；
+   - `dist/data/gallery.json` 的全部字符串（标题、描述、insight）；
+   - `dist/data/code/*.py` 的编辑器源码（图里的中文标签就写在代码里）；
    - `dist/data/ir/*.cbor` 解码后的全部字符串（图表实际要画的文本）；
    - `dist/data/thumb/*.svg` 的文本节点（缩略图是构建期原样复制的参考图）；
    - `web/index.html` 与 `src/site/i18n.ts`（UI 文案，zh + en）；
@@ -144,6 +144,17 @@ def _thumb_strings() -> set[str]:
     return chars
 
 
+def _code_strings() -> set[str]:
+    """编辑器源码：从 gallery.json 拆出后，代码里的中文注释/标签仍要兜底。"""
+    code_dir = DIST / "data" / "code"
+    chars: set[str] = set()
+    if not code_dir.is_dir():
+        return chars
+    for path in sorted(code_dir.glob("*.py")):
+        chars.update(path.read_text(encoding="utf-8"))
+    return chars
+
+
 def _file_strings(*relative: str) -> set[str]:
     chars: set[str] = set()
     for name in relative:
@@ -154,8 +165,8 @@ def _file_strings(*relative: str) -> set[str]:
 
 
 def collect_glyphs() -> set[str]:
-    """UI 文案 + 全部 case 文本（图库元数据、IR 文本、缩略图文本）的字符集合。"""
-    chars = _gallery_strings() | _ir_strings() | _thumb_strings()
+    """UI 文案 + 全部 case 文本（元数据、代码、IR、缩略图）的字符集合。"""
+    chars = _gallery_strings() | _code_strings() | _ir_strings() | _thumb_strings()
     chars |= _file_strings(
         "web/index.html",
         "src/site/i18n.ts",

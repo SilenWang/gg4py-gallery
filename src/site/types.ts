@@ -13,7 +13,8 @@ export interface GalleryCase {
   insight: Localized;
   geoms: string[];
   needs: string[];
-  code: string;
+  /** 编辑器源码文件（按需 fetch，详情打开/进入编辑时才加载）。 */
+  codePath: string;
   ir: string;
   thumb: string;
   /** 内在尺寸（px）= IR 的 pt 尺寸（1 pt = 1 px），卡片/精选/详情占位与现场 SVG 共用。 */
