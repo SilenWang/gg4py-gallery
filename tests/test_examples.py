@@ -59,12 +59,13 @@ def test_batch_files_present() -> None:
 
 
 def test_meta_has_family_features_title() -> None:
-    for case in example_dirs():
-        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
-        assert meta.get("family"), case.name
-        assert isinstance(meta.get("features"), list), case.name
-        assert meta.get("title"), case.name
-        assert str(meta.get("source", "")).startswith("local:"), case.name
+    """只管本批：`source = "local:..."` 是本批的口径，其他批次各有自己的来源写法。"""
+    for name in sorted(BATCH):
+        meta = tomllib.loads((CASES / name / "meta.toml").read_text(encoding="utf-8"))
+        assert meta.get("family"), name
+        assert isinstance(meta.get("features"), list), name
+        assert meta.get("title"), name
+        assert str(meta.get("source", "")).startswith("local:"), name
 
 
 def test_plot_sources_are_self_contained() -> None:
