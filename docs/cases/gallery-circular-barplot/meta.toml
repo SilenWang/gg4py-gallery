@@ -1,6 +1,6 @@
 family = "geom-col"
-features = ["geom-col", "geom-hline", "geom-point", "geom-segment", "coord-polar", "scale-fill-gradientn", "guides"]
+features = ["geom-col", "geom-hline", "geom-point", "geom-linerange", "geom-text", "coord-polar", "scale-fill-gradientn", "guides"]
 ci = false
 title = "环形条形图：登山区域累计步道长度与平均爬升"
 source = "local:r-graph-gallery/web-circular-barplot-with-R-and-ggplot2"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/web-circular-barplot-with-R-and-ggplot2.html）；TidyTuesday 2020-11-24 hike_data.rds 按原文口径聚合后内联，聚合表见 data/hike-regions.csv。"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/web-circular-barplot-with-R-and-ggplot2.html）；TidyTuesday 2020-11-24 hike_data.rds 按原文口径聚合后内联，聚合表见 data/hike-regions.csv。与 R 原页截图的差异：① 杆用等价 geom_linerange 绘制（内核 geom_segment 线性坐标会做两次标度变换），仍保持 dashed；② 1000/2000/3000 刻度数字放在 1 点钟方向的第一根短柱外侧（原图在 11 点半方向），数值与半径一致；③ 区域名未按原文 str_wrap(region, 5) 强制折行，个别长名只换一次行；④ 副标题在原图里折成三行，这里一行排完。"

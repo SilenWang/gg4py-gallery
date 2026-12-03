@@ -1,0 +1,6 @@
+family = "geom-bar"
+features = ["geom-bar", "facet-wrap", "scale-fill-viridis", "theme-minimal"]
+ci = false
+title = "小多图：四种作物 × 三种处理的分组条形图"
+source = "local:r-graph-gallery/48-grouped-barplot-with-ggplot2"
+notes = "R Graph Gallery「Grouped, stacked and percent stacked barplot」Small multiple 一节复刻；数据内联（种子 20261124）。theme_ipsum() 用本体 theme_minimal() 近似，scale_fill_viridis() 用等价 scale_fill_viridis_d(option = 'E')。与原页截图的差异：内核 facet 面板按字典序排列（banana / poacee / sorgho / triticum），原图为数据出现顺序；共享 x 轴刻度只在底排面板显示。"

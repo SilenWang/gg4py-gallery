@@ -1,7 +1,7 @@
 """批次 4/8（清单第 31–40 例）的示例契约测试。
 
 示例形状与内核 case 一致：`docs/cases/<case>/{plot.py,meta.toml,expected.svg}`。
-本文件只校验本批的 7 个示例（第 32/34/40 例因 `theme_ipsum` 属口径外，未落库），
+本文件只校验本批的 10 个示例（第 32/34/40 例的 `theme_ipsum` 用 theme_minimal 近似），
 不遍历其他批次的目录，避免并行 PR 互相影响。没有内核检出时整组 skip。
 """
 
@@ -27,15 +27,18 @@ pytestmark = pytest.mark.skipif(
     reason="没有内核检出：先跑 pixi run sync:gg4py",
 )
 
-#: 本批（批次 4/8，清单第 31–40 例）落库的 7 个示例。
+#: 本批（批次 4/8，清单第 31–40 例）落库的 10 个示例。
 BATCH = {
     "gallery-donut-basic",
+    "gallery-grouped-stacked-barplot",
     "gallery-pie-labelled",
+    "gallery-variable-width-barplot",
     "gallery-circular-barplot",
     "gallery-diverging-barplot",
     "gallery-lollipop-basic",
     "gallery-lollipop-horizontal",
     "gallery-lollipop-conditional",
+    "gallery-lollipop-highlight",
 }
 
 ROOT_SIZE = re.compile(r"""width=['"](?P<w>[\d.]+)pt['"]\s+height=['"](?P<h>[\d.]+)pt['"]""")
