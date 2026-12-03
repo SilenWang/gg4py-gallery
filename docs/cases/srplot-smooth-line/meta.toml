@@ -1,0 +1,7 @@
+family = "geom-smooth"
+features = ["stat-smooth", "scale-breaks-labels", "theme-minimal"]
+ci = true
+title = "平滑曲线：一周每日步数"
+source = "SRplot: plot_basic_smooth_line_001_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 1 行 × 8 列（days + 7 天步数）。SRplot 用两点插值，这里用 loess（se = FALSE）近似，点样式按 marker_type = square / 白描边还原。"

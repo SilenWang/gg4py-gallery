@@ -1,0 +1,7 @@
+family = "geom-bar"
+features = ["coord-polar", "scale-manual", "geom-text"]
+ci = true
+title = "2D 饼图：TSS 区域占比"
+source = "SRplot: plot_basic_2D_pie_plot_002_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 6 行 × 2 列（class + percent）。页面原始数值合计 91.28，SRplot 自动归一；示例里显式写出归一后的 share 与扇区中点，避免隐式转换。"
