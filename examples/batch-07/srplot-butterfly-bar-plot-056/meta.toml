@@ -1,0 +1,7 @@
+family = "geom-bar"
+features = ["geom-col", "coord-flip", "mirror-axes", "geom-text", "scale-fill-manual"]
+ci = false
+title = "SRplot：蝴蝶条形图（左右镜像）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_butterfly_horizontal_bar_plot_056_en"
+data = "页面 demo 数据（geneA..geneE，左/右各 1 值），内联在 plot.py"
+notes = "左值取负与右值共用一条轴，coord_flip 出横向柱；名字走 y 轴，数值标在条端外侧。"

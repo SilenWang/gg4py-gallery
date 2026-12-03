@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-linerange", "geom-point", "theme-light"]
+ci = false
+title = "横向棒棒糖图：浅蓝杆配蓝点"
+source = "local:r-graph-gallery/301-custom-lollipop-chart"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/301-custom-lollipop-chart.html）；26 个字母分类值内联在 plot.py。杆用语义等价的 geom_linerange 绘制（内核 segment 渲染有坐标双变换缺陷，见 PR）；原文的 coord_flip 改为直接横版映射（类别在 y、长度在 x），不声明 coord-flip，出图与 R 原页截图一致。"

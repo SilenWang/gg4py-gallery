@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "varwidth"]
+ci = false
+title = "箱线图：箱宽随样本量变化"
+source = "local:r-graph-gallery/266-ggplot2-boxplot-with-variable-width"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/266-ggplot2-boxplot-with-variable-width.html）；内联生成，固定种子；x 轴标签带每组 N。"

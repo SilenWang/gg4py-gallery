@@ -1,0 +1,7 @@
+family = "geom-area"
+features = ["geom-area", "geom-line", "geom-point", "fill-colour", "ordered-discrete-axis"]
+ci = false
+title = "SRplot：面积折线（填充 + 折线 + 点）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_area_plot_057_en"
+data = "页面 demo 数据（x = a..l，Counts 12 个值），内联在 plot.py"
+notes = "灰色填充面 + 黑色折线 + 实心点；页面另一套 demo 带第二条 Diffusion Coefficient 序列，此处取单序列默认样式。"

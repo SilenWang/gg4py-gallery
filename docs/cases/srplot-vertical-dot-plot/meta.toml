@@ -1,0 +1,6 @@
+family = "geom-dotplot"
+features = ["geom-point", "discrete-axis"]
+ci = false
+title = "竖向点图：六条通路的富集基因数"
+source = "local:srplot/074-vertical-dot-plot"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_vertical_dot_bar_plot_074_en）；6 个计数展开成 1..n 的整数点，y 轴离散。"

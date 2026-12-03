@@ -1,0 +1,6 @@
+family = "geom-linerange"
+features = ["geom-linerange", "geom-point"]
+ci = false
+title = "火柴杆图：按基因的突变负荷"
+source = "local:srplot/071-stem-plot"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_stem_plot_071_en）；8 个基因的突变负荷内联，geom_linerange 从 0 拉到数值。"

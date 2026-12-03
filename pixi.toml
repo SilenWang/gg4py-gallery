@@ -79,6 +79,9 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 "sync:gg4py" = "python src/build/sync_gg4py.py"
 # docs/cases/*/ → dist/data/{ir,thumb,gallery.json}；532 条口径不对就直接失败。
 "build:data" = { cmd = "python src/build/build_data.py", depends-on = ["sync:gg4py"] }
+# 本仓库的图形示例（docs/cases/*/，R Graph Gallery / SRplot 复刻）→ dist/examples/。
+# 只做「示例 → IR + 缩略图」，不碰共享索引；批次收口后由 leader 统一并入 gallery。
+"examples:build" = { cmd = "python src/build/examples.py", depends-on = ["sync:gg4py"] }
 
 # --- 站点 -------------------------------------------------------------------
 # 渲染器的字族名 / 回退栈来自钉住的内核（`ggcore.metrics.rules`），构建期生成；

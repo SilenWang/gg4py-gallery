@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "geom-errorbar", "geom-text", "position-dodge"]
+ci = false
+title = "分组柱状图：六个通路的两组富集分数"
+source = "local:srplot/073-multi-group-bar"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_group_vertical_barplots_073_en）；六通路 × 两组内联，柱高 + 标准差误差线 + 数值标签。"

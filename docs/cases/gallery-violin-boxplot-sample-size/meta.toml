@@ -1,0 +1,6 @@
+family = "geom-violin"
+features = ["geom-violin", "geom-boxplot", "scale-fill-viridis"]
+ci = false
+title = "小提琴图：带箱线与样本量的分组小提琴"
+source = "local:r-graph-gallery/violin_and_boxplot_ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/violin_and_boxplot_ggplot2.html）；内联抽样数据，固定种子；theme_ipsum 以 theme_minimal 近似。"

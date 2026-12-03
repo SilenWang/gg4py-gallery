@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["stat-density", "theme-minimal", "lab-title"]
+ci = false
+title = "密度图：右偏的房价分布"
+source = "local:r-graph-gallery/21-distribution-plot-using-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/21-distribution-plot-using-ggplot2.html）；原页外部 1_OneNum.csv 不下载，固定种子对数正态样本并筛掉 price >= 300；theme_ipsum 以 theme_minimal 近似。"

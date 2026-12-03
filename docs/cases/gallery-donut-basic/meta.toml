@@ -1,0 +1,6 @@
+family = "geom-rect"
+features = ["geom-rect", "geom-text", "coord-polar", "scale-fill-brewer"]
+ci = false
+title = "圆环图：geom_rect 堆叠后转极坐标"
+source = "local:r-graph-gallery/128-ring-or-donut-plot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/128-ring-or-donut-plot.html）；三个分类的计数内联在 plot.py。与原页截图核对一致：内外半径比例、三色扇区、扇区标签位置一致。"

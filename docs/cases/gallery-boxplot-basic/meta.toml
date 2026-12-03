@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot"]
+ci = false
+title = "箱线图：按气缸数分组的油耗"
+source = "local:r-graph-gallery/262-basic-boxplot-with-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/262-basic-boxplot-with-ggplot2.html）；mtcars 两列内联，见 data/mtcars.csv。"

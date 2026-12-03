@@ -1,0 +1,6 @@
+family = "geom-rect"
+features = ["geom-rect", "geom-segment"]
+ci = false
+title = "子弹图：六个质控指标对目标值"
+source = "local:srplot/078-bullet-chart"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_bullet_chart_078_en）；三段性能区间（geom_rect）+ 0 → actual 横条 + 目标竖线（geom_segment）。"

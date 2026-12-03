@@ -1,0 +1,7 @@
+family = "geom-rect"
+features = ["geom-text", "coord-cartesian"]
+ci = true
+title = "基础漏斗图：转化五阶段"
+source = "SRplot: plot_basic_funnel_plot_005_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 5 行 × 2 列（items + value）。bar_height = 0.6、space_color = #FF7F0E、bar_color = #1F77B4 按表单默认值还原；阶段名与数值放在块两侧，避免窄块裁字。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"

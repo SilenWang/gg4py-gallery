@@ -1,0 +1,7 @@
+family = "geom-bar"
+features = ["coord-polar", "multi-layer", "scale-discrete"]
+ci = true
+title = "双层 2D 饼图：两天四人类别"
+source = "SRplot: plot_basic_two_layer_pie_plot_003_en（页面无源码，按 demo 数据与表单参数复刻）"
+tolerance = { png = 0.02 }
+notes = "demo 数据 2 行 × 5 列（items + Ann/Bob/Carl/David，day1 = 1/2/3/4、day2 = 2/5/4/7）。宽表摊成长表时把每环归一后的占比显式写出来。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"

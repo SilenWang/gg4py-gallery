@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-linerange", "geom-point", "theme-minimal", "annotation-text"]
+ci = false
+title = "高亮棒棒糖图：突出 A、D 两组的横向棒棒糖"
+source = "local:r-graph-gallery/304-highlight-a-group-in-lollipop"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/304-highlight-a-group-in-lollipop.html）；26 个绝对值内联（种子 20261124）并升序重排，A/D 两组橙色高亮并加文字注释。杆用等价 geom_linerange 绘制（内核 segment 渲染有坐标双变换缺陷，见 PR）；原图 coord_flip 改为直接横版映射；theme_ipsum 用本体 theme_minimal 近似。与原页截图的差异仅限主题字体与注释文字措辞（注释文案照原文）。"

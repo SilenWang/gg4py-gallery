@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "coord-flip", "scale-fill-manual"]
+ci = false
+title = "双向条形图：九个基因的差异表达"
+source = "local:srplot/100-left-right-bar"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_left_right_bar_plot_100_en）；9 个基因的 log2 fold change，正负方向决定填充色，coord_flip 后从左到右排列。"
