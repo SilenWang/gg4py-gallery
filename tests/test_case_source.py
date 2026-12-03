@@ -155,13 +155,17 @@ def test_gallery_json_matches_kernel() -> None:
     if not gallery.is_file():
         pytest.skip("还没有 dist：先跑 pixi run build:data")
     data = json.loads(gallery.read_text(encoding="utf-8"))
-    assert len(data["cases"]) == 532
+    # 内核 532 + 本仓库 docs/cases 79（SIL-1101 接线后的硬口径）。
+    assert len(data["cases"]) == 611
     assert len(data["families"]) == 58
-    assert len({item["id"] for item in data["cases"]}) == 532
+    assert len({item["id"] for item in data["cases"]}) == 611
+    origins = [item.get("origin") for item in data["cases"]]
+    assert origins.count("kernel") == 532
+    assert origins.count("local") == 79
     assert all(item["ir"].startswith("data/ir/") for item in data["cases"])
     assert all(item["thumb"].startswith("data/thumb/") for item in data["cases"])
     assert all(item["title"]["zh"] and item["title"]["en"] for item in data["cases"])
     leaked = [item["id"] for item in data["cases"] if CJK.search(item["title"]["en"])]
     assert not leaked, f"{len(leaked)} 条 title.en 含中文：{leaked[:10]}"
-    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 532
-    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 532
+    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 611
+    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 611

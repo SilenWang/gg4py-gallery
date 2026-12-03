@@ -49,7 +49,13 @@ def test_headers_declare_isolation() -> None:
 
 def test_precompressed_assets_are_valid_brotli() -> None:
     _skip_without_dist()
-    for name in ("index.html", "assets/app.css", "assets/app.js", "data/gallery.json"):
+    for name in (
+        "index.html",
+        "assets/app.css",
+        "assets/app.js",
+        "data/gallery-index.json",
+        "data/gallery.json",
+    ):
         path = DIST / name
         br = path.with_name(path.name + ".br")
         assert br.is_file(), f"缺少 {br.relative_to(ROOT)}（先跑 `pixi run build:br`）"

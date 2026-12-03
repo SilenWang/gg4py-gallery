@@ -66,6 +66,65 @@ FAMILY_LABELS: dict[str, dict[str, str]] = {
     "patterns": {"zh": "图案", "en": "Patterns"},
 }
 
+#: 本地示例沿用了 R 函数名作为 `meta.toml` 的 feature 标签（`geom_violin` /
+#: `varwidth` / `scale_fill_manual`…），而内核 case 的标签来自
+#: `docs/cases/taxonomy.toml`（`stat-ydensity` / `scale-discrete`…）。卡片说明只允许
+#: 出现一套词，所以构建期在这里把别名折回 taxonomy；值为 `None` 表示该信息已经由
+#: `family` / `geoms` 表达，不再作为特性重复。`tests/test_examples.py` 守着「折完
+#: 之后的每个词都在内核 taxonomy 里」。
+FEATURE_ALIASES: dict[str, str | None] = {
+    # family / geoms 已经表达了几何对象，特性列不再重复
+    "geom-area": None,
+    "geom-bar": None,
+    "geom-boxplot": None,
+    "geom-col": None,
+    "geom-errorbar": None,
+    "geom-errorbarh": None,
+    "geom-histogram": None,
+    "geom-hline": None,
+    "geom-jitter": None,
+    "geom-line": None,
+    "geom-linerange": None,
+    "geom-point": None,
+    "geom-rect": None,
+    "geom-ribbon": None,
+    "geom-segment": None,
+    "geom-violin": None,
+    # 标度 / 坐标 / 位置
+    "binwidth": "stat-bin",
+    "cut-width": "stat-bin",
+    "discrete-axis": "scale-discrete",
+    "ordered-discrete-axis": "scale-discrete",
+    "scale-color-viridis": "scale-viridis",
+    "scale-colour-viridis": "scale-viridis",
+    "scale-fill-viridis": "scale-viridis",
+    "scale-fill-brewer": "scale-brewer",
+    "scale-fill-gradientn": "scale-gradient",
+    "scale-fill-identity": "scale-identity",
+    "scale-colour-identity": "scale-identity",
+    "scale-colour-manual": "scale-discrete",
+    "scale-fill-manual": "scale-discrete",
+    "scale-shape-manual": "scale-discrete",
+    "scale-x-date": "scale-date",
+    "scale-x-discrete": "scale-discrete",
+    "scale-x-log10": "scale-log10",
+    "scale-y-log10": "scale-log10",
+    "grouped-position": "position-dodge",
+    "cumulative-stack": "position-stack",
+    "mirror-axes": "coord-flip",
+    # 图层 / 数据形态
+    "axis-text-angle": "axis-text-rotation",
+    "conditional-colour": "colour-aes",
+    "fill-colour": "fill-aes",
+    "highlight-group": "colour-aes",
+    "multi-series": "aes-grouping",
+    "guides": "guide-legend",
+    "outlier-style": "stat-boxplot",
+    "varwidth": "stat-boxplot",
+    # 宽表转长表是数据处理，不是图的特性
+    "wide-to-long": None,
+}
+
 #: hero 主卡 + 图库首屏的 10 条精选（原型 data.js 的 10 条同构：每族一张）。
 FEATURED: tuple[str, ...] = (
     "geom-point-basic",

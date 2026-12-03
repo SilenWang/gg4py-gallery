@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
-EXPECTED_CASES = 532
+EXPECTED_CASES = 611
 
 
 def main() -> int:
@@ -25,6 +25,7 @@ def main() -> int:
         DIST / "assets" / "fonts" / "roboto-mono-latin.woff2",
         DIST / "assets" / "fonts" / "noto-sans-cjk-sc-subset.woff2",
         DIST / "data" / "gallery.json",
+        DIST / "data" / "gallery-index.json",
     ]
     missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file()]
     if missing:
@@ -33,11 +34,25 @@ def main() -> int:
 
     gallery = json.loads((DIST / "data" / "gallery.json").read_text(encoding="utf-8"))
     cases = gallery.get("cases", [])
+    index = json.loads((DIST / "data" / "gallery-index.json").read_text(encoding="utf-8"))
     ir_files = list((DIST / "data" / "ir").glob("*.cbor"))
     thumbs = list((DIST / "data" / "thumb").glob("*.svg"))
     problems = []
     if len(cases) != EXPECTED_CASES:
         problems.append(f"gallery.json {len(cases)} 条 ≠ {EXPECTED_CASES}")
+    if len(index.get("cases", [])) != EXPECTED_CASES:
+        problems.append(f"gallery-index.json {len(index.get('cases', []))} 条 ≠ {EXPECTED_CASES}")
+    if [item.get("id") for item in cases] != [item.get("id") for item in index.get("cases", [])]:
+        problems.append("gallery-index.json 与 gallery.json 的 case 顺序不一致")
+    if any(item.get("code") for item in index.get("cases", [])):
+        problems.append("gallery-index.json 不应携带编辑器源码")
+    if any(not str(item.get("code", "")).strip() for item in cases):
+        problems.append("gallery.json 有 case 的编辑器源码为空")
+    origins = [item.get("origin") for item in cases]
+    if origins.count("kernel") != 532 or origins.count("local") != 79:
+        problems.append(
+            f"case 来源 {origins.count('kernel')} kernel / {origins.count('local')} local ≠ 532 / 79"
+        )
     if len(ir_files) != EXPECTED_CASES:
         problems.append(f"IR {len(ir_files)} 个 ≠ {EXPECTED_CASES}")
     if len(thumbs) != EXPECTED_CASES:

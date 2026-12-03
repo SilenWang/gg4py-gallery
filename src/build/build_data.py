@@ -1,15 +1,20 @@
-"""`pixi run build:data`：532 条 case → `dist/data/{ir,thumb,gallery.json}`。
+"""`pixi run build:data`：611 条 case → `dist/data/{ir,thumb,gallery.json,gallery-index.json}`。
 
-技术方案 §8。输入只有内核检出的 `docs/cases/<case>/{plot.py,meta.toml,expected.svg}`，
-输出口径：
+技术方案 §8。输入是两处同形的 `docs/cases/<case>/{plot.py,meta.toml,expected.svg}`：
+
+- 内核检出（`GG4PY_REV`）的 `docs/cases/`，532 条回归语料；
+- 本仓库的 `docs/cases/`，79 条站点示例（R Graph Gallery / SRplot 复刻）。
+
+两处目录同名即构建失败（不允许后一份静默覆盖前一份）。输出口径：
 
 | 产物 | 口径 |
 | --- | --- |
 | `ir/<case>.cbor` | `ggcore.plotspec.build_scene` + `ggcore.ir.encode`（TableMetrics，与浏览器同一份度量） |
 | `thumb/<case>.svg` | `expected.svg` 的副本，**根节点 `width`/`height` 由 pt 改写成 px**（1 pt = 1 px，技术方案 §9）；未改写的原件另存 `.cache/thumb-ref/` 供对拍 |
 | `gallery.json` | 元数据 + 编辑器源码 + IR/缩略图路径 + `size`（px，= IR 的 pt 尺寸） |
+| `gallery-index.json` | 同一份元数据的首屏索引（`code` 置空）；完整源码在详情第一次打开时按需取 |
 
-任何一条产不出来就整体失败：532 条是硬口径，不允许静默少图。
+任何一条产不出来就整体失败：611 条是硬口径，不允许静默少图。
 """
 
 from __future__ import annotations
@@ -26,12 +31,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import case_source  # noqa: E402
-from family_labels import FAMILY_LABELS, FEATURED  # noqa: E402
+from family_labels import FAMILY_LABELS, FEATURE_ALIASES, FEATURED  # noqa: E402
 from title_heads import TITLE_HEADS  # noqa: E402
 
 DIST = ROOT / "dist"
 DATA = DIST / "data"
-EXPECTED_CASES = 532
+#: 内核 532 + 本仓库 79（批次 1–8 的站点示例）。少一条即失败，不允许静默少图。
+EXPECTED_CASES = 611
+#: 本仓库持有的站点示例（与内核 `docs/cases/` 同形）。
+LOCAL_CASES = ROOT / "docs" / "cases"
 #: 未改写的 `expected.svg` 副本（对拍参考）：`dist/data/thumb` 里的宽高已改成 px，
 #: 对拍若直接读它就变成「站点 SVG 和它自己的缩略图比」，门禁失去意义。
 THUMB_REF = ROOT / ".cache" / "thumb-ref"
@@ -76,6 +84,37 @@ def kernel_root() -> Path:
     if override:
         return Path(override).expanduser().resolve()
     return ROOT / ".cache" / "gg4py"
+
+
+def case_dirs(kernel: Path) -> list[Path]:
+    """内核 + 本仓库的 case 目录（按 id 排序，同名直接失败）。"""
+    found: dict[str, Path] = {}
+    for base in (kernel / "docs" / "cases", LOCAL_CASES):
+        for path in base.iterdir():
+            if not (path / "meta.toml").is_file():
+                continue
+            if path.name in found:
+                raise RuntimeError(
+                    f"case id 冲突：{path.name} 同时出现在 {found[path.name]} 与 {path}"
+                )
+            found[path.name] = path
+    return [found[name] for name in sorted(found)]
+
+
+def _features(meta: dict) -> list[str]:
+    """卡片说明里的特性词统一折回内核 taxonomy（见 `family_labels.FEATURE_ALIASES`）。
+
+    本地示例沿用了 R 函数名（`geom_violin` / `varwidth` / `scale_fill_manual`…），
+    直接展示会和内核 case 的 `stat-ydensity` / `scale-discrete` 形成两套词。
+    别名值为 `None` 表示该信息已由 family / geoms 表达，不再重复。
+    """
+    out: list[str] = []
+    for item in meta.get("features", []):
+        token = str(item)
+        token = FEATURE_ALIASES.get(token, token)
+        if token is not None and token not in out:
+            out.append(token)
+    return out
 
 
 def _titles(
@@ -127,7 +166,7 @@ def _titles(
 
 def _insight(meta: dict, family_label: dict[str, str], geoms: list[str]) -> dict[str, str]:
     notes = str(meta.get("notes", "")).strip()
-    features = [str(item) for item in meta.get("features", [])]
+    features = _features(meta)
     zh = notes or f"{family_label['zh']}：{meta.get('title', '')}"
     if features:
         zh = f"{zh}（特性：{', '.join(features)}）" if zh else "特性：" + ", ".join(features)
@@ -149,9 +188,13 @@ def main() -> int:
         return 1
 
     cases_dir = kernel / "docs" / "cases"
-    cases = sorted(p for p in cases_dir.iterdir() if (p / "meta.toml").is_file())
+    try:
+        cases = case_dirs(kernel)
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
     if not cases:
-        print(f"{cases_dir} 下没有 case", file=sys.stderr)
+        print(f"{cases_dir} 与 {LOCAL_CASES} 下都没有 case", file=sys.stderr)
         return 1
 
     import tomllib  # noqa: PLC0415
@@ -209,6 +252,7 @@ def main() -> int:
         entries.append(
             {
                 "id": case.name,
+                "origin": "kernel" if case.parent == cases_dir else "local",
                 "family": family,
                 "title": title,
                 "desc": desc,
@@ -233,16 +277,15 @@ def main() -> int:
             print("  " + line, file=sys.stderr)
         return 1
 
-    # 族顺序跟内核 taxonomy 一致；没登记的族追加在后面，不丢图。
-    order: dict[str, int] = {}
-    taxonomy = cases_dir / "taxonomy.toml"
-    if taxonomy.is_file():
-        order = {
-            name: index
-            for index, name in enumerate(
-                tomllib.loads(taxonomy.read_text(encoding="utf-8")).get("families", [])
-            )
-        }
+    # 族顺序跟内核 taxonomy 一致；本仓库若补了 taxonomy 就接在后面；
+    # 仍未登记的族追加在末尾，不丢图。
+    taxonomy: list[str] = []
+    for path in (cases_dir / "taxonomy.toml", LOCAL_CASES / "taxonomy.toml"):
+        if path.is_file():
+            for name in tomllib.loads(path.read_text(encoding="utf-8")).get("families", []):
+                if name not in taxonomy:
+                    taxonomy.append(name)
+    order: dict[str, int] = {name: index for index, name in enumerate(taxonomy)}
     entries.sort(key=lambda item: (order.get(item["family"], 10_000), item["family"], item["id"]))
 
     counts: dict[str, int] = {}
@@ -273,6 +316,14 @@ def main() -> int:
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
 
+    # 首屏只读索引：结构相同、`code` 置空。完整源码留在 gallery.json，详情第一次
+    # 打开时整份取一次（`main.ts` 的 hydrateCodes）；IR / 缩略图同样按需。
+    index = {**payload, "cases": [{**entry, "code": ""} for entry in entries]}
+    gallery_index = DATA / "gallery-index.json"
+    gallery_index.write_text(
+        json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
+
     if len(entries) != EXPECTED_CASES:
         print(f"case 数 {len(entries)} ≠ {EXPECTED_CASES}（口径不符）", file=sys.stderr)
         return 1
@@ -281,6 +332,7 @@ def main() -> int:
     print(
         f"{len(entries)} cases · {len(families)} families · "
         f"IR {ir_bytes / 1e6:.2f} MB · gallery.json {gallery.stat().st_size / 1e6:.2f} MB · "
+        f"index {gallery_index.stat().st_size / 1e6:.2f} MB · "
         f"缩略图 {len(list(thumb_dir.glob('*.svg')))} · {elapsed:.1f}s"
     )
     return 0

@@ -7,7 +7,7 @@
     assets/worker.js · data/gallery.json
 
 不压缩 `data/ir/*`、`data/thumb/*`：它们是懒加载资源，交给托管方的动态压缩
-（Cloudflare 自动 Brotli）更省事，也不必为 532 × 2 个文件多存一份。
+（Cloudflare 自动 Brotli）更省事，也不必为 611 × 2 个文件多存一份。
 
 `.br` 的消费方有两个，规则写在 README「部署」里：
 
@@ -28,16 +28,12 @@ import brotli
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-#: 与 `bytes_check.TEXT_ASSETS` / `EDITOR_ASSETS` 同一份清单。
-TARGETS = (
-    "index.html",
-    "assets/app.js",
-    "assets/app.css",
-    "assets/editor.js",
-    "assets/worker.js",
-    "data/gallery.json",
-)
+import wire  # noqa: E402
+
+#: 与 `wire.COMPRESSIBLE` 同一份清单（首屏 + 完整 gallery.json + 编辑器入口）。
+TARGETS = wire.COMPRESSIBLE
 QUALITY = 11
 
 

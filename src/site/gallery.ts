@@ -1,4 +1,4 @@
-/** 图库：532 张卡片、族 chips、中英文搜索、筛选与空状态。
+/** 图库：611 张卡片、族 chips、中英文搜索、筛选与空状态。
  *
  * 布局与类名全部沿用 `design/prototype`：`.gallery-grid` / `.card` / `.card-top` /
  * `.card-chart` / `.card-body` / `.card-foot`。唯一替换是原先 `charts.js` 手绘的

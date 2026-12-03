@@ -7,6 +7,8 @@ export interface Localized {
 
 export interface GalleryCase {
   id: string;
+  /** 内核回归语料（独立 svglite 参考图）或本仓库站点示例（参考图由站点渲染）。 */
+  origin?: "kernel" | "local";
   family: string;
   title: Localized;
   desc: Localized;

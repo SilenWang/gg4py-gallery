@@ -11,7 +11,9 @@ import { initI18n, onLocaleChange, t } from "./i18n";
 import { renderToMarkup } from "./render";
 import type { GalleryData } from "./types";
 
-const DATA_URL = "data/gallery.json";
+const DATA_URL = "data/gallery-index.json";
+/** 完整数据（含编辑器源码）：第一次打开详情时整份取一次，不占首屏预算。 */
+const FULL_DATA_URL = "data/gallery.json";
 
 function required<T extends Element>(id: string): T {
   const node = document.getElementById(id);
@@ -139,13 +141,45 @@ async function main(): Promise<void> {
     onNavigate: (id) => writeDeepLink(id),
   });
 
+  /** 首屏只拿了索引；第一次开详情时补齐编辑器源码（失败下次重试）。 */
+  let codes: Promise<void> | null = null;
+  const hydrateCodes = (): Promise<void> => {
+    if (!codes) {
+      codes = fetch(FULL_DATA_URL, { credentials: "same-origin" })
+        .then((response) => {
+          if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+          return response.json() as Promise<GalleryData>;
+        })
+        .then((full) => {
+          for (const item of full.cases) {
+            const target = gallery.get(item.id);
+            if (target) target.code = item.code;
+          }
+        })
+        .catch((error: unknown) => {
+          codes = null;
+          throw error;
+        });
+    }
+    return codes;
+  };
+
+  const openCase = async (id: string, opener: HTMLElement | null): Promise<void> => {
+    try {
+      await hydrateCodes();
+    } catch (error) {
+      console.error("gallery code", error);
+    }
+    detail.open(id, opener);
+  };
+
   document.addEventListener("click", (event) => {
     const opener = (event.target as HTMLElement | null)?.closest<HTMLElement>(
       "[data-open]",
     );
     if (!opener) return;
     const id = opener.dataset.open;
-    if (id) detail.open(id, opener);
+    if (id) void openCase(id, opener);
   });
 
   bindSearch(gallery);
@@ -164,12 +198,12 @@ async function main(): Promise<void> {
 
   const initial = deepLinkCase();
   if (initial && gallery.get(initial)) {
-    detail.open(initial, null);
+    await openCase(initial, null);
   }
 
   window.addEventListener("popstate", () => {
     const id = deepLinkCase();
-    if (id && gallery.get(id)) detail.open(id, null);
+    if (id && gallery.get(id)) void openCase(id, null);
     else detail.close();
   });
 }

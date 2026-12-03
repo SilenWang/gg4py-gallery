@@ -1,6 +1,6 @@
 # gg4py-gallery
 
-gg4py 的展示站：浏览 532 张图，点开任意一张就能改代码、在浏览器里重新出图。
+gg4py 的展示站：浏览 611 张图（内核 532 + 站点示例 79），点开任意一张就能改代码、在浏览器里重新出图。
 
 - 图库页是纯静态产物，不加载 Pyodide。
 - 详情页的「运行」走 Pyodide worker，调用与桌面端同一个 `ggcore.script.run_script`。
@@ -33,17 +33,17 @@ pixi run dev                 # 本地静态服务（端口从 8000 起取第一�
 | 任务 | 作用 |
 | --- | --- |
 | `sync:gg4py` | 把 `SilenWang/gg4py` 检出到 `.cache/gg4py`，校验 `GG4PY_REV` |
-| `build:data` | `docs/cases/*/` → `dist/data/{gallery.json,ir/,thumb/}`，532 条硬口径 |
+| `build:data` | 内核 + 本仓库 `docs/cases/` → `dist/data/{gallery.json,gallery-index.json,ir/,thumb/}`，611 条硬口径 |
 | `build:fonts` | 内核字体常量 + **CJK 子集**（`unicode-range`），见「字体」 |
 | `build:site` | esbuild 打包图库 bundle / 编辑器 bundle + 复制 HTML、worker、`_headers` 与自托管字体 |
 | `build:runtime` | Pyodide 314.0.7 + numpy/contourpy 轮子 + `gg4py.tar`（`.pyc`）→ `dist/runtime/` |
 | `build` | `build:data` → `build:fonts` → `build:site` → `build:runtime`，最后校验产物 |
-| `build:br` | 给 `index.html` / `assets/*.js|css` / `data/gallery.json` 写 `.br`（q11） |
+| `build:br` | 给 `index.html` / `assets/*.js|css` / `data/gallery*.json` 写 `.br`（q11） |
 | `dev` | 本地静态服务（COOP/COEP、`.br` 回放；`--no-isolation` 可关隔离头） |
-| `test:site` | Playwright：9 视口、532 卡、筛选/搜索/深链、zh/en、字体、截图基线 |
+| `test:site` | Playwright：9 视口、611 卡、筛选/搜索/深链、zh/en、字体、截图基线 |
 | `test:editor` | Playwright：9 例 IR digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复 |
 | `bytes:check` | 图库首屏（≤ 500 KB）与编辑器 boot（≤ 7 MB）传输预算，读 `.br` 实测 |
-| `parity` / `parity:ci` | 像素对拍：532 条全量 / 28 条固定抽样（同一份 resvg 光栅器） |
+| `parity` / `parity:ci` | 像素对拍：内核 532 条全量 / 28 条固定抽样（同一份 resvg 光栅器） |
 | `check` | `build` + `test:site` + `bytes:check` + `parity:ci` + ruff / tsc / tsc:render / pytest |
 | `setup:node` | npm 依赖 |
 | `setup:browsers` / `setup:browsers:ci` | Chromium 装到仓库内 `.playwright-browsers/`；CI 版带系统库 |
@@ -80,7 +80,7 @@ needs / code / ir / thumb`。
 `src/build/title_heads.py` 的 54 条人工术语表（`上游快照` → `Upstream snapshot`）
 就用登记的说法；未登记且含中文时退回家族的英文标签；`tail` 含中文时用 case id 的
 语义部分（去掉 `upstream-`、连字符换空格）。`build_data` 对每条结果断言不含 CJK，
-`tests/test_case_source.py` 对 532 条全量复验。
+`tests/test_case_source.py` 对内核 532 条全量复验，`tests/test_examples.py` 覆盖本仓库 79 条。
 
 有一对 case（`matrix-facet-polar-legend-right` 与 `matrix-facet-wrap-coord-polar`）
 中英文标题完全相同，因为内核 `meta.toml` 里这两条的 `title` 本来就一样——这是上游
@@ -127,22 +127,22 @@ Emoji）处理。
 
 | 预算 | 口径 | 上限 | 实测（2026-12-02） |
 | --- | --- | --- | --- |
-| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **443,521 B（433.1 KB）** |
+| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery-index.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **417,319 B（407.5 KB）** |
 | 编辑器 boot | Pyodide 核心 + lock + `gg4py.tar` + `editor.js` + worker（br） | 7 MB（7,340,032 B） | **6,744,066 B（6.43 MB）** |
 
-浏览器里用 resource timing 复测首屏（serve.py + Chromium，1440×900）：
-document + css/js/json/woff2 的 `encodedBodySize` 合计 **443,521 B**，与门禁的
-443,521 B 一致；首屏可见的 12 张缩略图另计 26,418 B（`loading="lazy"`，不计入预算）。
+首屏只取 `gallery-index.json`（611 条元数据，无源码）；完整 `gallery.json`（含编辑器
+源码）在第一次打开详情时整份取一次，和 IR / 缩略图同样按需，不计入首屏预算。
 
 `.br` 旁路文件（`pixi run build:br`，q11）：
 
 ```
-index.html        16.8K →  4.3K
-assets/app.js     93.3K → 26.9K
-assets/app.css    39.8K →  7.2K
-assets/editor.js 457.8K → 129.2K
-assets/worker.js   9.2K →  3.1K
-data/gallery.json 1481.4K → 106.2K
+index.html                17.2K →   4.3K
+assets/app.js             96.7K →  27.7K
+assets/app.css            40.9K →   7.5K
+assets/editor.js         457.8K → 129.2K
+assets/worker.js           9.2K →   3.1K
+data/gallery-index.json  441.0K →  50.4K
+data/gallery.json       1800.2K → 161.6K
 ```
 
 运行时的 `.br` 由 `build:runtime` 自己写（`dist/runtime/**`）。`src/build/serve.py`
@@ -167,12 +167,12 @@ data/gallery.json 1481.4K → 106.2K
 - run: pixi run build
 - run: pixi run build:br
 - run: pixi run check                   # test:site + bytes:check + parity:ci + ruff/tsc/pytest
-- run: pixi run parity                  # 仅 main：532 条全量
+- run: pixi run parity                  # 仅 main：内核 532 条全量
 - run: pixi run test:editor             # 仅 main：编辑器端到端
 ```
 
-PR 上跑 28 条抽样（`parity:ci`，固定种子 1078 + 8 条锚点），`main` 上追加 532 条
-全量和编辑器端到端。失败时上传 `test-results/` 与 `.cache/parity/`。
+PR 上跑 28 条抽样（`parity:ci`，固定种子 1078 + 8 条锚点），`main` 上追加内核 532 条
+全量和编辑器端到端；站点示例 79 条不进像素对拍（参考图由站点自己生成）。失败时上传 `test-results/` 与 `.cache/parity/`。
 CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿名 HTTPS 克隆；
 若将来转私仓，再给 workflow 配置一个只读 token 并让 clone URL 带上它。
 
@@ -237,25 +237,25 @@ CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿
 其他静态托管：把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走
 terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static` 的托管上生效。
 
-## 实测数字（2026-12-02，本机 linux-64）
+## 实测数字（2026-12-03，本机 linux-64）
 
 | 指标 | 数字 |
 | --- | --- |
-| case / family | 532 / 58 |
-| `build:data` 耗时 | 14.4 s |
-| `build:fonts`（含子集化） | 2.2 s（891 字符 → 889 码点） |
-| IR 合计 | **4,746,134 B**（532 个 cbor），与内核 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
-| 缩略图合计 | 5.22 MB（532 个 svg） |
-| `gallery.json` | 1.52 MB 原始 · 108,739 B brotli |
-| 图库首屏传输 | **443,521 B = 433.1 KB**（预算 500 KB） |
+| case / family | 611 / 58（内核 532 + 站点示例 79） |
+| `build:data` 耗时 | 16.7 s |
+| `build:fonts`（含子集化） | 1008 字符 → 1006 码点 |
+| IR 合计 | **7,477,445 B**（611 个 cbor）；内核 532 条与 `run_cases.py` 逐条 sha256 相同 |
+| 缩略图合计 | 9.77 MB（611 个 svg） |
+| `gallery.json` / `gallery-index.json` | 1.84 MB / 0.45 MB 原始 · 165,478 B / 51,621 B brotli |
+| 图库首屏传输 | **417,319 B = 407.5 KB**（预算 500 KB） |
 | 编辑器 boot 传输 | **6,744,066 B = 6.43 MB**（预算 7 MB） |
-| `app.js` / `editor.js` / `app.css` | 93.3 KB · 457.8 KB · 39.8 KB（minified） |
+| `app.js` / `editor.js` / `app.css` | 96.7 KB · 457.8 KB · 40.9 KB（minified） |
 | `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |
-| 自托管字体 | 288.5 KB = Roboto 42.1 + Roboto Mono 32.0 + **CJK 子集 214.4** |
-| `parity`（全量） | **532/532 pass** · 17.1 s · 图差中位 0.52% / 最大 4.21%（阈值 5%） |
-| `parity:ci`（28 条） | 28/28 pass · 2.5 s · 中位 0.43% / 最大 1.68% |
+| 自托管字体 | 325.2 KB = Roboto 42.1 + Roboto Mono 32.0 + **CJK 子集 249.3** |
+| `parity`（全量，内核 532） | **532/532 pass** · 16.3 s · 图差中位 0.52% / 最大 4.21%（阈值 5%） |
+| `parity:ci`（28 条） | 28/28 pass · 2.3 s · 中位 0.43% / 最大 1.68% |
 | 编辑器运行 | 9 例 digest 与 CPython 一致；死循环 1 s 中断、~1.0 s 恢复；无隔离时 8 s watchdog + ~1.5 s 重建 |
-| Playwright | `test:site` 25 passed（54.7 s）；`test:editor` 6 passed（49.2 s） |
+| Playwright | `test:site` 28 passed（1.1 min）；`test:editor` 6 passed（49.9 s） |
 | `pixi run check` | 全绿，1.5–2 分钟（build + 25 个站点用例 + 28 条对拍 + lint/tsc/pytest） |
 
 ### 并行跑 `pixi run check`
@@ -284,7 +284,8 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
   最大图差 ≤ 5%、平均差 ≤ 1% 才算通过。
 
 `parity:ci` 是固定种子（1078）的 28 条抽样 + 8 条锚点（中文文本、旋转文字、图例、
-渐变、位图、720pt 大图、分面），`parity` 是全量 532 条。
+渐变、位图、720pt 大图、分面），`parity` 是内核全量 532 条；本仓库 79 条示例的
+`expected.svg` 由站点渲染器自己产出，不参与像素对拍。
 
 ## 与原型对齐的口径
 

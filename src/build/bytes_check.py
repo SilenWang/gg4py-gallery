@@ -7,7 +7,7 @@
 | `index.html` | `.br` 预压缩产物（`build:br`，q11） |
 | `assets/app.css` / `assets/app.js` | 同上 |
 | `assets/fonts/*.woff2` | 已压缩，按原始字节（Roboto + CJK 子集） |
-| `data/gallery.json` | 同上（`.br`） |
+| `data/gallery-index.json` | 同上（`.br`）；完整 `gallery.json`（含编辑器源码）不在首屏 |
 
 缩略图是 `loading="lazy"` 的（技术方案 §4.4），不计入首屏。
 

@@ -1,6 +1,6 @@
 """像素对拍：站点现场渲染的 DOM SVG vs 内核 `expected.svg`（未改写的原件）。
 
-    pixi run parity                 # 532 条全量（合入前一次）
+    pixi run parity                 # 532 条全量（内核）（合入前一次）
     pixi run parity:ci              # 28 条固定抽样（挂进 check）
     pixi run parity -- --case geom-point-basic
     pixi run parity -- --report .cache/parity/report.json
@@ -119,7 +119,10 @@ def load_cases() -> list[dict[str, object]]:
     if not path.is_file():
         raise SystemExit("dist/data/gallery.json 不存在：先跑 `pixi run build`")
     data = json.loads(path.read_text(encoding="utf-8"))
-    return list(data["cases"])
+    # 只对拍内核 532 条：它们的 expected.svg 来自 svglite，是独立参考；本仓库
+    # 79 条示例的 expected.svg 由站点渲染器自己产出（`examples:build` 的口径），
+    # 拿它当基准是对拍自证。站点示例的验收走浏览器抽查（见 SIL-1101）。
+    return [case for case in data["cases"] if case.get("origin", "kernel") != "local"]
 
 
 def ci_sample(cases: list[dict[str, object]]) -> list[dict[str, object]]:
@@ -374,10 +377,16 @@ def main() -> int:
         selected = cases
         label = f"对拍 {len(selected)} 条（全量）"
 
-    if len(selected) == TOTAL_CASES:
+    if not args.ci and not args.case:
+        # 全量对拍前确认 IR 齐全：名单是内核 532 条，但产物是 611 条的整份 dist。
+        gallery = json.loads((DIST / "data" / "gallery.json").read_text(encoding="utf-8"))
         ir_count = len(list((DIST / "data" / "ir").glob("*.cbor")))
-        if ir_count != TOTAL_CASES:
-            print(f"dist/data/ir 只有 {ir_count} 个 IR：先跑 `pixi run build`", file=sys.stderr)
+        if ir_count != len(gallery["cases"]):
+            print(
+                f"dist/data/ir 只有 {ir_count} 个 IR（应 {len(gallery['cases'])}）："
+                "先跑 `pixi run build`",
+                file=sys.stderr,
+            )
             return 1
 
     batch = run(selected, label)

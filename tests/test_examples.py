@@ -96,3 +96,18 @@ def test_every_example_builds_and_size_matches_reference() -> None:
         assert match is not None, f"{case.name} 的 expected.svg 没有 pt 尺寸"
         declared = (float(match.group("w")), float(match.group("h")))
         assert declared == pytest.approx(tuple(float(v) for v in scene.size)), case.name
+
+
+def test_feature_tokens_fold_into_kernel_taxonomy() -> None:
+    """卡片说明只出现一套词：本地示例的 R 函数名必须折回内核 taxonomy。"""
+    taxonomy = tomllib.loads(
+        (KERNEL / "docs" / "cases" / "taxonomy.toml").read_text(encoding="utf-8")
+    )
+    known = set(taxonomy["features"])
+    offenders: list[str] = []
+    for case in example_dirs():
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        leftovers = [token for token in build_data._features(meta) if token not in known]
+        if leftovers:
+            offenders.append(f"{case.name}: {leftovers}")
+    assert not offenders, "\n".join(offenders)

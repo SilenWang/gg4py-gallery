@@ -22,7 +22,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 
 目标：
 
-1. 532 张 case 可浏览：中文标题、family、geom、搜索、筛选、深链。
+1. 611 张图可浏览（内核 532 + 站点示例 79）：中文标题、family、geom、搜索、筛选、深链。
 2. 任意一张图可查看完整 gg4py 代码，可编辑、运行、保存（localStorage）、复制。
 3. 图库缩略图与详情页渲染使用同一套 IR，不维护第二份几何。
 4. 桌面、平板、手机 9 个视口无横向滚动，视觉与原型一致。
@@ -65,7 +65,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 | 原型 | 生产实现 |
 | --- | --- |
 | `assets/charts.js` 手绘 SVG mock | `src/site/render/`：IR → DOM SVG |
-| `assets/data.js` 的 10 条假数据 | `dist/data/gallery.json`（532 条，构建期生成） |
+| `assets/data.js` 的 10 条假数据 | `dist/data/gallery-index.json`（611 条元数据，构建期生成；源码按需取） |
 | `textarea` + 高亮 overlay | CodeMirror 6（交互位与按钮不变） |
 | `window.GG4PY_WASM` 扩展点 | `src/site/editor/bridge.ts` 适配到真实 worker |
 | Google Fonts CDN（Roboto / Roboto Mono） | 自托管 woff2（COOP/COEP 下 CDN 会失效） |
@@ -77,15 +77,15 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 - stdout 截断与 stderr 展示。
 - 每例编辑持久化、恢复默认、脏标记（原型已有 badge，保留）。
 - 深链：`?case=<id>` 直接打开详情。
-- 分享/复制当前代码；「在全部 532 条中查看」入口。
+- 分享/复制当前代码；「在全部 611 条中查看」入口。
 
 ### 4.4 信息架构
 
-原型首页展示 10 张精选。生产页在同一个网格里展示全部 532 条：
+原型首页展示 10 张精选。生产页在同一个网格里展示全部 611 条：
 
 - 首屏仍是 hero + featured（10 条 curated，与原型一致）；
 - 图库区默认「全部」，chips 按 58 个 family 过滤，搜索匹配中英文标题、case id、geom；
-- 卡片缩略图 `loading="lazy"` + `content-visibility: auto`，不一次性解码 532 张；
+- 卡片缩略图 `loading="lazy"` + `content-visibility: auto`，不一次性解码 611 张；
 - 卡片点击 → 详情弹窗（`?case=`），弹窗里「编辑」→ 内联编辑器。
 
 ## 5. 架构
@@ -138,12 +138,12 @@ gg4py-gallery/
 | --- | --- |
 | `dev` | 本地静态服务（COOP/COEP + br 回放） |
 | `build` | `build:data` → `build:site` → `build:runtime` |
-| `build:data` | gg4py → `dist/data`（gallery.json / IR / 缩略图） |
+| `build:data` | 内核 + 本仓库 `docs/cases` → `dist/data`（gallery.json / gallery-index.json / IR / 缩略图） |
 | `build:site` | esbuild 打包 TS + CSS |
 | `build:runtime` | Pyodide 资产 + `gg4py.tar` + 字体子集 |
 | `test:site` | Playwright：9 视口、筛选、深链、截图基线 |
 | `test:editor` | Playwright：运行、超时、错误、保存、恢复 |
-| `parity` / `parity:ci` | 532 全量 / 28 抽样像素对拍 |
+| `parity` / `parity:ci` | 内核 532 全量 / 28 抽样像素对拍（站点示例 79 条走浏览器抽查） |
 | `bytes:check` | 首屏与运行时传输预算 |
 | `check` | lint + 单测 + `test:site` + `parity:ci` + `bytes:check` |
 
@@ -159,15 +159,17 @@ gg4py-gallery/
 
 ## 8. 数据产线
 
-输入：`docs/cases/<case>/plot.py` + `meta.toml` + `expected.svg`。
+输入（两处同形）：内核检出 `docs/cases/`（532）+ 本仓库 `docs/cases/`（79），
+每例 `plot.py` + `meta.toml` + `expected.svg`。同名 case 直接失败。
 
 输出（`dist/data/`）：
 
 | 文件 | 内容 | 体积（参考） |
 | --- | --- | --- |
-| `gallery.json` | 532 条元数据 + 编辑器源码 | 约 1–2 MB（br 后更小） |
-| `ir/<case>.cbor` | 构建期算好的 IR | 合计 4.75 MB |
-| `thumb/<case>.svg` | `expected.svg` 原样复制 | 合计 6.1 MB，按需加载 |
+| `gallery-index.json` | 611 条元数据（无源码，首屏） | 约 0.43 MB（br 后约 50 KB） |
+| `gallery.json` | 611 条元数据 + 编辑器源码（详情按需取） | 约 1.8 MB（br 后约 165 KB） |
+| `ir/<case>.cbor` | 构建期算好的 IR | 合计 7.48 MB |
+| `thumb/<case>.svg` | `expected.svg` 原样复制 | 合计 9.77 MB，按需加载 |
 | `fonts/` | CJK 子集 + UI 字体 | 约 0.4 MB |
 
 `gallery.json` 单条结构：
@@ -264,9 +266,9 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 
 | 指标 | 预算 | 门禁 |
 | --- | --- | --- |
-| 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 443,521 B） |
-| CJK 子集体积 | ≤ 400 KB | `build:fonts` + `tests/test_fonts.py`（实测 214.4 KB） |
-| 图库卡片总数 | 532 | `test:site` |
+| 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 417,319 B；`gallery-index.json`，源码不在首屏） |
+| CJK 子集体积 | ≤ 400 KB | `build:fonts` + `tests/test_fonts.py`（实测 243.5 KB） |
+| 图库卡片总数 | 611 | `test:site` |
 | 编辑器 boot 传输 | ≤ 7 MB（7,340,032 B） | `bytes:check`（实测 6,744,066 B） |
 | warm 重跑 | ≤ 200 ms | `test:editor` |
 | 4G（9 Mbps/170 ms）首次运行 | ≤ 25 s（记录，不作硬门禁） | 手动 |
@@ -280,7 +282,7 @@ pixi run check          # lint + tsc + tsc:render + pytest + test:site + parity:
 pixi run build          # 产出 dist/
 pixi run build:br       # 站点壳层 .br 预压缩（bytes:check / dev 依赖）
 pixi run test:editor    # 运行 / 超时 / 错误 / 保存
-pixi run parity         # 532 条全量（合入前一次）
+pixi run parity         # 内核 532 条全量（合入前一次）
 pixi run bytes:check    # 两条预算（内部先跑 build:br）
 ```
 

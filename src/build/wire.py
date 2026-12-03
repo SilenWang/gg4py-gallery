@@ -8,11 +8,15 @@ from __future__ import annotations
 from pathlib import Path
 
 #: 图库首屏传输：打开 `/` 且不滚动、不点卡片时会下载的全部资源。
+#:
+#: 首屏只读 `gallery-index.json`（元数据，无编辑器源码）；完整 `gallery.json`
+#: 在第一次打开详情时按需取，和 IR / 缩略图同类。611 条的源码约 1.3 MB，
+#: 塞进首屏会把 500 KB 预算撑破（技术方案 §11 的「首屏只解必要数据」）。
 FIRST_SCREEN = (
     "index.html",
     "assets/app.css",
     "assets/app.js",
-    "data/gallery.json",
+    "data/gallery-index.json",
 )
 #: 编辑器 boot 额外按需加载的站点资产（第一次点「运行」）。
 EDITOR_ASSETS = ("assets/editor.js", "assets/worker.js")
@@ -20,7 +24,8 @@ EDITOR_ASSETS = ("assets/editor.js", "assets/worker.js")
 FONT_DIR = "assets/fonts"
 FONT_GLOB = "*.woff2"
 #: 需要 `.br` 旁路文件的可压缩文本资源（字体除外）。
-COMPRESSIBLE = FIRST_SCREEN + EDITOR_ASSETS
+#: `gallery.json` 不在首屏，但仍要预压缩：详情第一次打开时它是热路径。
+COMPRESSIBLE = FIRST_SCREEN + ("data/gallery.json",) + EDITOR_ASSETS
 
 
 def br_path(path: Path) -> Path:
