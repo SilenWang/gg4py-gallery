@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "aes-grouping"]
+ci = false
+title = "箱线图：品种与处理的分组对比"
+source = "local:r-graph-gallery/265-grouped-boxplot-with-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/265-grouped-boxplot-with-ggplot2.html）；内联生成，固定种子。"

@@ -1,0 +1,6 @@
+family = "geom-violin"
+features = ["geom-violin", "coord-flip", "scale-color-viridis", "scale-x-discrete"]
+ci = false
+title = "小提琴图：横向排列的概率分布"
+source = "local:r-graph-gallery/violin_horizontal_ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/violin_horizontal_ggplot2.html）；数据取自原页 probly.csv 的 8 列，见 data/probly.csv；theme_ipsum 以 theme_minimal 近似。已知差异：fct_reorder（按中位数排序）在当前内核里不生效，8 个说法按字典序显示（字符串列水平按字典序编码，内核待补齐）。"

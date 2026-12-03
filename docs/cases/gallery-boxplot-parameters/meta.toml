@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "outlier-style"]
+ci = false
+title = "箱线图：描边、填充与离群点参数"
+source = "local:r-graph-gallery/263-ggplot2-boxplot-parameters"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/263-ggplot2-boxplot-parameters.html）；notch 无 IR 表达已去掉，其余参数保留；数据见 data/mpg.csv。"
