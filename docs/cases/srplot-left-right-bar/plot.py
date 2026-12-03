@@ -3,19 +3,19 @@
 源：https://www.bioinformatics.com.cn/plot_basic_left_right_bar_plot_100_en
 原图：九个基因的 log2 倍数变化，正值向右、负值向左，方向决定填充色。
 
-口径：`geom_col` 画正负方向 + `coord_flip()`；类别顺序由翻转前的 x 标度
-（`scale_x_discrete(limits = GENES)`）决定。
+口径：`geom_rect` 按数值 y 位置画每根条（`xmin` / `xmax` 取 0 与数值的较小 / 较大者），
+标签用 `scale_y_continuous(breaks = 0..8, labels = GENES)` 钉住——离散轴交给数值位置
+决定，不依赖离散轴自身的排序（否则标签按字母序、条按行序落位，会整列错位）。
 """
 
 from ggcore.plot import (
     aes,
-    coord_flip,
-    geom_col,
-    geom_hline,
+    geom_rect,
+    geom_vline,
     ggplot,
     labs,
     scale_fill_manual,
-    scale_x_discrete,
+    scale_y_continuous,
     theme_bw,
 )
 from ggcore.theme import element_blank, theme
@@ -30,23 +30,27 @@ FILLS = {"Up": "#C0504D", "Down": "#4A90D9"}
 
 
 def build():
-    rows = {"gene": [], "fold_change": [], "direction": []}
-    for gene, change in zip(GENES, FOLD_CHANGE, strict=True):
-        rows["gene"].append(gene)
-        rows["fold_change"].append(change)
+    rows = {"xmin": [], "xmax": [], "ymin": [], "ymax": [], "direction": []}
+    for i, change in enumerate(FOLD_CHANGE):
+        rows["xmin"].append(min(0.0, change))
+        rows["xmax"].append(max(0.0, change))
+        rows["ymin"].append(i - 0.3)
+        rows["ymax"].append(i + 0.3)
         rows["direction"].append("Up" if change > 0 else "Down")
     p = (
         ggplot(
             to_column_table(rows),
-            aes(x="gene", y="fold_change", fill="direction"),
+            aes(xmin="xmin", xmax="xmax", ymin="ymin", ymax="ymax", fill="direction"),
         )
-        + geom_col(width=0.68)
-        + coord_flip()
-        + geom_hline(yintercept=0.0, linewidth=0.6, colour="#555555")
+        + geom_rect()
+        + geom_vline(xintercept=0.0, linewidth=0.6, colour="#555555")
         + scale_fill_manual(values=FILLS, name=None)
-        # `coord_flip()` 之前基因在 x 轴上，类别顺序由 x 标度决定（翻转后渲染在 y 轴）。
-        + scale_x_discrete(limits=GENES)
-        + labs(title="Differential expression", x=None, y="log2 fold change")
+        # 标签钉在数值位置上：第 i 行就是第 i 个基因，不受离散轴排序影响。
+        + scale_y_continuous(
+            breaks=[float(i) for i in range(len(GENES))],
+            labels=GENES,
+        )
+        + labs(title="Differential expression", x="log2 fold change", y=None)
         + theme_bw()
         + theme(**{"panel.grid.major.y": element_blank(), "legend.position": "top"})
     )

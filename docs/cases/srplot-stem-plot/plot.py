@@ -18,9 +18,7 @@ VALUES = [42.5, 38.1, 33.7, 29.4, 25.8, 21.2, 16.6, 11.3]
 
 
 def build():
-    table = to_column_table(
-        {"gene": GENES, "value": VALUES, "zero": [0.0] * len(GENES)}
-    )
+    table = to_column_table({"gene": GENES, "value": VALUES, "zero": [0.0] * len(GENES)})
     p = (
         ggplot(table, aes(x="gene", y="value"))
         # 杆用 `geom_linerange`：ymin / ymax 两端都走美学映射，0 → 数值。

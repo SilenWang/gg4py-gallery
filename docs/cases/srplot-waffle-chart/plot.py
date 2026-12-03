@@ -25,7 +25,13 @@ SIZE = [6.4, 4.4]
 #: 4 行 × 2 列：类别 + 百分比（相加 = 100）。
 CATEGORIES = ["Stable", "Moderate", "At risk", "Lost"]
 PERCENT = [46, 28, 18, 8]
-FILLS = ["#4A90D9", "#59A14F", "#F5B041", "#C0504D"]
+#: 按类别名绑定颜色（离散 fill 轴按字母序，列表按行序绑定会错配）。
+FILLS = {
+    "Stable": "#4A90D9",
+    "Moderate": "#59A14F",
+    "At risk": "#F5B041",
+    "Lost": "#C0504D",
+}
 #: 每圈 10 格，共 10 圈 = 100 格。
 SECTORS = 10
 RINGS = 10

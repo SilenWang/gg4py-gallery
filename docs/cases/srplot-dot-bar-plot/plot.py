@@ -29,9 +29,10 @@ COUNTS = {
     "DNA repair": 9,
     "Immune response": 7,
     "Metabolism": 5,
-    "Transport": 4,
     "Signaling": 2,
+    "Transport": 4,
 }
+#: 行序按字母序：离散轴标签也按字母序排，两边必须同序，条/点才落在对的标签上。
 CATEGORIES = list(COUNTS)
 
 
