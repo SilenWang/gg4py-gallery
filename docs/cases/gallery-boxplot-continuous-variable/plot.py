@@ -10,7 +10,7 @@
   右闭左开规则（R 的 `cut(right = TRUE, include.lowest = TRUE)`，首箱标签
   `[0,0.5]`）分箱后，每箱固定种子抽 120 行；`data/diamonds-sample.csv` 存同一份
   抽样（742 行），各箱行数按 x 轴顺序为
-  131 / 121 / 128 / 117 / 120 / 94 / 23 / 4 / 3 / 0 / 1；
+  131 / 121 / 128 / 117 / 120 / 94 / 23 / 4 / 3 / 1；
 - `(4.5,5]` 在全量数据里是 0 行（抽样里同样为 0），因此不出现；`(5,5.5]` 只有
   carat = 5.01 这一行，gg4py 的 `stat_boxplot` 在多行组里混入单行组时会报
   “stat 拼接时列类型不一致”（内核缺陷），所以把它拆成单独一层画——单独一层的
@@ -802,7 +802,7 @@ def build():
         }
     )
     p = (
-        ggplot(table, aes(x="bin", y="price"))
+        ggplot(table, aes(x="bin", y="price", group="bin"))
         + geom_boxplot(fill="#69b3a2")
         + scale_x_continuous(breaks=list(range(1, len(order) + 1)), labels=order)
         + theme_minimal()
@@ -817,5 +817,5 @@ def build():
                 "price": [price for _, price in single],
             }
         )
-        p = p + geom_boxplot(data=lone, mapping=aes(x="bin", y="price"), fill="#69b3a2")
+        p = p + geom_boxplot(data=lone, mapping=aes(x="bin", y="price", group="bin"), fill="#69b3a2")
     return {"plot": p, "size": SIZE}
