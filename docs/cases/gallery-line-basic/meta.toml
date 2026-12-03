@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "theme-minimal"]
+ci = false
+title = "折线图：带颜色的虚线演化"
+source = "local:r-graph-gallery/line-chart-ggplot2"
+notes = "R Graph Gallery 复刻（line-chart-ggplot2）；cumsum(rnorm(10)) 固定种子；theme_ipsum 以 theme_minimal 近似。"

@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "geom-point", "scale-x-date"]
+ci = false
+title = "时间序列：日期轴上的折线与点"
+source = "local:r-graph-gallery/279-plotting-time-series-with-ggplot2"
+notes = "R Graph Gallery 复刻（279）；runif 固定种子；日期轴、x 轴旋转与 0–1.5 截断同原图。"

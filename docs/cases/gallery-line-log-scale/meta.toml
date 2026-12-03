@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "scale-y-log10"]
+ci = false
+title = "折线图：对数 y 轴"
+source = "local:r-graph-gallery/line-plot-log-scale"
+notes = "R Graph Gallery 复刻（line-plot-log-scale）；90 个等距 x，rnorm 固定种子；y 轴 log10 断点与 limits 同原图。"

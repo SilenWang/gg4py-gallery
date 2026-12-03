@@ -1,0 +1,6 @@
+family = "geom-area"
+features = ["geom-area", "geom-line", "geom-point"]
+ci = false
+title = "面积图：面积、折线与点叠加"
+source = "local:r-graph-gallery/164-area-chart-ggplot2"
+notes = "R Graph Gallery 复刻（164）；abs(cumsum(rnorm(10))) 固定种子；theme_ipsum 以 theme_minimal 近似。"

@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "stat-summary", "scale-fill-brewer"]
+ci = false
+title = "箱线图：标出每组的均值"
+source = "local:r-graph-gallery/269-ggplot2-boxplot-with-average-value"
+notes = "R Graph Gallery 复刻（269）；内联整数抽样，固定种子；均值点用 geom_point(stat=summary, fun=mean)。"

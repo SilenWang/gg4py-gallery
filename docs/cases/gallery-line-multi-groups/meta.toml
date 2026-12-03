@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "aes-grouping", "scale-colour-viridis"]
+ci = false
+title = "折线图：三个美国女名的流行度"
+source = "local:r-graph-gallery/line-chart-several-groups-ggplot2"
+notes = "R Graph Gallery 复刻（line-chart-several-groups-ggplot2）；babynames 取三名字 1880–2017；theme_ipsum 以 theme_minimal 近似。"
