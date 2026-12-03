@@ -24,6 +24,7 @@ from ggcore.plot import (
     scale_fill_brewer,
     theme_void,
 )
+from ggcore.theme import margin, theme
 from ggio.frame import to_column_table
 
 DATA = {
@@ -49,5 +50,7 @@ def build():
         )
         + scale_fill_brewer(palette="Set1")
         + theme_void()
+        # 图例在右侧，留出边距避免标签贴到画布边缘。
+        + theme(**{"plot.margin": margin(10, 65, 10, 10)})
     )
     return {"plot": p, "size": SIZE}

@@ -41,7 +41,7 @@ from ggcore.plot import (
     scale_x_continuous,
     theme_minimal,
 )
-from ggcore.theme import margin, theme
+from ggcore.theme import element_text, margin, theme
 from ggio.frame import to_column_table
 
 #: 升序重排后的字母与对应值（abs(rnorm(26))，种子 20261124）。
@@ -120,8 +120,16 @@ def build():
             fontface="bold",
         )
         + scale_x_continuous(limits=(0, 2.35), expand=(0, 0))
-        + labs(title="How did groups A and D perform?", x="", y="Value of Y")
+        + labs(title="How did groups A and D perform?", x="", y="", caption="Value of Y")
         + theme_minimal()
-        + theme(**{"legend.position": "none", "plot.margin": margin(10, 10, 10, 50)})
+        + theme(
+            **{
+                "legend.position": "none",
+                "plot.margin": margin(10, 10, 30, 50),
+                # 原图 coord_flip 后 ylab 落在横向轴下方；直接横版映射时改挂到 x 轴标题，
+                # 右对齐并加底部边距，避免压住刻度文字。
+                "plot.caption": element_text(size=10, colour="#333333", hjust=1),
+            }
+        )
     )
     return {"plot": p, "size": SIZE}

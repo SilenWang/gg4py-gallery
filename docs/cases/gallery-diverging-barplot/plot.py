@@ -134,7 +134,7 @@ def build():
             subtitle="Estimated annual average change in resources between 2026-34",
             caption=(
                 "Note: Estimated annual average effect of the Houseversion of the One Big Beautiful Bill Act "
-                "on after-tax income. Groups are based on income adjusted for household size. "
+                "on after-tax\nincome. Groups are based on income adjusted for household size. "
                 "Source: Congressional Budget Office"
             ),
         )

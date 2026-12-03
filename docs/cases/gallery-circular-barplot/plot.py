@@ -36,7 +36,7 @@ from ggcore.plot import (
     scale_y_continuous,
     theme_minimal,
 )
-from ggcore.theme import element_blank, element_line, element_text, theme
+from ggcore.theme import element_blank, element_line, element_text, margin, theme
 from ggio.frame import to_column_table
 
 DATA = {
@@ -155,6 +155,8 @@ def build():
                 "plot.title": element_text(size=15, face="bold", colour="#1A1A1A"),
                 "plot.subtitle": element_text(size=9, colour="#4D4D4D"),
                 "plot.caption": element_text(size=7, colour="#7F7F7F", hjust=0),
+                # 原文 caption 两行，底部留够边距避免第二行被裁。
+                "plot.margin": margin(10, 15, 30, 15),
             }
         )
         + labs(

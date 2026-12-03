@@ -25,7 +25,7 @@ from ggcore.plot import (
     scale_x_continuous,
     theme_light,
 )
-from ggcore.theme import element_blank, theme
+from ggcore.theme import element_blank, margin, theme
 from ggio.frame import to_column_table
 
 DATA = {
@@ -65,6 +65,8 @@ def build():
                 "panel.grid.major.y": element_blank(),
                 "panel.border": element_blank(),
                 "axis.ticks.y": element_blank(),
+                # 底部 x 轴标题与左侧 y 轴标题都需要留边距，避免贴边/压刻度。
+                "plot.margin": margin(10, 15, 30, 40),
             }
         )
     )
