@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "position-stack", "scale-fill-manual"]
+ci = false
+title = "堆叠柱状图：八种细胞类型的周期相位占比"
+source = "local:srplot/075-vertical-stack-bar"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_vertical_stack_bar_plot_075_en）；八细胞类型 × 三相位内联，G1 / S / G2 堆叠。"

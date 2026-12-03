@@ -1,0 +1,6 @@
+family = "geom-errorbarh"
+features = ["geom-errorbarh", "geom-point"]
+ci = false
+title = "点条图：七条通路的基因计数"
+source = "local:srplot/077-dot-bar-plot"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_horizontal_dot_bar_plot_077_en）；7 个计数，横条 0 → count + 1..count 整数点双编码。"

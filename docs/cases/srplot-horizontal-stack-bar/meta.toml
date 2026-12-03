@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "position-stack", "coord-flip"]
+ci = false
+title = "横向堆叠柱状图：七个样本的成分占比"
+source = "local:srplot/076-horizontal-stack-bar"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_horizontal_stack_bar_plot_076_en）；七样本 × 三成分内联，堆叠后 coord_flip，填充带 85% 透明度。"
