@@ -1,15 +1,17 @@
-"""`pixi run build:data`：532 条 case → `dist/data/{ir,thumb,gallery.json}`。
+"""`pixi run build:data`：611 条 case → `dist/data/{ir,thumb,gallery.json}`。
 
-技术方案 §8。输入只有内核检出的 `docs/cases/<case>/{plot.py,meta.toml,expected.svg}`，
-输出口径：
+技术方案 §8。输入是**内核检出的 `docs/cases/` + 本仓库的 `docs/cases/`** 两处
+`<case>/{plot.py,meta.toml,expected.svg}`（本仓库那份是 R Graph Gallery / SRplot
+复刻示例，SIL-1089 批次收口后并入图库），输出口径：
 
 | 产物 | 口径 |
 | --- | --- |
 | `ir/<case>.cbor` | `ggcore.plotspec.build_scene` + `ggcore.ir.encode`（TableMetrics，与浏览器同一份度量） |
 | `thumb/<case>.svg` | `expected.svg` 的副本，**根节点 `width`/`height` 由 pt 改写成 px**（1 pt = 1 px，技术方案 §9）；未改写的原件另存 `.cache/thumb-ref/` 供对拍 |
-| `gallery.json` | 元数据 + 编辑器源码 + IR/缩略图路径 + `size`（px，= IR 的 pt 尺寸） |
+| `gallery.json` | 元数据 + 编辑器源码路径 + IR/缩略图路径 + `size`（px，= IR 的 pt 尺寸） |
+| `code/<case>.py` | 编辑器源码（详情/编辑器打开时按需 fetch，不进首屏） |
 
-任何一条产不出来就整体失败：532 条是硬口径，不允许静默少图。
+任何一条产不出来就整体失败：611 条是硬口径，不允许静默少图。
 """
 
 from __future__ import annotations
@@ -26,12 +28,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import case_source  # noqa: E402
-from family_labels import FAMILY_LABELS, FEATURED  # noqa: E402
+from family_labels import FAMILY_LABELS, FEATURED, normalize_features  # noqa: E402
 from title_heads import TITLE_HEADS  # noqa: E402
 
 DIST = ROOT / "dist"
 DATA = DIST / "data"
-EXPECTED_CASES = 532
+EXPECTED_CASES = 611  # 内核 532 + 本仓库 docs/cases 79
+#: 本仓库自带的示例 case（与内核 case 同形，浏览器里直接跑）。
+LOCAL_CASES = ROOT / "docs" / "cases"
 #: 未改写的 `expected.svg` 副本（对拍参考）：`dist/data/thumb` 里的宽高已改成 px，
 #: 对拍若直接读它就变成「站点 SVG 和它自己的缩略图比」，门禁失去意义。
 THUMB_REF = ROOT / ".cache" / "thumb-ref"
@@ -127,7 +131,7 @@ def _titles(
 
 def _insight(meta: dict, family_label: dict[str, str], geoms: list[str]) -> dict[str, str]:
     notes = str(meta.get("notes", "")).strip()
-    features = [str(item) for item in meta.get("features", [])]
+    features = normalize_features(list(meta.get("features", [])))
     zh = notes or f"{family_label['zh']}：{meta.get('title', '')}"
     if features:
         zh = f"{zh}（特性：{', '.join(features)}）" if zh else "特性：" + ", ".join(features)
@@ -149,9 +153,29 @@ def main() -> int:
         return 1
 
     cases_dir = kernel / "docs" / "cases"
-    cases = sorted(p for p in cases_dir.iterdir() if (p / "meta.toml").is_file())
+    if not cases_dir.is_dir():
+        print(f"{cases_dir} 不存在：先跑 `pixi run sync:gg4py`", file=sys.stderr)
+        return 1
+
+    # 两处 case 合并；目录名就是 case id，重名直接失败（不能静默覆盖）。
+    found: dict[str, Path] = {}
+    duplicates: list[str] = []
+    for source_dir in (cases_dir, LOCAL_CASES):
+        if not source_dir.is_dir():
+            continue
+        for path in sorted(source_dir.iterdir()):
+            if not (path / "meta.toml").is_file():
+                continue
+            if path.name in found:
+                duplicates.append(f"{path.name}（{found[path.name]} / {path}）")
+            else:
+                found[path.name] = path
+    if duplicates:
+        print("case id 重复：" + ", ".join(duplicates), file=sys.stderr)
+        return 1
+    cases = [found[name] for name in sorted(found)]
     if not cases:
-        print(f"{cases_dir} 下没有 case", file=sys.stderr)
+        print(f"{cases_dir} / {LOCAL_CASES} 下没有 case", file=sys.stderr)
         return 1
 
     import tomllib  # noqa: PLC0415
@@ -161,10 +185,11 @@ def main() -> int:
 
     ir_dir = DATA / "ir"
     thumb_dir = DATA / "thumb"
+    code_dir = DATA / "code"
     if THUMB_REF.exists():
         shutil.rmtree(THUMB_REF)
     THUMB_REF.mkdir(parents=True)
-    for directory in (ir_dir, thumb_dir):
+    for directory in (ir_dir, thumb_dir, code_dir):
         if directory.exists():
             shutil.rmtree(directory)
         directory.mkdir(parents=True)
@@ -181,6 +206,7 @@ def main() -> int:
             source, _ = case_source.editor_source(case, fixtures)
             code = compile(source, f"{case.name}.py", "exec")
             del code
+            (code_dir / f"{case.name}.py").write_text(source, encoding="utf-8")
             needs = case_source.needs_for(source, family)
             geoms = case_source.geoms_for(source)
 
@@ -215,7 +241,9 @@ def main() -> int:
                 "insight": _insight(meta, label, geoms),
                 "geoms": geoms,
                 "needs": needs,
-                "code": source,
+                # 编辑器源码单独落盘、详情打开时才取：它是 gallery.json 最大的一块
+                # （611 例约 1.3 MB 原文），内联会让首屏传输预算 500 KB 直接超。
+                "codePath": f"data/code/{case.name}.py",
                 "ir": f"data/ir/{case.name}.cbor",
                 "thumb": f"data/thumb/{case.name}.svg",
                 # px 内在尺寸 = IR 的 pt 尺寸：卡片 / 精选 / 详情占位都按它写

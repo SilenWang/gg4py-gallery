@@ -17,6 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = ROOT / ".cache" / "gg4py"
+LOCAL_CASES = ROOT / "docs" / "cases"
 sys.path.insert(0, str(ROOT / "src" / "build"))
 
 import case_source  # noqa: E402
@@ -30,11 +31,20 @@ pytestmark = pytest.mark.skipif(
 
 
 def cases() -> list[Path]:
+    """内核 case（532 条回归语料）。"""
     return sorted(
         path
         for path in (KERNEL / "docs" / "cases").iterdir()
         if (path / "meta.toml").is_file()
     )
+
+
+def all_cases() -> list[Path]:
+    """图库实际消费的两处 case：内核 532 + 本仓库 docs/cases 79。"""
+    local = sorted(
+        path for path in LOCAL_CASES.iterdir() if (path / "meta.toml").is_file()
+    )
+    return sorted(cases() + local)
 
 
 @pytest.fixture(scope="module")
@@ -46,10 +56,14 @@ def test_532_cases() -> None:
     assert len(cases()) == 532
 
 
+def test_local_examples_count() -> None:
+    assert len(all_cases()) - len(cases()) == 79
+
+
 def test_every_case_converts_without_local_dependencies(fixtures) -> None:
-    """532/532 可解析，且不再依赖 _fixtures / sys.path / __file__。"""
+    """611/611 可解析，且不再依赖 _fixtures / sys.path / __file__。"""
     failures: list[str] = []
-    for case in cases():
+    for case in all_cases():
         try:
             source, _ = case_source.editor_source(case, fixtures)
             ast.parse(source)
@@ -86,7 +100,7 @@ def test_fixtures_inlined() -> None:
 
 
 def test_needs_always_include_numpy_and_contour_cases_include_contourpy(fixtures) -> None:
-    for case in cases():
+    for case in all_cases():
         meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
         source, _ = case_source.editor_source(case, fixtures)
         needs = case_source.needs_for(source, str(meta.get("family", "")))
@@ -120,11 +134,11 @@ def test_titles_split_into_zh_and_en() -> None:
 
 
 def test_title_head_table_covers_chinese_heads() -> None:
-    """54 个中文 head 都有登记；新 case 引入未登记 head 时这里会指出来。"""
+    """所有中文 head 都有登记；新 case 引入未登记 head 时这里会指出来。"""
     from title_heads import TITLE_HEADS  # noqa: PLC0415
 
     unregistered: list[str] = []
-    for case in cases():
+    for case in all_cases():
         meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
         raw = str(meta.get("title", "")).strip()
         head = re.split("[：:]", raw, maxsplit=1)[0].strip()
@@ -135,12 +149,12 @@ def test_title_head_table_covers_chinese_heads() -> None:
 
 
 def test_every_english_title_has_no_cjk() -> None:
-    """532/532 的 title.en 不含中文（审计的阻塞项，门禁化）。"""
+    """611/611 的 title.en 不含中文（审计的阻塞项，门禁化）。"""
     import build_data  # noqa: PLC0415
     from family_labels import FAMILY_LABELS  # noqa: PLC0415
 
     offenders: list[str] = []
-    for case in cases():
+    for case in all_cases():
         meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
         family = str(meta.get("family", ""))
         family_en = FAMILY_LABELS.get(family, {"en": family}).get("en", family)
@@ -155,13 +169,32 @@ def test_gallery_json_matches_kernel() -> None:
     if not gallery.is_file():
         pytest.skip("还没有 dist：先跑 pixi run build:data")
     data = json.loads(gallery.read_text(encoding="utf-8"))
-    assert len(data["cases"]) == 532
+    assert len(data["cases"]) == 611
     assert len(data["families"]) == 58
-    assert len({item["id"] for item in data["cases"]}) == 532
+    assert len({item["id"] for item in data["cases"]}) == 611
     assert all(item["ir"].startswith("data/ir/") for item in data["cases"])
     assert all(item["thumb"].startswith("data/thumb/") for item in data["cases"])
     assert all(item["title"]["zh"] and item["title"]["en"] for item in data["cases"])
     leaked = [item["id"] for item in data["cases"] if CJK.search(item["title"]["en"])]
     assert not leaked, f"{len(leaked)} 条 title.en 含中文：{leaked[:10]}"
-    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 532
-    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 532
+    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 611
+    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 611
+
+
+def test_gallery_json_includes_local_examples() -> None:
+    """本仓库 docs/cases 的 79 例必须真的进图库：代码非空、IR/缩略图路径在。"""
+    gallery = ROOT / "dist" / "data" / "gallery.json"
+    if not gallery.is_file():
+        pytest.skip("还没有 dist：先跑 pixi run build:data")
+    data = json.loads(gallery.read_text(encoding="utf-8"))
+    by_id = {item["id"]: item for item in data["cases"]}
+    local = {path.name for path in all_cases() if path.parent == LOCAL_CASES}
+    assert len(local) == 79
+    missing = sorted(local - by_id.keys())
+    assert not missing, f"{len(missing)} 例本地示例没进 gallery.json：{missing[:10]}"
+    for case_id in sorted(local):
+        item = by_id[case_id]
+        code = (ROOT / "dist" / item["codePath"]).read_text(encoding="utf-8")
+        assert code.strip(), f"{case_id} 编辑器代码为空"
+        assert (ROOT / "dist" / item["ir"]).is_file(), f"{case_id} IR 缺失"
+        assert (ROOT / "dist" / item["thumb"]).is_file(), f"{case_id} 缩略图缺失"

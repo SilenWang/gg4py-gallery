@@ -31,6 +31,9 @@
 /data/thumb/*
   Cache-Control: public, max-age=3600
 
+/data/code/*
+  Cache-Control: public, max-age=3600
+
 /runtime/*
   Cache-Control: public, max-age=604800
 

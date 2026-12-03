@@ -65,6 +65,9 @@ export class Detail {
   private editingId: string | null = null;
   /** IR 字节缓存：在「上一个 / 下一个」之间来回切时不重复下载。 */
   private readonly irCache = new Map<string, Promise<Uint8Array>>();
+  /** 编辑器源码按 case 缓存：详情打开时才 fetch，不进首屏 gallery.json。 */
+  private readonly codeCache = new Map<string, Promise<string>>();
+  private readonly loadedCode = new Map<string, string>();
   /** 同一时刻只让最后一次渲染写 DOM；切 case 时旧请求作废。 */
   private chartToken = 0;
   private chartSvg: SVGSVGElement | null = null;
@@ -101,6 +104,7 @@ export class Detail {
     this.currentId = id;
     this.trigger = trigger;
     this.fill(item);
+    void this.ensureCode(item);
     if (!this.dialog.open) {
       this.dialog.showModal();
       document.body.classList.add("no-scroll");
@@ -184,7 +188,41 @@ export class Detail {
   }
 
   private codeFor(item: GalleryCase): string {
-    return this.edits[item.id] ?? item.code;
+    return this.edits[item.id] ?? this.loadedCode.get(item.id) ?? "";
+  }
+
+  /** 下载编辑器源码（按 case 缓存）；失败不缓存，重开可重试。 */
+  private loadCode(item: GalleryCase): Promise<string> {
+    const cached = this.codeCache.get(item.id);
+    if (cached) return cached;
+    const request = fetch(item.codePath, { credentials: "same-origin" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
+      .then((text) => {
+        this.loadedCode.set(item.id, text);
+        return text;
+      })
+      .catch((error: unknown) => {
+        this.codeCache.delete(item.id);
+        throw error;
+      });
+    this.codeCache.set(item.id, request);
+    return request;
+  }
+
+  private async ensureCode(item: GalleryCase): Promise<void> {
+    try {
+      await this.loadCode(item);
+    } catch (error) {
+      if (this.currentId === item.id && !this.editingId) {
+        const detail = error instanceof Error ? error.message : String(error);
+        this.dCode.textContent = `${t("detail.codeError")} ${detail}`;
+      }
+      return;
+    }
+    if (this.currentId === item.id && !this.editingId) this.showCodeView(item);
   }
 
   /* --- 现场渲染（stage 2） ------------------------------------------------ */
@@ -304,7 +342,11 @@ export class Detail {
     this.dReset.hidden = true;
     this.dRun.hidden = true;
     this.dHint.textContent = t("code.hintView");
-    this.dCode.innerHTML = highlight(this.codeFor(item));
+    const ready = this.loadedCode.has(item.id);
+    this.dCode.innerHTML = ready ? highlight(this.codeFor(item)) : "";
+    // 源码是打开详情时按需 fetch 的；加载完成前不能复制或进入编辑。
+    this.dEdit.disabled = !ready;
+    this.dCopy.disabled = !ready;
     const pre = this.dCode.parentElement;
     if (pre) {
       pre.scrollTop = 0;
@@ -316,9 +358,15 @@ export class Detail {
     this.setStatus(null);
   }
 
-  private enterEdit(): void {
+  private async enterEdit(): Promise<void> {
     const item = this.currentId ? this.options.get(this.currentId) : undefined;
     if (!item) return;
+    try {
+      await this.loadCode(item);
+    } catch {
+      return;
+    }
+    if (this.currentId !== item.id) return;
     this.editingId = item.id;
     // 先喂给 textarea（CodeMirror 加载失败时的回退），再异步挂载 CodeMirror。
     this.dInput.value = this.codeFor(item);
@@ -363,7 +411,7 @@ export class Detail {
       return;
     }
     this.setStatus("code.status.checking");
-    if (code === item.code) delete this.edits[item.id];
+    if (code === (this.loadedCode.get(item.id) ?? "")) delete this.edits[item.id];
     else this.edits[item.id] = code;
     this.persistEdits();
     this.showCodeView(item);
@@ -425,12 +473,13 @@ export class Detail {
   private resetEdit(): void {
     const item = this.currentId ? this.options.get(this.currentId) : undefined;
     if (!item) return;
+    const original = this.loadedCode.get(item.id) ?? "";
     delete this.edits[item.id];
     this.persistEdits();
-    this.panel.setValue(item.code);
+    this.panel.setValue(original);
     this.panel.reset();
-    this.dInput.value = item.code;
-    this.dCode.innerHTML = highlight(item.code);
+    this.dInput.value = original;
+    this.dCode.innerHTML = highlight(original);
     this.refreshHighlight();
     this.updateBadge(item);
     this.setStatus("code.status.reset", "ok");
@@ -447,6 +496,7 @@ export class Detail {
     if (!next) return;
     this.currentId = next.id;
     this.fill(next);
+    void this.ensureCode(next);
     this.resetScroll();
     this.options.onNavigate(next.id);
   }
@@ -454,6 +504,8 @@ export class Detail {
   private async copyCode(): Promise<void> {
     const item = this.currentId ? this.options.get(this.currentId) : undefined;
     if (!item) return;
+    await this.loadCode(item).catch(() => null);
+    if (!this.loadedCode.has(item.id)) return;
     const ok = await copyText(this.codeFor(item));
     if (ok) {
       this.dCopy.textContent = t("copy.done");
@@ -503,7 +555,7 @@ export class Detail {
       this.navigate(event.key === "ArrowRight" ? 1 : -1);
     });
 
-    this.dEdit.addEventListener("click", () => this.enterEdit());
+    this.dEdit.addEventListener("click", () => void this.enterEdit());
     this.dCancel.addEventListener("click", () => this.cancelEdit());
     this.dSave.addEventListener("click", () => this.save());
     this.dReset.addEventListener("click", () => this.resetEdit());

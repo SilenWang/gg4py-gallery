@@ -339,7 +339,8 @@ def write_editor_digests(target: Path) -> dict:
         warnings.simplefilter("ignore")
         for case_id in DIGEST_CASES:
             case = by_id[case_id]
-            result = run_script(case["code"], filename=f"{case_id}.py")
+            source = (DIST / case["codePath"]).read_text(encoding="utf-8")
+            result = run_script(source, filename=f"{case_id}.py")
             cases.append(
                 {
                     "id": case_id,

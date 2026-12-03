@@ -66,6 +66,57 @@ FAMILY_LABELS: dict[str, dict[str, str]] = {
     "patterns": {"zh": "图案", "en": "Patterns"},
 }
 
+
+#: 本仓库示例沿用了 R 函数名（批次 2 的 `geom-violin` / `varwidth` /
+#: `outlier-style` …），内核 taxonomy 用的是能力词（`stat-ydensity` /
+#: `stat-boxplot` …）。展示前统一成能力词，卡片说明里就不会出现两套词汇。
+#:
+#: 纯 `geom-*` 特征不在这里登记：几何对象已经由 `gallery.json` 的 `geoms`
+#: 字段单独展示，重复列出的 geom 名只会和内核的「能力」词混在一起。
+FEATURE_ALIASES: dict[str, str] = {
+    "geom-violin": "stat-ydensity",
+    "geom-boxplot": "stat-boxplot",
+    "geom-density": "stat-density",
+    "geom-smooth": "stat-smooth",
+    "geom-histogram": "stat-bin",
+    "varwidth": "stat-boxplot",
+    "outlier-style": "stat-boxplot",
+    "binwidth": "stat-bin",
+    "cut-width": "stat-bin",
+    "sec-axis": "coord-sec-axis",
+    "scale-fill-viridis": "scale-viridis",
+    "scale-color-viridis": "scale-viridis",
+    "scale-colour-viridis": "scale-viridis",
+    "scale-fill-brewer": "scale-brewer",
+    "scale-y-log10": "scale-log10",
+    "scale-x-log10": "scale-log10",
+    "scale-fill-identity": "scale-identity",
+    "scale-colour-identity": "scale-identity",
+    "scale-fill-gradientn": "scale-gradient",
+    "gradient-fill": "scale-gradient",
+    "scale-x-discrete": "scale-discrete",
+    "scale-x-date": "scale-date",
+    "fill-colour": "fill-aes",
+    "discrete-axis": "scale-discrete",
+    "ordered-discrete-axis": "scale-discrete",
+}
+
+
+def normalize_features(features: list[object]) -> list[str]:
+    """把示例的 R 函数 / 参数词折成内核 taxonomy 词，保序去重。"""
+    normalized: list[str] = []
+    for item in features:
+        token = str(item).strip()
+        if not token:
+            continue
+        if token.startswith("geom-"):
+            token = FEATURE_ALIASES.get(token, "")
+        else:
+            token = FEATURE_ALIASES.get(token, token)
+        if token and token not in normalized:
+            normalized.append(token)
+    return normalized
+
 #: hero 主卡 + 图库首屏的 10 条精选（原型 data.js 的 10 条同构：每族一张）。
 FEATURED: tuple[str, ...] = (
     "geom-point-basic",
