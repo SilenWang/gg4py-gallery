@@ -22,6 +22,9 @@ VALUES = [39.0, 27.4, 20.6, 11.0, 2.0]
 NPG = ["#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F"]
 TOP_WIDTH = 0.9
 
+#: 阶段 → 颜色（fill 列存阶段名，颜色表显式给出，不做 NPG 自我映射）。
+STAGE_COLOURS = {f"stage{index}": colour for index, colour in enumerate(NPG)}
+
 
 def rows():
     widest = max(VALUES)
@@ -42,7 +45,7 @@ def rows():
             xs.append(x_value)
             ys_out.append(y_value)
             groups.append(f"stage{index}")
-            fills.append(NPG[index])
+            fills.append(f"stage{index}")
         labels.append(f"{STAGES[index]}  {VALUES[index]:g}")
         label_x.append(-0.55)
         label_y.append(y)
@@ -65,7 +68,7 @@ def build():
             colour="white",
             linewidth=0.6 / 2.845276,
         )
-        + scale_fill_manual(values=dict(zip(NPG, NPG)))
+        + scale_fill_manual(values=STAGE_COLOURS)
         + geom_text(
             data=labels,
             mapping=aes(x="label_x", y="label_y", label="label"),

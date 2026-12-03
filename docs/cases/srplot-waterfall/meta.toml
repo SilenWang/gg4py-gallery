@@ -1,7 +1,7 @@
 family = "geom-bar"
-features = ["geom-rect", "scale-gradient2", "geom-text"]
+features = ["gradient-fill", "geom-text"]
 ci = true
 title = "瀑布图：资金七日流水"
 source = "SRplot: plot_basic_waterfall_chart_011_en（页面无源码，按 demo 数据与表单参数复刻）"
 tolerance = { png = 0.02 }
-notes = "demo 数据 9 行 × 2 列（time + value；total 100、七日共 -59、final 41）。每根条是区间不是从 0 起的柱，故用 geom_rect；填色按累积余额走 scale_fill_gradient2（start #FF0000 / middle #00FF00 / end #0000FF）。"
+notes = "demo 数据 9 行 × 2 列（time + value；total 100、七日共 -59、final 41）。每根条是区间不是从 0 起的柱，故用 geom_rect；填色按累积余额走 scale_fill_gradient2（start #FF0000 / middle #00FF00 / end #0000FF）。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"

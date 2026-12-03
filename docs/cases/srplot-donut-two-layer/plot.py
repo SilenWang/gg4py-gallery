@@ -44,7 +44,7 @@ def build():
         ggplot(to_column_table(DATA), aes(x="layer", y="share", fill="who"))
         + geom_col(width=0.75, colour="white", linewidth=0.6 / 2.845276)
         + coord_polar(theta="y")
-        + scale_fill_manual(values=dict(zip(PEOPLE, NPG)))
+        + scale_fill_manual(values=dict(zip(PEOPLE, NPG, strict=True)))
         + geom_text(aes(x="layer", y="ypos", label="label"), colour="white", size=3.5)
         + theme_void()
         + theme(**{"legend.position": "right"})

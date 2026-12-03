@@ -1,7 +1,7 @@
 family = "geom-point"
-features = ["aes-mapping", "label-background", "labs"]
+features = ["aes-mapping", "label-background", "lab-axis-title", "lab-title"]
 ci = true
 title = "自定义字体：散点与标签"
 source = "R Graph Gallery: custom-fonts-in-R-and-ggplot2 (.Rmd, ggplot2 4.0.3)"
 tolerance = { png = 0.02 }
-notes = "原页靠 showtext / ragg 加载 Hydrophilia Iced 与 Special Elite；浏览器里没有这两款字族，示例保留几何与排版，文字用受管默认字族。"
+notes = "原页靠 showtext / ragg 加载 Hydrophilia Iced 与 Special Elite；浏览器里没有这两款字族，示例保留几何与排版，文字用受管默认字族。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"
