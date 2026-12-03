@@ -1,0 +1,6 @@
+family = "geom-ribbon"
+features = ["geom-ribbon", "geom-line", "scale-x-log10", "scale-y-log10"]
+ci = false
+title = "折线图：带误差包络的星团温度剖面"
+source = "local:r-graph-gallery/104-plot-lines-with-error-envelopes-ggplot2"
+notes = "R Graph Gallery 复刻（104）；原 URL 已 404，数据取自 Wayback 2020 快照；误差带用 geom_ribbon。"

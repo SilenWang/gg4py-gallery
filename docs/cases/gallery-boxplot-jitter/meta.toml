@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "geom-jitter", "scale-fill-viridis"]
+ci = false
+title = "箱线图：叠加抖动散点看分布"
+source = "local:r-graph-gallery/89-box-and-scatter-plot-with-ggplot2"
+notes = "R Graph Gallery 复刻（89）；内联抽样，固定种子；B 组为两段不同分布；theme_ipsum 以 theme_minimal 近似。"

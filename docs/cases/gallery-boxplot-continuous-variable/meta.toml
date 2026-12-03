@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "cut-width"]
+ci = false
+title = "箱线图：连续变量分箱后的价格分布"
+source = "local:r-graph-gallery/268-ggplot2-boxplot-from-continuous-variable"
+notes = "R Graph Gallery 复刻（268）；diamonds 按 0.5 carat 右闭左开分箱（首箱 [0,0.5]，R cut(right=TRUE)），每箱 n≤120 取全量、n>120 固定种子抽 120 行，各箱行数 120/120/120/120/120/94/23/4/4/1；(4.5,5] 全量为 0 行不出现，(5,5.5] 仅 1 行、单独成层画成零高度扁平线（内核 stat_boxplot 多行组混排缺陷）；theme_ipsum 以 theme_minimal 近似。"

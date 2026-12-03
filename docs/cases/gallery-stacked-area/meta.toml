@@ -1,0 +1,6 @@
+family = "geom-area"
+features = ["geom-area", "position-stack", "scale-fill-viridis"]
+ci = false
+title = "面积图：七组堆叠"
+source = "local:r-graph-gallery/136-stacked-area-chart"
+notes = "R Graph Gallery 复刻（136）；runif(49) 固定种子；theme_ipsum 以 theme_minimal 近似。"
