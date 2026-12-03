@@ -6,20 +6,27 @@
 
 口径：
 
-- diamonds 共 53,940 行，这里每个 0.5 分箱固定种子抽 120 行，分位数与全量
-  一致到视觉精度，`data/diamonds-sample.csv` 存同一份抽样；carat > 4.5 的两个
-  箱各只有 1 行，gg4py 的 `stat_boxplot` 在单行分组上会报类型错误（内核缺陷），
-  这两箱不画（原图里也是两条几乎不可见的线），其余 9 箱保留；
+- diamonds 共 53,940 行，按 `cut_width(carat, width = 0.5, boundary = 0)` 的
+  右闭左开规则（R 的 `cut(right = TRUE, include.lowest = TRUE)`，首箱标签
+  `[0,0.5]`）分箱后，每箱固定种子抽 120 行；`data/diamonds-sample.csv` 存同一份
+  抽样（742 行），各箱行数按 x 轴顺序为
+  131 / 121 / 128 / 117 / 120 / 94 / 23 / 4 / 3 / 0 / 1；
+- `(4.5,5]` 在全量数据里是 0 行（抽样里同样为 0），因此不出现；`(5,5.5]` 只有
+  carat = 5.01 这一行，gg4py 的 `stat_boxplot` 在多行组里混入单行组时会报
+  “stat 拼接时列类型不一致”（内核缺陷），所以把它拆成单独一层画——单独一层的
+  单行组能正常出图，结果是一条零高度的扁平线，与原图一致；
 - `cut_width()` 与 `hrbrthemes::theme_ipsum()` 都不是 gg4py 依赖：分箱在
-  `cut_width()` 里按同一规则（左开右闭、boundary = 0）算好，主题用
-  `theme_minimal()` 近似版式。
+  `cut_width()` 里按 R 的同一规则算好，主题用 `theme_minimal()` 近似版式；
+  x 轴用 1..10 的数值位置 + `scale_x_continuous(breaks=, labels=)` 写回 R 的
+  区间标签（gg4py 的离散标度对显式 `limits` 顺序不生效，`[0,0.5]` 会被排到
+  最后），箱宽与档距保持一致。
 """
 
 import csv
 import math
 from io import StringIO
 
-from ggcore.plot import aes, geom_boxplot, ggplot, labs, scale_x_discrete
+from ggcore.plot import aes, geom_boxplot, ggplot, labs, scale_x_continuous
 from ggcore.theme import theme_minimal
 from ggio.frame import to_column_table
 
@@ -765,6 +772,7 @@ DATA_CSV = """carat,price
 4.01,15223
 4.01,15223
 4.13,17329
+5.01,18018
 """
 
 SIZE = [8, 5]
@@ -772,25 +780,42 @@ BIN_WIDTH = 0.5
 
 
 def cut_width(value, width=BIN_WIDTH, boundary=0.0):
-    """R `cut_width()` 的标签口径：左开右闭，如 `(0,0.5]`。"""
-    low = math.floor((value - boundary) / width) * width + boundary
-    return f"({low:g},{low + width:g}]"
+    """R `cut_width()` 的标签口径：右闭左开（`cut(right = TRUE)`），首箱含最小值。"""
+    high = math.ceil((value - boundary) / width) * width + boundary
+    low = high - width
+    return f"[{low:g},{high:g}]" if low == boundary else f"({low:g},{high:g}]"
 
 
 def build():
     rows = list(csv.DictReader(StringIO(DATA_CSV)))
     bins = [cut_width(float(row["carat"])) for row in rows]
+    counts = {label: bins.count(label) for label in dict.fromkeys(bins)}
+    order = list(counts)
+    position = {label: index + 1 for index, label in enumerate(order)}
+    pairs = [(position[label], float(row["price"])) for row, label in zip(rows, bins, strict=True)]
+    multi = [(slot, price) for slot, price in pairs if counts[order[slot - 1]] > 1]
+    single = [(slot, price) for slot, price in pairs if counts[order[slot - 1]] == 1]
     table = to_column_table(
         {
-            "carat_bin": bins,
-            "price": [float(row["price"]) for row in rows],
+            "bin": [slot for slot, _ in multi],
+            "price": [price for _, price in multi],
         }
     )
     p = (
-        ggplot(table, aes(x="carat_bin", y="price"))
+        ggplot(table, aes(x="bin", y="price"))
         + geom_boxplot(fill="#69b3a2")
-        + scale_x_discrete(limits=list(dict.fromkeys(bins)))
+        + scale_x_continuous(breaks=list(range(1, len(order) + 1)), labels=order)
         + theme_minimal()
         + labs(x="Carat")
     )
+    if single:
+        # 单行组单独成层：内核 stat_boxplot 只在多行组混排时报类型错；
+        # 单独一层的单行组会画成零高度的扁平线（与原图 `(5,5.5]` 一致）。
+        lone = to_column_table(
+            {
+                "bin": [slot for slot, _ in single],
+                "price": [price for _, price in single],
+            }
+        )
+        p = p + geom_boxplot(data=lone, mapping=aes(x="bin", y="price"), fill="#69b3a2")
     return {"plot": p, "size": SIZE}
