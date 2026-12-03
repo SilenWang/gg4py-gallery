@@ -1,0 +1,6 @@
+family = "geom-rect"
+features = ["geom-rect", "coord-radial"]
+ci = false
+title = "华夫图：四类占比的半圆网格"
+source = "local:srplot/089-circle-waffle"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_circle_waffle_plot_089_en）；100 格 = 100%，geom_rect 拼 10 圈 × 10 段后 coord_radial 卷成半圆。"
