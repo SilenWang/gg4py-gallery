@@ -1,0 +1,6 @@
+family = "geom-rect"
+features = ["geom-rect", "theme-minimal"]
+ci = false
+title = "变宽条形图：柱宽按样本量、geom_rect 手工定位"
+source = "local:r-graph-gallery/81-barplot-with-variable-width"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/81-barplot-with-variable-width.html）；4 组 value/number_of_obs 内联，左右边界按原文 cumsum + 30 间距计算。theme_ipsum() 用本体 theme_minimal() 近似，配色沿用本体默认 hue 色板；柱宽与位置、轴标题 number of obs / value 均与 R 原页截图一致。"

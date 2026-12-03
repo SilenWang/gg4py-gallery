@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-linerange", "geom-point"]
+ci = false
+title = "棒棒糖图：最基础的点加竖杆"
+source = "local:r-graph-gallery/300-basic-lollipop-plot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/300-basic-lollipop-plot.html）；30 个绝对值内联在 plot.py。杆用语义等价的 geom_linerange 绘制（内核 segment 渲染有坐标双变换缺陷，见 PR），出图与 R 原页截图一致。"
