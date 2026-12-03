@@ -1,0 +1,7 @@
+family = "geom-segment"
+features = ["geom-segment", "geom-point", "coord-flip", "scale-colour-manual", "ordered-discrete-axis"]
+ci = false
+title = "SRplot：横向棒棒糖图（GO 富集）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_horizontal_lollipop_chart_066_en"
+data = "页面 demo 数据（30 条 GO × -log10(p) × count × 亚类），内联在 plot.py"
+notes = "灰色横线 + 按亚类着色的点，coord_flip 出横向布局；y 轴条目按 demo 原顺序自上而下。"

@@ -1,0 +1,7 @@
+family = "geom-col"
+features = ["geom-col", "coord-flip", "geom-text", "scale-fill-manual", "ordered-discrete-axis"]
+ci = false
+title = "SRplot：横向条形图（GO × gene_number）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_horizontal_bar_062_en"
+data = "页面 demo 数据（30 个 GO 条目 × gene_number × BP/CC/MF），内联在 plot.py"
+notes = "y 轴水平按 demo 原顺序（BP→CC→MF），coord_flip 出横向柱；数值标签在条端外侧，图例按 group 三色。"

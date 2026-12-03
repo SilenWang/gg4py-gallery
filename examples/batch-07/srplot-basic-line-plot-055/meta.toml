@@ -1,0 +1,7 @@
+family = "geom-line"
+features = ["geom-line", "geom-point", "axis-text-angle", "multi-series", "scale-shape-manual"]
+ci = false
+title = "SRplot：多序列折线（线 + 点，刻度旋转）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_one_or_multi_lines_055_en"
+data = "页面 demo 数据（person × Mon..Sun，3 序列 × 7 点），内联在 plot.py"
+notes = "NPG 配色 + 每序列独立符号；x 轴标签 45°。页面另给「无点」「单序列」三种组合，此处取「多序列 + 点」这一组。"
