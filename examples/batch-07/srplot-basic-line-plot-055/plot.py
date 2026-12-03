@@ -5,6 +5,7 @@ NPG 配色、实心符号、45° 的 x 轴标签。示例数据内联在代码�
 里运行，没有磁盘可读（技术方案 §8 的编辑器源码口径）。
 """
 
+from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
     geom_line,
@@ -15,7 +16,6 @@ from ggcore.plot import (
     scale_shape_manual,
     scale_y_continuous,
 )
-from ggcore.data import Column, ColumnTable
 from ggcore.theme import element_blank, element_line, element_text, theme, theme_bw
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]

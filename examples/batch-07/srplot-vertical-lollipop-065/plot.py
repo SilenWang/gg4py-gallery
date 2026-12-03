@@ -90,7 +90,8 @@ def build():
         ggplot(DATA, aes(x="x", ymin="ymin", ymax="ymax", colour="subgroup"))
         + geom_linerange(linewidth=0.7)
         + geom_point(aes(y="ymax"), size=3.4)
-        + geom_text(aes(y="ymax", label="count"), angle=90, vjust=-0.35, size=2.2)
+        # 参考图：count 是黑色水平字、压在点上（不是随轴旋转的分组色）。
+        + geom_text(aes(y="ymax", label="count"), colour="black", size=2.6)
         + scale_colour_manual(values=COLOURS)
         + scale_x_continuous(
             breaks=range(1, len(TERMS) + 1),

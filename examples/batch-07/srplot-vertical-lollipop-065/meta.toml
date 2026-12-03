@@ -4,4 +4,4 @@ ci = false
 title = "SRplot：纵向棒棒糖图（GO 富集）"
 source = "SRplot https://www.bioinformatics.com.cn/plot_basic_vertical_lollipop_chart_065_en"
 data = "页面 demo 数据（30 条 GO × -log10(p) × count × 亚类），内联在 plot.py"
-notes = "竖线从 0 拉到 -log10(p)，点按 BP/CC/MF 着色，count 写在点上并随 x 轴旋转；图例在顶部横排。竖线用 geom_linerange：内核 53fe6b85 的 geom_segment 画零宽竖线会错位（已实测，见 PR）。"
+notes = "竖线从 0 拉到 -log10(p)，点按 BP/CC/MF 着色，count 用黑色水平字写在点上（与参考图一致）；图例在顶部横排。竖线用 geom_linerange：内核 53fe6b85 的 geom_segment 画零宽竖线会错位（已实测，见 PR）。"

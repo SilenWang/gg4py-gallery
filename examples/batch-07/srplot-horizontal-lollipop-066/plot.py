@@ -2,13 +2,18 @@
 
 数据是页面 demo 的 30 条 GO 条目。灰色横线从 0 拉到 −log10(p)，点按
 BP/CC/MF 着色；条目顺序与 demo 一致（第一条在最上面）。
+
+灰线用 `geom_linerange(xmin = 0, xmax = −log10(p))`：内核 53fe6b85 的
+`geom_segment` 在 30 行时端点被二次变换，30 段全部压到面板底部（实测 Δy
+11.3pt，应有 342.3pt，且 x 终点只到 236.7 而非 459.4）；行数越少越轻，
+n=1 正常。linerange 是同一几何的正确入口。
 """
 
 from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
+    geom_linerange,
     geom_point,
-    geom_segment,
     ggplot,
     labs,
     scale_colour_manual,
@@ -84,9 +89,9 @@ SIZE = [7, 6]
 
 def build():
     p = (
-        ggplot(DATA, aes(x="zero", xend="pval", y="pos", yend="pos_end"))
-        + geom_segment(colour="#BFBFBF", linewidth=0.7)
-        + geom_point(aes(x="pval", colour="subgroup"), size=3.6)
+        ggplot(DATA, aes(y="pos"))
+        + geom_linerange(aes(xmin="zero", xmax="pval"), colour="#BFBFBF", linewidth=0.7)
+        + geom_point(aes(x="pval", y="pos", colour="subgroup"), size=3.6)
         + scale_colour_manual(values=COLOURS)
         + scale_y_continuous(
             breaks=range(1, len(TERMS) + 1),

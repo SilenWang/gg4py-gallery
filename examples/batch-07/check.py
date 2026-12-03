@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -18,6 +19,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 REQUIRED_META = ("family", "title", "source", "data", "notes")
+#: `build_data.rewrite_thumb_size()` 认得的根节点尺寸写法（pt，1 pt = 1 px）。
+PT_ROOT = re.compile(r"""width=['"](?P<w>[\d.]+)pt['"]\s+height=['"](?P<h>[\d.]+)pt['"]""")
 
 
 def kernel_root() -> Path:
@@ -62,6 +65,15 @@ def main() -> int:
                 raise ValueError("plot.py 没有 build()")
             scene = build_scene(load_plot(case), metrics=metrics)
             payload = ir.encode(scene)
+            expected = case / "expected.svg"
+            if not expected.is_file():
+                raise FileNotFoundError("expected.svg 缺失（build:data 的三件套要求）")
+            match = PT_ROOT.search(expected.read_text(encoding="utf-8"))
+            if match is None:
+                raise ValueError("expected.svg 根节点没有 `width='…pt' height='…pt'`")
+            declared = (float(match.group("w")), float(match.group("h")))
+            if any(abs(a - b) > 1e-6 for a, b in zip(declared, scene.size, strict=True)):
+                raise ValueError(f"expected.svg 的 pt 尺寸 {declared} 与 IR 的 {scene.size} 不一致")
             ir_bytes += len(payload)
             print(f"ok   {case.name:32s} {scene.size[0]:g}×{scene.size[1]:g}pt  IR {len(payload)} B")
         except Exception as error:  # noqa: BLE001 - 逐例报全，不能只报第一条

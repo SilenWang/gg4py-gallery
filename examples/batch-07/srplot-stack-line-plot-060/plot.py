@@ -44,7 +44,9 @@ _VALUE: list[float] = []
 _running = [0.0] * len(XTICKS)
 for series in SERIES:
     # 累加：data1 在最底层，data4 的上沿是总量（页面口径）。
-    _running = [total + float(value) for total, value in zip(_running, MATRIX[series])]
+    _running = [
+        total + float(value) for total, value in zip(_running, MATRIX[series], strict=True)
+    ]
     _X.extend(float(position) for position in range(1, len(XTICKS) + 1))
     _SERIES.extend([series] * len(XTICKS))
     _VALUE.extend(_running)

@@ -15,7 +15,7 @@ from ggcore.plot import (
     scale_fill_manual,
     scale_y_continuous,
 )
-from ggcore.theme import element_blank, element_line, element_text, theme, theme_bw
+from ggcore.theme import element_blank, element_line, element_text, margin, theme, theme_bw
 
 TERMS = [
     ("cellular process", 95, "BP"),
@@ -88,6 +88,8 @@ def build():
                 "panel.border": element_blank(),
                 "axis.line": element_line(colour="black"),
                 "axis.text.y": element_text(size=7.5),
+                # 两个最长的 GO 名左端会越过画布（实测 −3.75pt / −0.85pt），左留白补 24pt。
+                "plot.margin": margin(5.5, 5.5, 5.5, 24),
                 "legend.position": "right",
             }
         )
