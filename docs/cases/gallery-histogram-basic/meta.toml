@@ -1,0 +1,6 @@
+family = "geom-histogram"
+features = ["geom-histogram", "binwidth", "theme-minimal"]
+ci = false
+title = "直方图：固定分箱宽度的房价分布"
+source = "local:r-graph-gallery/220-basic-ggplot2-histogram"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/220-basic-ggplot2-histogram.html）；1/10 系统抽样，完整 CSV 见 data/price.csv；theme_ipsum 以 theme_minimal 近似。"

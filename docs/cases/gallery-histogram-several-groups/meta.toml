@@ -1,0 +1,6 @@
+family = "geom-histogram"
+features = ["geom-histogram", "facet-wrap", "scale-fill-viridis", "binwidth"]
+ci = false
+title = "直方图：17 个说法的概率分布分面"
+source = "local:r-graph-gallery/histogram_several_group"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/histogram_several_group.html）；数据为 probly.csv 全表，见 data/probly.csv；分面按字母序（原文按中位数排序），theme_ipsum 以 theme_minimal 近似。"

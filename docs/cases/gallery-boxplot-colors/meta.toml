@@ -1,0 +1,6 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "scale-fill-viridis"]
+ci = false
+title = "箱线图：按车型分组的 viridis 配色"
+source = "local:r-graph-gallery/264-control-ggplot2-boxplot-colors"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/264-control-ggplot2-boxplot-colors.html）；取页面右下角的 viridis 版，theme_ipsum 以 theme_minimal 近似；数据见 data/mpg.csv。"
