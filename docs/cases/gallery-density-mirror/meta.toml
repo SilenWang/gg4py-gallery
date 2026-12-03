@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["stat-density", "label-background", "annotation-text", "theme-minimal"]
+ci = false
+title = "密度图：镜像双分布与矩形标签"
+source = "local:r-graph-gallery/density_mirror_ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/density_mirror_ggplot2.html）；两段固定种子正态样本（1000 行/组）；theme_ipsum 以 theme_minimal 近似。"

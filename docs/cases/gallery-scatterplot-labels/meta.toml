@@ -1,0 +1,6 @@
+family = "geom-text"
+features = ["annotation-text", "hjust", "label-background"]
+ci = false
+title = "散点图：车名文字标签与单个标注框"
+source = "local:r-graph-gallery/275-add-text-labels-with-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/275-add-text-labels-with-ggplot2.html）；mtcars 前 30 行的车名 / wt / mpg 内联，完整数据见 data/mtcars.csv；check_overlap 只丢重叠标签、不做位移（无 ggrepel）。"

@@ -1,0 +1,6 @@
+family = "geom-violin"
+features = ["sort-order", "scale-discrete", "fill-aes", "guide-none", "theme-complete"]
+ci = false
+title = "小提琴图：按高速油耗中位数重排车型"
+source = "local:r-graph-gallery/267-reorder-a-variable-in-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/267-reorder-a-variable-in-ggplot2.html）；mpg 的 class / hwy 两列逐值内联（234 行），完整数据见 data/mpg.csv；reorder 用 categorical levels 表达，theme_bw 为原页主题。"
