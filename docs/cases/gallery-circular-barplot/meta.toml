@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "geom-hline", "geom-point", "geom-segment", "coord-polar", "scale-fill-gradientn", "guides"]
+ci = false
+title = "环形条形图：登山区域累计步道长度与平均爬升"
+source = "local:r-graph-gallery/web-circular-barplot-with-R-and-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/web-circular-barplot-with-R-and-ggplot2.html）；TidyTuesday 2020-11-24 hike_data.rds 按原文口径聚合后内联，聚合表见 data/hike-regions.csv。"

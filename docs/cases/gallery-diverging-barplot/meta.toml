@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "geom-hline", "geom-text", "scale-fill-identity", "scale-colour-identity", "coord-cartesian"]
+ci = false
+title = "双向条形图：NYT 风格的法案影响分组收支"
+source = "local:r-graph-gallery/web-diverging-bar-plot-recreated-from-nytimes"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/web-diverging-bar-plot-recreated-from-nytimes.html）；十组估计变化内联在 plot.py。"

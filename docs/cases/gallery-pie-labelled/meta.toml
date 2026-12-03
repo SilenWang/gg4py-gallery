@@ -1,0 +1,6 @@
+family = "geom-bar"
+features = ["geom-bar", "geom-text", "coord-polar", "position-stack", "scale-fill-brewer"]
+ci = false
+title = "饼图：一根堆叠柱转极坐标并给扇区加标签"
+source = "local:r-graph-gallery/piechart-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/piechart-ggplot2.html）；五组计数内联在 plot.py。"

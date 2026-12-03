@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-segment", "theme-light", "conditional-colour"]
+ci = false
+title = "条件配色棒棒糖图：正弦序列按正负分色"
+source = "local:r-graph-gallery/302-lollipop-chart-with-conditional-color"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/302-lollipop-chart-with-conditional-color.html）；100 个点内联在 plot.py。杆用等价的 geom_linerange 绘制（内核 segment 渲染有坐标双变换缺陷，见 PR）。"
