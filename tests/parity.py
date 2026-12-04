@@ -15,6 +15,16 @@
 （图库占位与现场 `<svg>` 同口径），拿它当基准就是「站点 SVG 和它自己的缩略图
 比」，门禁自证。
 
+归一化路径按 `ci` 分两档（`normalize_pair`）：
+
+- `ci = true`：参考图是内核的 svglite 原件。参考侧只把 `sans` / `Arial` 换成受管
+  字体族名（resvg 不认通用族名，否则参考图会整段丢字），现场 SVG 把
+  `dominant-baseline` 折成显式基线——文字位置分别以两侧写下的 `y` 为准。
+- `ci = false`：参考图是站点渲染器自产的（本地 59 例，`expected.svg` 里带
+  `class="gg-svg"` 与 `data-baseline`），与现场 SVG 出自同一个渲染器。两侧必须
+  走**同一套**文本归一化，否则单侧基线平移会造出整段文字错位的假失败
+  （SIL-1102：`gallery-diverging-barplot` 均值图差 1.30%，原始 resvg 逐像素 0）。
+
 为什么取 DOM 里的 SVG 而不是截图：参考图是 R svglite 的 SVG，两侧必须过**同一个
 光栅器**，否则字体/抗锯齿的差异会盖住几何差异（技术方案 §8 / 内核的
 `docs/notes/diff.md` 同一口径）。Chromium 只用来跑渲染器。
@@ -240,6 +250,46 @@ def rasterize(svg: Path, png: Path, fonts: str) -> tuple[int, int]:
         return image.size
 
 
+def is_self_baseline(case: dict[str, object]) -> bool:
+    """参考图是否由本站渲染器自产（`meta.toml` 的 `ci = false` 本地案例）。
+
+    本地 79 例里有 59 条自产基线：`expected.svg` 就是站点渲染器对同一份 IR 写的
+    （带 `class="gg-svg"` 与 `data-baseline`），没有独立的 R/svglite 参考。其余
+    20 条本地案例与内核 532 条都是 `ci = true` 的 svglite 基线。
+    """
+    return not bool(case.get("ci", False))
+
+
+def normalize_pair(
+    case: dict[str, object],
+    expected: Path,
+    actual: Path,
+    ref_out: Path,
+    act_out: Path,
+    fonts: str,
+) -> None:
+    """把参考图与现场 SVG 归一化到可比的同一口径，写到 `ref_out` / `act_out`。
+
+    内核 svglite 基线（`ci = true`）：参考图换字体族名、现场 SVG 折
+    `dominant-baseline`——两侧的文字几何分别以各自写下的 `y` 为准。
+
+    自产基线（`ci = false`）：`expected.svg` 与现场 SVG 出自**同一个渲染器**，
+    两份文本标签逐字节同构。这里必须让两侧走同一套处理，否则任何单侧改写都会
+    平移整段文字（SIL-1102：只看参考图换族名、现场 SVG 折基线，`gallery-diverging-
+    barplot` 均值图差 1.30% 的假失败；原始 resvg 光栅化两侧逐像素差 0）。
+    """
+    if is_self_baseline(case):
+        svgimage.normalize_text_baselines(expected, ref_out, fonts)
+        svgimage.normalize_text_baselines(actual, act_out, fonts)
+    else:
+        svgimage.normalize_reference_fonts(expected, ref_out)
+        svgimage.normalize_text_baselines(actual, act_out, fonts)
+    # resvg 不认 `image-rendering="pixelated"`：先把位图铺成设备像素，
+    # 两侧再走同一条光栅管线（见 tests/svgimage.py）。
+    svgimage.snap_pixelated_images(ref_out, ref_out)
+    svgimage.snap_pixelated_images(act_out, act_out)
+
+
 def compare(case: dict[str, object], actual: Path, fonts: str) -> Result:
     import numpy as np
     from PIL import Image
@@ -255,16 +305,11 @@ def compare(case: dict[str, object], actual: Path, fonts: str) -> Result:
         return Result(case_id, family, "fail", detail="渲染器没有产出 SVG")
 
     pair = WORK / "rasters"
-    pair.mkdir(exist_ok=True)
+    pair.mkdir(parents=True, exist_ok=True)
     snapped_ref = pair / f"ref-snap-{case_id}.svg"
     snapped_act = pair / f"act-snap-{case_id}.svg"
     try:
-        # resvg 不认 `image-rendering="pixelated"`：先把位图铺成设备像素，
-        # 两侧再走同一条光栅管线（见 tests/svgimage.py）。
-        svgimage.normalize_reference_fonts(expected, snapped_ref)
-        svgimage.snap_pixelated_images(snapped_ref, snapped_ref)
-        svgimage.normalize_text_baselines(actual, snapped_act, fonts)
-        svgimage.snap_pixelated_images(snapped_act, snapped_act)
+        normalize_pair(case, expected, actual, snapped_ref, snapped_act, fonts)
         ref_size = rasterize(snapped_ref, pair / f"ref-{case_id}.png", fonts)
         act_size = rasterize(snapped_act, pair / f"act-{case_id}.png", fonts)
     except (RuntimeError, svgimage.SvgImageError) as error:
