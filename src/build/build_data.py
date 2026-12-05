@@ -154,7 +154,9 @@ def _insight(meta: dict, family_label: dict[str, str], geoms: list[str]) -> dict
 _RGG_LOCAL = re.compile(r"^local:r-graph-gallery/(?P<slug>[A-Za-z0-9_.-]+)$")
 _SRPLOT_LOCAL = re.compile(r"^local:srplot/")
 _SRPLOT_URL = re.compile(r"https?://(?:www\.)?bioinformatics\.com\.cn/[A-Za-z0-9_./-]+")
-_SRPLOT_SLUG = re.compile(r"^SRplot:\s*(?P<slug>[a-z0-9_]+)")
+#: SRplot 的页面 slug 大小写混用（`plot_basic_2D_pie_plot_002_en`）；只收小写会
+#: 在 `2D` 处截断，拼出一个 404 的参考链接。保留原样大小写。
+_SRPLOT_SLUG = re.compile(r"^SRplot:\s*(?P<slug>[A-Za-z0-9_]+)")
 
 
 def _source(meta: dict) -> dict[str, str | None] | None:
