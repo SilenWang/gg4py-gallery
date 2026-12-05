@@ -1,6 +1,10 @@
 # gg4py-gallery
 
-gg4py 的展示站：浏览 611 张图，点开任意一张就能改代码、在浏览器里重新出图。
+gg4py 的展示站：浏览 79 张成品图，点开任意一张就能改代码、在浏览器里重新出图。
+
+图库口径只收本仓库 `docs/cases/` 的 79 条 R Graph Gallery / SRplot 复刻成品图。
+内核 gg4py 自己的 532 条回归语料留在内核仓库做像素核对，不进图库的构建产物、
+`gallery.json` 或首页。
 
 - 图库页是纯静态产物，不加载 Pyodide。
 - 详情页的「运行」走 Pyodide worker，调用与桌面端同一个 `ggcore.script.run_script`。
@@ -33,17 +37,17 @@ pixi run dev                 # 本地静态服务（端口从 8000 起取第一�
 | 任务 | 作用 |
 | --- | --- |
 | `sync:gg4py` | 把 `SilenWang/gg4py` 检出到 `.cache/gg4py`，校验 `GG4PY_REV` |
-| `build:data` | 内核 `docs/cases/*/` + 本仓库 `docs/cases/*/` → `dist/data/{gallery.json,ir/,thumb/,code/}`，611 条硬口径 |
+| `build:data` | 本仓库 `docs/cases/*/` → `dist/data/{gallery.json,ir/,thumb/,code/}`，79 条硬口径（不读内核 case） |
 | `build:fonts` | 内核字体常量 + **CJK 子集**（`unicode-range`），见「字体」 |
 | `build:site` | esbuild 打包图库 bundle / 编辑器 bundle + 复制 HTML、worker、`_headers` 与自托管字体 |
 | `build:runtime` | Pyodide 314.0.7 + numpy/contourpy 轮子 + `gg4py.tar`（`.pyc`）→ `dist/runtime/` |
 | `build` | `build:data` → `build:fonts` → `build:site` → `build:runtime`，最后校验产物 |
 | `build:br` | 给 `index.html` / `assets/*.js|css` / `data/gallery.json` 写 `.br`（q11） |
 | `dev` | 本地静态服务（COOP/COEP、`.br` 回放；`--no-isolation` 可关隔离头） |
-| `test:site` | Playwright：9 视口、611 卡、筛选/搜索/深链、zh/en、字体、截图基线 |
+| `test:site` | Playwright：9 视口、79 卡、筛选/搜索/深链、zh/en、字体、截图基线 |
 | `test:editor` | Playwright：9 例 IR digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复 |
 | `bytes:check` | 图库首屏（≤ 500 KB）与编辑器 boot（≤ 7 MB）传输预算，读 `.br` 实测 |
-| `parity` / `parity:ci` | 像素对拍：611 条全量 / 28 条固定抽样（同一份 resvg 光栅器） |
+| `parity` / `parity:ci` | 像素对拍：79 条全量 / 28 条固定抽样（同一份 resvg 光栅器） |
 | `check` | `build` + `test:site` + `bytes:check` + `parity:ci` + ruff / tsc / tsc:render / pytest |
 | `setup:node` | npm 依赖 |
 | `setup:browsers` / `setup:browsers:ci` | Chromium 装到仓库内 `.playwright-browsers/`；CI 版带系统库 |
@@ -80,11 +84,11 @@ needs / code / ir / thumb`。
 `src/build/title_heads.py` 的 54 条人工术语表（`上游快照` → `Upstream snapshot`）
 就用登记的说法；未登记且含中文时退回家族的英文标签；`tail` 含中文时用 case id 的
 语义部分（去掉 `upstream-`、连字符换空格）。`build_data` 对每条结果断言不含 CJK，
-`tests/test_case_source.py` 对 611 条全量复验。
+`tests/test_case_source.py` 对图库的 79 条全量复验。
 
-有一对 case（`matrix-facet-polar-legend-right` 与 `matrix-facet-wrap-coord-polar`）
-中英文标题完全相同，因为内核 `meta.toml` 里这两条的 `title` 本来就一样——这是上游
-数据，不是 `title_heads.py` 的映射缺陷（54 条表项已覆盖全部「横排」变体）。
+内核仓库里另有一对 case（`matrix-facet-polar-legend-right` 与
+`matrix-facet-wrap-coord-polar`）中英文标题完全相同，那是内核回归语料的元数据；
+图库不再收录它们，`title_heads.py` 的映射规则对图库 79 条仍然成立。
 
 ## 字体
 
@@ -167,11 +171,11 @@ data/gallery.json 1481.4K → 106.2K
 - run: pixi run build
 - run: pixi run build:br
 - run: pixi run check                   # test:site + bytes:check + parity:ci + ruff/tsc/pytest
-- run: pixi run parity                  # 仅 main：611 条全量
+- run: pixi run parity                  # 仅 main：79 条全量
 - run: pixi run test:editor             # 仅 main：编辑器端到端
 ```
 
-PR 上跑 28 条抽样（`parity:ci`，固定种子 1078 + 8 条锚点），`main` 上追加 611 条
+PR 上跑 28 条抽样（`parity:ci`，固定种子 1078 + 8 条锚点），`main` 上追加 79 条
 全量和编辑器端到端。失败时上传 `test-results/` 与 `.cache/parity/`。
 CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿名 HTTPS 克隆；
 若将来转私仓，再给 workflow 配置一个只读 token 并让 clone URL 带上它。
@@ -237,27 +241,26 @@ CI 不需要 `GG4PY_READ_TOKEN`：内核是公共仓库，`sync:gg4py` 只做匿
 其他静态托管：把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走
 terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static` 的托管上生效。
 
-## 实测数字（2026-12-03，本机 linux-64）
+## 实测数字（2026-12-05，本机 linux-64，图库口径：79 条）
 
 | 指标 | 数字 |
 | --- | --- |
-| case / family | 611 / 58 |
-| `build:data` 耗时 | 17.2 s |
-| `build:fonts`（含子集化） | 2.2 s（1007 字符 → 1005 码点） |
-| IR 合计 | **7,477,445 B**（611 个 cbor）；内核 532 例仍与 `tools/gates/pyodide/run_cases.py` 逐条 sha256 相同 |
-| 缩略图合计 | 9.77 MB（611 个 svg） |
-| `gallery.json` | 459.2 KB 原始 · 53,802 B brotli（编辑器源码拆到 `data/code/`，详情打开时按需 fetch） |
-| 图库首屏传输 | **419,378 B = 409.5 KB**（预算 500 KB） |
-| 编辑器 boot 传输 | **6,744,066 B = 6.43 MB**（预算 7 MB） |
-| `app.js` / `editor.js` / `app.css` | 97.4 KB · 457.8 KB · 40.9 KB（minified） |
+| case / family | **79 / 19**（只算本仓库 `docs/cases`） |
+| `build:data` 耗时 | 3.3 s（79 条，IR 2.73 MB） |
+| `build:fonts`（含子集化） | CJK 854 字符 → 855 码点（203.8 KB） |
+| IR 合计 | **2,731,311 B**（79 个 cbor） |
+| 缩略图合计 | 4,544,454 B（79 个 svg） |
+| `gallery.json` | 67,374 B 原始 · **12,191 B brotli**（编辑器源码拆到 `data/code/`，详情打开时按需 fetch） |
+| 图库首屏传输 | **337,104 B = 329.2 KB**（预算 500 KB） |
+| 编辑器 boot 传输 | **6,743,991 B = 6.43 MB**（预算 7 MB） |
+| `app.js` / `editor.js` / `app.css` | 97.4 KB · 457.2 KB · 40.0 KB（minified） |
 | `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |
-| 自托管字体 | 317.4 KB = Roboto 42.1 + Roboto Mono 32.0 + **CJK 子集 243.2** |
-| `parity`（全量） | 上一版 532/532 pass；本轮改动走 `parity:ci` 抽样（见下） |
-| `parity:ci`（28 条） | 28/28 pass · 2.2 s · 中位 0.16% / 最大 1.72% |
-| 浏览器冒烟（新增 3 例） | `srplot-basic-line-plot-055` / `srplot-box-plot-067` / `srplot-butterfly-bar-plot-056` 点开、改代码、重新出图均成功 |
-| 编辑器运行 | 9 例 digest 与 CPython 一致；死循环 1 s 中断、~1.0 s 恢复；无隔离时 8 s watchdog + ~1.5 s 重建 |
-| Playwright | `test:site` 28 passed（1.1 m）；`test:editor` 6 passed（51.4 s） |
-| `pixi run check` | 全绿（build + 28 个站点用例 + 28 条对拍 + lint/tsc/pytest） |
+| 自托管字体 | 277.9 KB = Roboto 42.1 + Roboto Mono 32.0 + **CJK 子集 203.8** |
+| `parity`（全量） | **79/79 pass** · 6.1 s · 中位 0.00% / 最大 1.95%（内核 532 条的 `viewer:cases` 自校验留在 gg4py 仓库） |
+| `parity:ci`（28 条） | 28/28 pass · 3.3 s · 中位 0.00% / 最大 1.95% |
+| 编辑器运行 | 9 例 digest 与 CPython 一致（9 例全部取自图库 79 条）；死循环 1 s 中断、~1.0 s 恢复；无隔离时 8 s watchdog + ~1.5 s 重建 |
+| Playwright | `test:site` 28 passed（38.8 s）；`test:editor` 6 passed（40.2 s） |
+| `pixi run check` | 全绿（build + 28 个站点用例 + 28 条对拍 + lint/tsc/pytest 31 passed） |
 
 ### 并行跑 `pixi run check`
 
@@ -268,7 +271,7 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
   25 passed、测试服务端口互不冲突（9014 / 9151）。
 - **同一 checkout 并行**：请串行。第二路会在 `build:data` 挂：两路共用同一份
   `.cache/` 与 `dist/`，先后执行的 `shutil.rmtree(.cache/thumb-ref)` 让后一路抛
-  `FileNotFoundError`（`src/build/build_data.py:165`）。
+  `FileNotFoundError`（`src/build/build_data.py:178`）。
 
 工作区里每个任务各占一个 worktree，日常并行验证不受影响；在同一个目录里连跑两次
 请排队。
@@ -284,8 +287,8 @@ terminate 兜底；预压缩与 COOP/COEP 只在支持 `_headers`/`brotli_static
 - 两侧过**同一个** resvg 光栅器后逐像素比较，单像素通道差 > 4/255 记为不同，
   最大图差 ≤ 5%、平均差 ≤ 1% 才算通过。
 
-`parity:ci` 是固定种子（1078）的 28 条抽样 + 8 条锚点（中文文本、旋转文字、图例、
-渐变、位图、720pt 大图、分面），`parity` 是全量 611 条。
+`parity:ci` 是固定种子（1078）的 28 条抽样 + 8 条锚点（文字、图例、渐变、位图、
+720pt 大图、分面、极坐标；锚点全部取自图库 79 条），`parity` 是全量 79 条。
 
 ## 与原型对齐的口径
 

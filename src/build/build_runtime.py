@@ -78,18 +78,18 @@ BOOT_FILES = (
     "gg4py.tar",
 )
 
-#: 9 个代表案例：覆盖点/线/柱/箱线/直方/面积/分面/极坐标/等值线。
-#: 顺序即测试顺序；最后一例会懒加载 contourpy。
+#: 9 个代表案例（全部来自图库的 79 条成品图）：覆盖点/线/柱/箱线/直方/面积/
+#: 分面/极坐标/渐变。顺序即测试顺序。
 DIGEST_CASES = (
-    "geom-point-basic",
-    "geom-line-groups",
-    "geom-bar-dodge",
-    "geom-boxplot-outliers",
-    "geom-histogram-bins",
-    "geom-area-stacked",
-    "facet-wrap-2x2",
-    "coord-polar-bar",
-    "geom-contour-filled",
+    "gallery-scatterplot-basic",
+    "gallery-line-multi-groups",
+    "gallery-grouped-stacked-barplot",
+    "gallery-boxplot-basic",
+    "gallery-histogram-basic",
+    "gallery-area-chart",
+    "gallery-histogram-several-groups",
+    "srplot-donut-chart",
+    "srplot-waterfall",
 )
 
 MIRRORS = (

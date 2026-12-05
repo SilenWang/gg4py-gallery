@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "gg4py 图库：611 张图，点开即可改代码重新出图",
+  "description": "gg4py 图库：79 张图，点开即可改代码重新出图",
   "devDependencies": {
     "@codemirror/lang-python": "6.2.1",
     "@codemirror/language": "6.13.1",

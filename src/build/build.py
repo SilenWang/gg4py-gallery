@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
-EXPECTED_CASES = 611  # 内核 532 + 本仓库 docs/cases 79
+EXPECTED_CASES = 79  # 图库口径：只算本仓库 docs/cases
 
 
 def main() -> int:

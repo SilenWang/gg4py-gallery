@@ -1,8 +1,9 @@
-"""`pixi run build:data`：611 条 case → `dist/data/{ir,thumb,gallery.json}`。
+"""`pixi run build:data`：79 条 case → `dist/data/{ir,thumb,gallery.json}`。
 
-技术方案 §8。输入是**内核检出的 `docs/cases/` + 本仓库的 `docs/cases/`** 两处
-`<case>/{plot.py,meta.toml,expected.svg}`（本仓库那份是 R Graph Gallery / SRplot
-复刻示例，SIL-1089 批次收口后并入图库），输出口径：
+技术方案 §8。输入**只有本仓库的 `docs/cases/`**（R Graph Gallery / SRplot 复刻
+成品图，SIL-1089 批次收口）。内核检出 `gg4py` 仍在，但只提供 `ggcore` 渲染器 /
+运行时与 fixtures；内核自己的 532 条回归语料留在 gg4py 做像素核对，不进图库的
+构建产物、不进 `gallery.json`、不上首页。输出口径：
 
 | 产物 | 口径 |
 | --- | --- |
@@ -11,7 +12,7 @@
 | `gallery.json` | 元数据 + 编辑器源码路径 + IR/缩略图路径 + `size`（px，= IR 的 pt 尺寸） |
 | `code/<case>.py` | 编辑器源码（详情/编辑器打开时按需 fetch，不进首屏） |
 
-任何一条产不出来就整体失败：611 条是硬口径，不允许静默少图。
+任何一条产不出来就整体失败：79 条是硬口径，不允许静默少图。
 """
 
 from __future__ import annotations
@@ -33,8 +34,8 @@ from title_heads import TITLE_HEADS  # noqa: E402
 
 DIST = ROOT / "dist"
 DATA = DIST / "data"
-EXPECTED_CASES = 611  # 内核 532 + 本仓库 docs/cases 79
-#: 本仓库自带的示例 case（与内核 case 同形，浏览器里直接跑）。
+EXPECTED_CASES = 79  # 图库口径：只算本仓库 docs/cases
+#: 图库的唯一素材来源：本仓库的成品示例 case（浏览器里直接跑）。
 LOCAL_CASES = ROOT / "docs" / "cases"
 #: 未改写的 `expected.svg` 副本（对拍参考）：`dist/data/thumb` 里的宽高已改成 px，
 #: 对拍若直接读它就变成「站点 SVG 和它自己的缩略图比」，门禁失去意义。
@@ -152,30 +153,17 @@ def main() -> int:
         print(f"无法导入 ggcore（{error}）：先跑 `pixi run sync:gg4py`", file=sys.stderr)
         return 1
 
-    cases_dir = kernel / "docs" / "cases"
+    cases_dir = LOCAL_CASES
     if not cases_dir.is_dir():
-        print(f"{cases_dir} 不存在：先跑 `pixi run sync:gg4py`", file=sys.stderr)
+        print(f"{cases_dir} 不存在", file=sys.stderr)
         return 1
 
-    # 两处 case 合并；目录名就是 case id，重名直接失败（不能静默覆盖）。
-    found: dict[str, Path] = {}
-    duplicates: list[str] = []
-    for source_dir in (cases_dir, LOCAL_CASES):
-        if not source_dir.is_dir():
-            continue
-        for path in sorted(source_dir.iterdir()):
-            if not (path / "meta.toml").is_file():
-                continue
-            if path.name in found:
-                duplicates.append(f"{path.name}（{found[path.name]} / {path}）")
-            else:
-                found[path.name] = path
-    if duplicates:
-        print("case id 重复：" + ", ".join(duplicates), file=sys.stderr)
-        return 1
-    cases = [found[name] for name in sorted(found)]
+    # 只看本仓库 docs/cases；目录名就是 case id。内核的 532 条回归语料不参与图库。
+    cases = sorted(
+        path for path in cases_dir.iterdir() if (path / "meta.toml").is_file()
+    )
     if not cases:
-        print(f"{cases_dir} / {LOCAL_CASES} 下没有 case", file=sys.stderr)
+        print(f"{cases_dir} 下没有 case", file=sys.stderr)
         return 1
 
     import tomllib  # noqa: PLC0415
@@ -242,7 +230,7 @@ def main() -> int:
                 "geoms": geoms,
                 "needs": needs,
                 # 编辑器源码单独落盘、详情打开时才取：它是 gallery.json 最大的一块
-                # （611 例约 1.3 MB 原文），内联会让首屏传输预算 500 KB 直接超。
+                # （79 例约 200 KB 原文），内联会让首屏传输预算 500 KB 直接超。
                 "codePath": f"data/code/{case.name}.py",
                 "ir": f"data/ir/{case.name}.cbor",
                 "thumb": f"data/thumb/{case.name}.svg",
@@ -261,16 +249,9 @@ def main() -> int:
             print("  " + line, file=sys.stderr)
         return 1
 
-    # 族顺序跟内核 taxonomy 一致；没登记的族追加在后面，不丢图。
-    order: dict[str, int] = {}
-    taxonomy = cases_dir / "taxonomy.toml"
-    if taxonomy.is_file():
-        order = {
-            name: index
-            for index, name in enumerate(
-                tomllib.loads(taxonomy.read_text(encoding="utf-8")).get("families", [])
-            )
-        }
+    # 族顺序按 `family_labels.FAMILY_LABELS` 的登记顺序（不读内核 taxonomy：
+    # 内核那条产线只服务 gg4py 自己的 532 条回归语料）。未登记的族追加在后面。
+    order = {family: index for index, family in enumerate(FAMILY_LABELS)}
     entries.sort(key=lambda item: (order.get(item["family"], 10_000), item["family"], item["id"]))
 
     counts: dict[str, int] = {}
@@ -281,10 +262,16 @@ def main() -> int:
         label = case_source.family_label(family, FAMILY_LABELS)
         families.append({"key": family, "zh": label["zh"], "en": label["en"], "count": counts[family]})
 
-    featured = [case_id for case_id in FEATURED if any(e["id"] == case_id for e in entries)]
-    missing_featured = [case_id for case_id in FEATURED if case_id not in featured]
+    # 首页 10 张精选必须是这 79 条里的 case：少一条就整体失败，不能静默空块。
+    entry_ids = {item["id"] for item in entries}
+    featured = [case_id for case_id in FEATURED if case_id in entry_ids]
+    missing_featured = [case_id for case_id in FEATURED if case_id not in entry_ids]
     if missing_featured:
-        print(f"警告：featured 里这些 case 不存在：{missing_featured}", file=sys.stderr)
+        print(f"featured 里这些 case 不在图库（79 条）：{missing_featured}", file=sys.stderr)
+        return 1
+    if len(featured) != 10:
+        print(f"featured 应为 10 张，实际 {len(featured)} 张", file=sys.stderr)
+        return 1
 
     payload = {
         "source": {

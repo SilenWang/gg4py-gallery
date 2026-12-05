@@ -28,7 +28,7 @@ const DIGESTS = JSON.parse(
   cases: { id: string; digest: string; bytes: number; nodes: number }[];
 };
 
-const CASE = "geom-point-basic";
+const CASE = "srplot-gene-fold-change-bar";
 const byId = new Map(CASES.cases.map((item) => [item.id, item]));
 
 /** 编辑器源码按需落盘（`data/code/<id>.py`），digest 链路直接读文件。 */

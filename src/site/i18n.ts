@@ -18,9 +18,9 @@ export const LOCALES: { code: Locale; label: string; htmlLang: string }[] = [
 type Dict = Record<string, string>;
 
 const ZH: Dict = {
-  "meta.title": "gg4py 图库 — 611 张图的图形语法样例",
+  "meta.title": "gg4py 图库 — 79 张图的图形语法样例",
   "meta.desc":
-    "gg4py 的样例图库：611 张图，611 段可直接运行的代码。按族浏览，打开任意示例查看完整实现。",
+    "gg4py 的样例图库：79 张图，79 段可直接运行的代码。按族浏览，打开任意示例查看完整实现。",
 
   skip: "跳到图库",
   "brand.aria": "gg4py 图库首页",
@@ -54,9 +54,9 @@ const ZH: Dict = {
   "feature.desc": "基础散点图：两列数值 + 一列分组。",
 
   "gallery.eyebrow": "图表图库",
-  "gallery.title": "611 张图，一套语法",
+  "gallery.title": "79 张图，一套语法",
   "gallery.note": "按族浏览。点击任意卡片，查看放大的图形、说明与完整代码。",
-  "gallery.loading": "正在加载 611 张图…",
+  "gallery.loading": "正在加载 79 张图…",
   "gallery.error": "图库数据加载失败，请刷新页面。",
   "filter.aria": "按族筛选",
   "search.label": "搜索示例",
@@ -158,9 +158,9 @@ const ZH: Dict = {
 };
 
 const EN: Dict = {
-  "meta.title": "gg4py Gallery — 611 charts for the grammar of graphics",
+  "meta.title": "gg4py Gallery — 79 charts for the grammar of graphics",
   "meta.desc":
-    "A sample gallery for gg4py: 611 charts, 611 runnable snippets. Browse by family and open any example for the full implementation.",
+    "A sample gallery for gg4py: 79 charts, 79 runnable snippets. Browse by family and open any example for the full implementation.",
 
   skip: "Skip to gallery",
   "brand.aria": "gg4py gallery home",
@@ -195,10 +195,10 @@ const EN: Dict = {
   "feature.desc": "A basic scatter: two numeric columns plus a grouping column.",
 
   "gallery.eyebrow": "Chart gallery",
-  "gallery.title": "611 charts, one grammar",
+  "gallery.title": "79 charts, one grammar",
   "gallery.note":
     "Browse by family. Open any card for a larger chart, notes and the full code.",
-  "gallery.loading": "Loading 611 charts…",
+  "gallery.loading": "Loading 79 charts…",
   "gallery.error": "Gallery data failed to load — reload the page.",
   "filter.aria": "Filter by family",
   "search.label": "Search examples",
