@@ -211,3 +211,16 @@ def test_gallery_json_includes_local_examples() -> None:
         assert code.strip(), f"{case_id} 编辑器代码为空"
         assert (ROOT / "dist" / item["ir"]).is_file(), f"{case_id} IR 缺失"
         assert (ROOT / "dist" / item["thumb"]).is_file(), f"{case_id} 缩略图缺失"
+
+
+def test_source_url_keeps_srplot_slug_case() -> None:
+    """SRplot 页面 slug 大小写混用，链接不能再被小写正则截断（`2D` → 404）。"""
+    from build_data import _source
+
+    parsed = _source(
+        {"source": "SRplot: plot_basic_2D_pie_plot_002_en（页面无源码，按 demo 数据复刻）"}
+    )
+    assert parsed == {
+        "label": "SRplot",
+        "url": "https://www.bioinformatics.com.cn/plot_basic_2D_pie_plot_002_en",
+    }
