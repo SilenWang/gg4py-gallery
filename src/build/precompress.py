@@ -7,7 +7,7 @@
     assets/worker.js · data/gallery.json
 
 不压缩 `data/ir/*`、`data/thumb/*`：它们是懒加载资源，交给托管方的动态压缩
-（Cloudflare 自动 Brotli）更省事，也不必为 532 × 2 个文件多存一份。
+（Cloudflare 自动 Brotli）更省事，也不必为 79 × 2 个文件多存一份。
 
 `.br` 的消费方有两个，规则写在 README「部署」里：
 

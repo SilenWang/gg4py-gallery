@@ -730,7 +730,7 @@ export function checkStructure(code: string): {
   if (stack.length) {
     return { ok: false, key: "code.err.brackets", token: stack[stack.length - 1] };
   }
-  // 532 条 case 有三种形态：语法层 ggplot(...)、spec dict（"layers"）、裸 grob/gtable。
+  // 图库 case 有三种形态：语法层 ggplot(...)、spec dict（"layers"）、裸 grob/gtable。
   // 三者共同的锚点是 `build()`；新写的代码只要命中任一形态即可。
   if (
     !/(?:gg\.)?ggplot\s*\(|["']layers["']\s*:|["'](?:grob|gtable)["']\s*:|def\s+build\s*\(/.test(

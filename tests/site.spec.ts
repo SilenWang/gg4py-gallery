@@ -14,12 +14,12 @@ const VIEWPORTS = [
   { name: "wide-1920", width: 1920, height: 1080 },
 ] as const;
 
-const TOTAL_CASES = 611;
-const TOTAL_FAMILIES = 58;
+const TOTAL_CASES = 79;
+const TOTAL_FAMILIES = 19;
 
 async function openGallery(page: Page): Promise<void> {
   await page.goto("/", { waitUntil: "networkidle" });
-  // 532 张卡片在数据加载后一次性建好；等第一张卡的封面可点即视为就绪。
+  // 79 张卡片在数据加载后一次性建好；等第一张卡的封面可点即视为就绪。
   await expect(page.locator(".card").first()).toBeVisible();
 }
 
@@ -31,7 +31,7 @@ async function search(page: Page, value: string): Promise<void> {
 
 const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
 
-/** 532 张卡片的当前标题（语言切换后逐条比对用）。 */
+/** 79 张卡片的当前标题（语言切换后逐条比对用）。 */
 async function cardTitles(page: Page): Promise<string[]> {
   return page
     .locator(".card .card-body h3")
@@ -77,14 +77,14 @@ test.describe("英文文案", () => {
 });
 
 test.describe("图库", () => {
-  test("611 张卡片、58 个族 + 全部", async ({ page }) => {
+  test("79 张卡片、19 个族 + 全部", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
     await expect(page.locator(".card")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".card:not([hidden])")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".chip")).toHaveCount(TOTAL_FAMILIES + 1);
-    await expect(page.locator("#count")).toHaveText(/611/);
+    await expect(page.locator("#count")).toHaveText(/79/);
     await expect(page.locator('[data-stat="examples"]')).toHaveText(String(TOTAL_CASES));
     await expect(page.locator('[data-stat="families"]')).toHaveText(String(TOTAL_FAMILIES));
 
@@ -129,11 +129,11 @@ test.describe("图库", () => {
     expect(zhHits).toBeLessThan(TOTAL_CASES);
 
     // 英文标题同样可搜（stage 1 的 en 标题由 case 语义派生）。
-    await search(page, "alpha");
+    await search(page, "scatter");
     await expect(page.locator(".card:not([hidden])").first()).toBeVisible();
 
     // case id 也是搜索词。
-    await search(page, "geom-point-basic");
+    await search(page, "srplot-gene-fold-change-bar");
     await expect(page.locator(".card:not([hidden])")).toHaveCount(1);
 
     await search(page, "没有这个案例 zzz");
@@ -159,7 +159,7 @@ test.describe("图库", () => {
 
   test("「运行」入口只在编辑态出现", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "networkidle" });
     await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "ok");
 
     // 查看态：没有「运行」入口（不编辑就不会变图）。
@@ -173,7 +173,7 @@ test.describe("图库", () => {
 
   test("导出 SVG / PNG：能打开且尺寸与画布一致", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "networkidle" });
     await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "ok");
     await expect(page.locator("#d-export-svg")).toBeEnabled();
     await expect(page.locator("#d-export-png")).toBeEnabled();
@@ -182,7 +182,7 @@ test.describe("图库", () => {
       page.waitForEvent("download"),
       page.locator("#d-export-svg").click(),
     ]);
-    expect(svgDownload.suggestedFilename()).toBe("geom-point-basic.svg");
+    expect(svgDownload.suggestedFilename()).toBe("srplot-gene-fold-change-bar.svg");
     const svg = readFileSync((await svgDownload.path()) as string, "utf8");
     const root = svg.match(/^<svg\b[^>]*>/)?.[0] ?? "";
     expect(root).toContain('xmlns="http://www.w3.org/2000/svg"');
@@ -194,7 +194,7 @@ test.describe("图库", () => {
       page.waitForEvent("download"),
       page.locator("#d-export-png").click(),
     ]);
-    expect(pngDownload.suggestedFilename()).toBe("geom-point-basic.png");
+    expect(pngDownload.suggestedFilename()).toBe("srplot-gene-fold-change-bar.png");
     const png = readFileSync((await pngDownload.path()) as string);
     expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(288);
@@ -203,7 +203,7 @@ test.describe("图库", () => {
 
   test("?case= 深链直接打开详情", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "networkidle" });
 
     const dialog = page.locator("#detail");
     await expect(dialog).toHaveAttribute("open", "");
@@ -231,30 +231,30 @@ test.describe("图库", () => {
     await openGallery(page);
 
     // 1) 图库卡：缩略图的内在尺寸 = case 的 px 尺寸（288×216），不是 96dpi 的 384×288。
-    const card = page.locator('.card[data-id="geom-point-basic"] img.chart-img');
+    const card = page.locator('.card[data-id="srplot-gene-fold-change-bar"] img.chart-img');
     await card.scrollIntoViewIfNeeded();
     await expect.poll(async () => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(288);
     expect(await card.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(216);
     expect(await card.getAttribute("width")).toBe("288");
     expect(await card.getAttribute("height")).toBe("216");
 
-    // 2) 精选卡：同一个 case 走 `.feature-chart` 分支，尺寸口径相同。
+    // 2) 精选卡（featured[0] = gallery-scatterplot-basic）：同一套 px 内在尺寸。
     const feature = page.locator('[data-feature-chart] img.chart-img');
     await expect
       .poll(async () => feature.evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBe(288);
-    expect(await feature.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(216);
+      .toBe(504);
+    expect(await feature.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(374);
 
     // 3) 详情占位：把 IR 请求卡住，占位缩略图必须与现场 SVG 同尺寸（替换不跳变）。
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    await page.route("**/data/ir/geom-point-basic.cbor", async (route) => {
+    await page.route("**/data/ir/srplot-gene-fold-change-bar.cbor", async (route) => {
       await gate;
       await route.continue();
     });
-    await page.goto("/?case=geom-point-basic", { waitUntil: "domcontentloaded" });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "domcontentloaded" });
     const placeholder = page.locator("#d-chart img.chart-img");
     await expect(placeholder).toBeVisible();
     await expect
@@ -276,29 +276,29 @@ test.describe("图库", () => {
     }));
     expect(Number.parseFloat(display.css)).toBeGreaterThanOrEqual(display.host - 1);
 
-    // 5) 720×576 的 case 同一口径：缩略图不是 96 dpi 的 960×768。
-    await page.goto("/?case=upstream-geom-path-lines", { waitUntil: "networkidle" });
+    // 5) 720 宽的 case 同一口径：缩略图不是 96 dpi 的 960×1152。
+    await page.goto("/?case=srplot-dumbbell-chart", { waitUntil: "networkidle" });
     const bigChart = page.locator("#d-chart svg.gg-svg");
     await expect(bigChart).toHaveAttribute("width", "720");
-    await expect(bigChart).toHaveAttribute("height", "576");
+    await expect(bigChart).toHaveAttribute("height", "864");
     await page.goto("/", { waitUntil: "networkidle" });
-    const bigCard = page.locator('.card[data-id="upstream-geom-path-lines"] img.chart-img');
+    const bigCard = page.locator('.card[data-id="srplot-dumbbell-chart"] img.chart-img');
     await bigCard.scrollIntoViewIfNeeded();
     await expect
       .poll(async () => bigCard.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBe(720);
-    expect(await bigCard.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(576);
+    expect(await bigCard.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(864);
   });
 
   test("IR 取不到时回退缩略图并给出原因", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.route("**/data/ir/geom-point-basic.cbor", (route) => route.abort());
-    await page.goto("/?case=geom-point-basic", { waitUntil: "domcontentloaded" });
+    await page.route("**/data/ir/srplot-gene-fold-change-bar.cbor", (route) => route.abort());
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#d-chart")).toHaveAttribute("data-render", "error");
     const thumb = page.locator("#d-chart img.chart-img");
     await expect(thumb).toBeVisible();
-    await expect(thumb).toHaveAttribute("src", /data\/thumb\/geom-point-basic\.svg$/);
+    await expect(thumb).toHaveAttribute("src", /data\/thumb\/srplot-gene-fold-change-bar\.svg$/);
     await expect(page.locator("#d-chart svg.gg-svg")).toHaveCount(0);
     await expect(page.locator("#d-chart-note")).toBeVisible();
     await expect(page.locator("#d-chart-note")).toContainText(/渲染失败|render failed/i);
@@ -315,9 +315,9 @@ test.describe("图库", () => {
     await page.locator("#lang-select").selectOption("en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".chip").first()).toContainText("All");
-    await expect(page.locator("#gallery-title")).toContainText("611");
+    await expect(page.locator("#gallery-title")).toContainText("79");
 
-    // 审计的阻塞项：英文模式下 532 张卡的标题必须全部是英文（无 CJK）。
+    // 审计的阻塞项：英文模式下 79 张卡的标题必须全部是英文（无 CJK）。
     const enTitles = await cardTitles(page);
     expect(enTitles).toHaveLength(TOTAL_CASES);
     const leaked = enTitles.filter((value) => !value || CJK.test(value));
@@ -336,7 +336,7 @@ test.describe("图库", () => {
 
   test("编辑与保存写入 localStorage", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "networkidle" });
 
     await page.locator("#d-edit").click();
     // stage 3 起编辑态是 CodeMirror（按需加载）；textarea 只做加载失败的回退。
@@ -352,7 +352,7 @@ test.describe("图库", () => {
     const saved = await page.evaluate(() =>
       window.localStorage.getItem("gg4py.gallery.edits.v1"),
     );
-    expect(saved).toContain("geom-point-basic");
+    expect(saved).toContain("srplot-gene-fold-change-bar");
     expect(saved).toContain("# edited by the site test");
 
     await page.reload({ waitUntil: "networkidle" });
@@ -427,10 +427,10 @@ test.describe("截图基线（与 design/prototype 同一视觉系统）", () =>
   // 属性断言抓不到「缩成 288px、两侧留白」这类回归，所以按截图钉住。
   test("desktop-1440 详情弹窗", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/?case=geom-point-basic", { waitUntil: "networkidle" });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "networkidle" });
     await expect(page.locator("#d-chart svg.gg-svg")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot("detail-1440-geom-point-basic.png", {
+    await expect(page).toHaveScreenshot("detail-1440-srplot-gene-fold-change-bar.png", {
       animations: "disabled",
       caret: "hide",
       maxDiffPixelRatio: 0.02,

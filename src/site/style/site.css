@@ -19,7 +19,7 @@
   src: url("fonts/roboto-mono-latin.woff2") format("woff2");
 }
 
-/* 532 张卡片：缩略图是构建期从 expected.svg 复制的参考图（技术方案 §8）。
+/* 79 张卡片：缩略图是构建期从 expected.svg 复制的参考图（技术方案 §8）。
  * 尺寸口径与原型手绘 SVG 相同——撑满卡片宽度、高度自适应。 */
 .card-chart img.chart-img,
 .detail-chart img.chart-img,
@@ -75,7 +75,7 @@
   display: none;
 }
 
-/* 卡片缩略图未解码前保留 4:3 的占位，避免 532 张图把滚动高度撑塌。 */
+/* 卡片缩略图未解码前保留 4:3 的占位，避免 79 张图把滚动高度撑塌。 */
 .card-chart {
   aspect-ratio: 4 / 3;
   display: flex;

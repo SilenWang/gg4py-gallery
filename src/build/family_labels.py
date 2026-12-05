@@ -118,15 +118,16 @@ def normalize_features(features: list[object]) -> list[str]:
     return normalized
 
 #: hero 主卡 + 图库首屏的 10 条精选（原型 data.js 的 10 条同构：每族一张）。
+#: **只从本仓库 79 条成品图里选**；`build_data` 会硬校验这 10 条都存在。
 FEATURED: tuple[str, ...] = (
-    "geom-point-basic",
-    "geom-line-groups",
-    "geom-bar-stacked",
-    "geom-histogram-bins",
-    "geom-boxplot-outliers",
-    "geom-violin-basic",
-    "geom-density-basic",
-    "geom-contour-basic",
-    "geom-smooth-groups",
-    "coord-polar-bar",
+    "gallery-scatterplot-basic",  # 散点
+    "gallery-line-multi-groups",  # 折线
+    "gallery-grouped-stacked-barplot",  # 分组条形（小多图）
+    "gallery-histogram-basic",  # 直方图
+    "gallery-boxplot-basic",  # 箱线图
+    "gallery-violin-grouped",  # 小提琴
+    "gallery-density-basic",  # 密度
+    "gallery-scatterplot-smooth",  # 平滑
+    "gallery-area-chart",  # 面积
+    "srplot-donut-chart",  # 极坐标圆环
 )

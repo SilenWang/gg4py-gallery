@@ -23,6 +23,8 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 目标：
 
 1. 532 张 case 可浏览：中文标题、family、geom、搜索、筛选、深链。
+   > **图库内容口径修订（SIL-1089）**：仅本仓 79 条成品图；532 是内核 gg4py
+   > 的回归语料，留在内核仓库做像素核对，不进图库产物、首页或 `gallery.json`。
 2. 任意一张图可查看完整 gg4py 代码，可编辑、运行、保存（localStorage）、复制。
 3. 图库缩略图与详情页渲染使用同一套 IR，不维护第二份几何。
 4. 桌面、平板、手机 9 个视口无横向滚动，视觉与原型一致。
@@ -65,7 +67,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 | 原型 | 生产实现 |
 | --- | --- |
 | `assets/charts.js` 手绘 SVG mock | `src/site/render/`：IR → DOM SVG |
-| `assets/data.js` 的 10 条假数据 | `dist/data/gallery.json`（532 条，构建期生成） |
+| `assets/data.js` 的 10 条假数据 | `dist/data/gallery.json`（532 条，构建期生成；**图库内容口径修订：仅本仓 79 条**） |
 | `textarea` + 高亮 overlay | CodeMirror 6（交互位与按钮不变） |
 | `window.GG4PY_WASM` 扩展点 | `src/site/editor/bridge.ts` 适配到真实 worker |
 | Google Fonts CDN（Roboto / Roboto Mono） | 自托管 woff2（COOP/COEP 下 CDN 会失效） |
@@ -77,15 +79,16 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 - stdout 截断与 stderr 展示。
 - 每例编辑持久化、恢复默认、脏标记（原型已有 badge，保留）。
 - 深链：`?case=<id>` 直接打开详情。
-- 分享/复制当前代码；「在全部 532 条中查看」入口。
+- 分享/复制当前代码；「在全部 79 条中查看」入口。
 
 ### 4.4 信息架构
 
-原型首页展示 10 张精选。生产页在同一个网格里展示全部 532 条：
+原型首页展示 10 张精选。生产页在同一个网格里展示全部 532 条
+（**图库内容口径修订：仅本仓 79 条**）：
 
 - 首屏仍是 hero + featured（10 条 curated，与原型一致）；
-- 图库区默认「全部」，chips 按 58 个 family 过滤，搜索匹配中英文标题、case id、geom；
-- 卡片缩略图 `loading="lazy"` + `content-visibility: auto`，不一次性解码 532 张；
+- 图库区默认「全部」，chips 按图库现有 family 过滤，搜索匹配中英文标题、case id、geom；
+- 卡片缩略图 `loading="lazy"` + `content-visibility: auto`，不一次性解码全部卡片；
 - 卡片点击 → 详情弹窗（`?case=`），弹窗里「编辑」→ 内联编辑器。
 
 ## 5. 架构
@@ -143,7 +146,7 @@ gg4py-gallery/
 | `build:runtime` | Pyodide 资产 + `gg4py.tar` + 字体子集 |
 | `test:site` | Playwright：9 视口、筛选、深链、截图基线 |
 | `test:editor` | Playwright：运行、超时、错误、保存、恢复 |
-| `parity` / `parity:ci` | 532 全量 / 28 抽样像素对拍 |
+| `parity` / `parity:ci` | 79 全量 / 28 抽样像素对拍（图库内容口径修订：仅本仓 79 条） |
 | `bytes:check` | 首屏与运行时传输预算 |
 | `check` | lint + 单测 + `test:site` + `parity:ci` + `bytes:check` |
 
@@ -165,7 +168,7 @@ gg4py-gallery/
 
 | 文件 | 内容 | 体积（参考） |
 | --- | --- | --- |
-| `gallery.json` | 532 条元数据 + 编辑器源码 | 约 1–2 MB（br 后更小） |
+| `gallery.json` | 532 条元数据 + 编辑器源码（**图库内容口径修订：仅本仓 79 条**） | 约 1–2 MB（br 后更小） |
 | `ir/<case>.cbor` | 构建期算好的 IR | 合计 4.75 MB |
 | `thumb/<case>.svg` | `expected.svg` 原样复制 | 合计 6.1 MB，按需加载 |
 | `fonts/` | CJK 子集 + UI 字体 | 约 0.4 MB |
@@ -266,7 +269,7 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 | --- | --- | --- |
 | 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 443,521 B） |
 | CJK 子集体积 | ≤ 400 KB | `build:fonts` + `tests/test_fonts.py`（实测 214.4 KB） |
-| 图库卡片总数 | 532 | `test:site` |
+| 图库卡片总数 | 79（**图库内容口径修订**；v1 的 532 是含内核回归语料的旧口径） | `test:site` |
 | 编辑器 boot 传输 | ≤ 7 MB（7,340,032 B） | `bytes:check`（实测 6,744,066 B） |
 | warm 重跑 | ≤ 200 ms | `test:editor` |
 | 4G（9 Mbps/170 ms）首次运行 | ≤ 25 s（记录，不作硬门禁） | 手动 |
@@ -280,7 +283,7 @@ pixi run check          # lint + tsc + tsc:render + pytest + test:site + parity:
 pixi run build          # 产出 dist/
 pixi run build:br       # 站点壳层 .br 预压缩（bytes:check / dev 依赖）
 pixi run test:editor    # 运行 / 超时 / 错误 / 保存
-pixi run parity         # 532 条全量（合入前一次）
+pixi run parity         # 79 条全量（合入前一次；图库内容口径修订：仅本仓 79 条）
 pixi run bytes:check    # 两条预算（内部先跑 build:br）
 ```
 
@@ -291,7 +294,7 @@ pixi run bytes:check    # 两条预算（内部先跑 build:br）
 
 | Stage | 交付 | 验收 |
 | --- | --- | --- |
-| 1 | 仓库骨架 + pixi 任务 + 数据产线 + 原型移植（图库/详情/筛选/搜索/i18n/深链），详情用缩略图 | 532 卡；9 视口无横向滚动；首屏 ≤500 KB；截图与原型一致 |
+| 1 | 仓库骨架 + pixi 任务 + 数据产线 + 原型移植（图库/详情/筛选/搜索/i18n/深链），详情用缩略图 | 79 卡（图库内容口径修订：仅本仓 79 条）；9 视口无横向滚动；首屏 ≤500 KB；截图与原型一致 |
 | 2 | 渲染器移植 + IR 现场渲染 + 1pt=1px + 对拍门禁 | `parity` 532/532；详情与图库同图同尺寸 |
 | 3 | 编辑器：CodeMirror + Pyodide worker + 超时/中断/错误/保存 + `GG4PY_WASM` 适配 | 9 例 digest 一致；死循环 ≤3 s 恢复；错误面覆盖 5 种 |
 | 4 | 字体子集 + 传输预算 + br + CI + 部署 + 文档 | `check` 全绿；线上首屏数字入 README |
@@ -302,7 +305,7 @@ Stage 1–2 只依赖 gg4py 的构建期能力；Stage 3 才引入 Pyodide。
 
 | 风险 | 影响 | 对策 |
 | --- | --- | --- |
-| 532 张卡片首屏过重 | 图库变慢 | 懒加载 + `content-visibility` + 分页/虚拟行；首屏只解 featured |
+| 图库卡片首屏过重 | 图库变慢 | 懒加载 + `content-visibility` + 分页/虚拟行；首屏只解 featured |
 | 强杀 worker 后重建慢 | 体验断档 | 预置「重建中」状态，缓存资产，目标 ≤3 s |
 | 静态托管不能设 COOP/COEP | 无法用 SAB 中断 | terminate 作为主策略，SAB 只做增强 |
 | 字体子集漏字（新增 case） | 图内豆腐块 | 子集由全部 case 的文本自动收集；构建期比对缺字 |

@@ -1,8 +1,8 @@
 """像素对拍：站点现场渲染的 DOM SVG vs 内核 `expected.svg`（未改写的原件）。
 
-    pixi run parity                 # 611 条全量（合入前一次）
+    pixi run parity                 # 79 条全量（合入前一次）
     pixi run parity:ci              # 28 条固定抽样（挂进 check）
-    pixi run parity -- --case geom-point-basic
+    pixi run parity -- --case gallery-scatterplot-basic
     pixi run parity -- --report .cache/parity/report.json
 
 一条 case 的链路：
@@ -20,7 +20,7 @@
 - `ci = true`：参考图是内核的 svglite 原件。参考侧只把 `sans` / `Arial` 换成受管
   字体族名（resvg 不认通用族名，否则参考图会整段丢字），现场 SVG 把
   `dominant-baseline` 折成显式基线——文字位置分别以两侧写下的 `y` 为准。
-- `ci = false`：参考图是站点渲染器自产的（本地 59 例，`expected.svg` 里带
+- `ci = false`：参考图是站点渲染器自产的（图库 79 条里 59 例，`expected.svg` 里带
   `class="gg-svg"` 与 `data-baseline`），与现场 SVG 出自同一个渲染器。两侧必须
   走**同一套**文本归一化，否则单侧基线平移会造出整段文字错位的假失败
   （SIL-1102：`gallery-diverging-barplot` 均值图差 1.30%，原始 resvg 逐像素 0）。
@@ -63,7 +63,7 @@ WORK = ROOT / ".cache" / "parity"
 CAPTURE_SRC = ROOT / "tests" / "capture.ts"
 CAPTURE_JS = WORK / "capture.mjs"
 
-TOTAL_CASES = 611
+TOTAL_CASES = 79
 CI_SAMPLE_SIZE = 28
 # 固定种子：抽样名单必须可复现（技术方案 §12 的 28 条口径）。
 CI_SAMPLE_SEED = 1078
@@ -73,16 +73,17 @@ PIXEL_THRESHOLD = 4
 MAX_DIFF = 0.05
 MAX_MEAN = 0.01
 
-#: `parity:ci` 的锚点：覆盖 viewport 尺寸 / 文字与中文 / 图例 / 渐变 / 位图。
+#: `parity:ci` 的锚点（全部取自图库 79 条）：覆盖基本图 / 中文文本 / 旋转文字 /
+#: 图例 + 渐变 + 极坐标 / 渐变填充 / 720 宽大图 / 分面。
 ANCHORS = (
-    "geom-point-basic",  # 288×216 的基本图
-    "geom-text-cjk",  # 中文文本（字体回退）
-    "geom-text-rotate",  # 旋转文字（叶子的 transform）
-    "annotation-logticks",  # 图例 + 多视口
-    "viewer-gradient-radial",  # radialGradient defs
-    "geom-raster",  # 位图 blob（base64）
-    "geom-col-basic",  # 720×576 大图（dpi 144 的 case）
-    "facet-grid-ab",  # 分面（多 panel 排版）
+    "gallery-scatterplot-basic",  # 504×374 的基本图
+    "gallery-density-basic",  # IR 里带中文文本（字体回退）
+    "srplot-basic-line-plot-055",  # 坐标轴文字旋转（叶子的 transform）
+    "gallery-circular-barplot",  # 图例 + 渐变填充 + 极坐标（648×648）
+    "srplot-waterfall",  # gradient-fill（多色渐变）
+    "srplot-dumbbell-chart",  # 720×864 大图（dpi 口径）
+    "gallery-histogram-several-groups",  # 分面（多 panel 排版，864×576）
+    "gallery-scatterplot-labels",  # 文字标签 + 标签底色
 )
 
 sys.path.insert(0, str(ROOT / "src" / "build"))
@@ -253,9 +254,9 @@ def rasterize(svg: Path, png: Path, fonts: str) -> tuple[int, int]:
 def is_self_baseline(case: dict[str, object]) -> bool:
     """参考图是否由本站渲染器自产（`meta.toml` 的 `ci = false` 本地案例）。
 
-    本地 79 例里有 59 条自产基线：`expected.svg` 就是站点渲染器对同一份 IR 写的
+    图库 79 条里有 59 条自产基线：`expected.svg` 就是站点渲染器对同一份 IR 写的
     （带 `class="gg-svg"` 与 `data-baseline`），没有独立的 R/svglite 参考。其余
-    20 条本地案例与内核 532 条都是 `ci = true` 的 svglite 基线。
+    20 条是 `ci = true` 的 svglite 基线。
     """
     return not bool(case.get("ci", False))
 

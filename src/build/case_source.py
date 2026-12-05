@@ -1,6 +1,7 @@
 """编辑器源码转换：把 `docs/cases/<case>/plot.py` 变成浏览器里可运行的源码。
 
-技术方案 §8 的三条规则（已在 SIL-908 用 `exp/case_to_editor.py` 验证 532/532）：
+技术方案 §8 的三条规则（已在 SIL-908 用 `exp/case_to_editor.py` 对内核 532 条
+回归语料验证通过；图库只消费本仓库 `docs/cases` 的 79 条）：
 
 1. 去掉 `sys.path.insert` / `Path(__file__)` 的本地路径依赖；
 2. `_fixtures` 依赖换成内置数据与函数（编辑器里没有磁盘，也没有这个模块）；
