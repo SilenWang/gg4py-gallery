@@ -19,7 +19,7 @@ const XLINK_NS = "http://www.w3.org/1999/xlink";
 export interface DetailOptions {
   visible: () => GalleryCase[];
   get: (id: string) => GalleryCase | undefined;
-  familyLabel: (family: string) => string;
+  tagLabel: (tag: string) => string;
   onNavigate: (id: string | null) => void;
 }
 
@@ -28,8 +28,12 @@ type StatusKind = "" | "ok" | "error";
 export class Detail {
   private readonly dialog = document.getElementById("detail") as HTMLDialogElement;
   private readonly dCat = document.getElementById("d-cat") as HTMLElement;
+  private readonly dTags = document.getElementById("d-tags") as HTMLElement;
   private readonly dTitle = document.getElementById("d-title") as HTMLElement;
   private readonly dDesc = document.getElementById("d-desc") as HTMLElement;
+  private readonly dSourceWrap = document.getElementById("d-source-wrap") as HTMLElement;
+  private readonly dSource = document.getElementById("d-source") as HTMLAnchorElement;
+  private readonly dSourceText = document.getElementById("d-source-text") as HTMLElement;
   private readonly dChart = document.getElementById("d-chart") as HTMLElement;
   private readonly dChartNote = document.getElementById("d-chart-note") as HTMLElement;
   private readonly dExportSvg = document.getElementById("d-export-svg") as HTMLButtonElement;
@@ -124,6 +128,7 @@ export class Detail {
     const item = this.options.get(this.currentId);
     if (!item) return;
     if (this.editingId) {
+      this.renderIntro(item);
       this.dHint.textContent = t("code.hint");
       this.updateBadge(item);
       return;
@@ -143,15 +148,60 @@ export class Detail {
     }
   }
 
-  private fill(item: GalleryCase, rerender = true): void {
-    this.dCat.textContent = `${this.options.familyLabel(item.family)} · ${item.geoms[0] ?? item.family}`;
+  /** 左栏简介：标签 pill → 名称 → 描述 → 解读卡 → 参考来源。 */
+  private renderIntro(item: GalleryCase): void {
+    const tags = item.tags?.length ? item.tags : [item.family];
+    this.dCat.textContent = `${this.options.tagLabel(tags[0] ?? item.family)} · ${item.geoms[0] ?? item.family}`;
+
+    this.dTags.innerHTML = "";
+    tags.forEach((key, index) => {
+      const span = document.createElement("span");
+      span.className = `tag-pill${index === 0 ? " is-primary" : ""}`;
+      span.textContent = this.options.tagLabel(key);
+      this.dTags.appendChild(span);
+    });
+
     this.dTitle.textContent = pick(item.title);
     this.dDesc.textContent = pick(item.desc);
 
     const insight = pick(item.insight);
     this.dInsight.textContent = insight;
     this.dInsight.hidden = !insight;
+
+    const source = item.source;
+    if (source && source.label) {
+      this.dSourceWrap.hidden = false;
+      this.dSourceText.textContent = source.label;
+      if (source.url) {
+        this.dSource.href = source.url;
+        this.dSource.setAttribute("target", "_blank");
+        this.dSource.classList.remove("is-text");
+        this.dSource.setAttribute(
+          "aria-label",
+          t("detail.sourceAria", { name: source.label }),
+        );
+        this.dSource.removeAttribute("aria-disabled");
+      } else {
+        this.dSource.removeAttribute("href");
+        this.dSource.removeAttribute("target");
+        this.dSource.classList.add("is-text");
+        this.dSource.setAttribute("aria-disabled", "true");
+        this.dSource.removeAttribute("aria-label");
+      }
+    } else {
+      this.dSourceWrap.hidden = true;
+      this.dSource.removeAttribute("href");
+      this.dSource.removeAttribute("target");
+      this.dSource.classList.remove("is-text");
+      this.dSource.removeAttribute("aria-disabled");
+      this.dSourceText.textContent = "";
+    }
+
     this.dData.textContent = t("detail.builtin");
+  }
+
+  private fill(item: GalleryCase, rerender = true): void {
+    this.renderIntro(item);
 
     this.dGeoms.innerHTML = "";
     const geoms = item.geoms.length ? item.geoms : [t("detail.noGeom")];

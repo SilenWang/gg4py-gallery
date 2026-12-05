@@ -117,6 +117,88 @@ def normalize_features(features: list[object]) -> list[str]:
             normalized.append(token)
     return normalized
 
+
+#: 跨族的能力标签。族标签（`FAMILY_LABELS`）只说明「这张图画的是什么」，
+#: 能力标签补上「它还用了什么」：同一张散点可以同时是 映射 / 分组 / 平滑。
+#: 只登记真正会在多张图里复用的能力词，避免把 83 个参数全变成筛选标签。
+TAG_LABELS: dict[str, dict[str, str]] = {
+    **FAMILY_LABELS,
+    "mapping": {"zh": "映射", "en": "Mapping"},
+    "grouped": {"zh": "分组", "en": "Grouped"},
+    "color-mapping": {"zh": "颜色映射", "en": "Color mapping"},
+    "time-series": {"zh": "时间序列", "en": "Time series"},
+    "distribution": {"zh": "分布", "en": "Distribution"},
+    "comparison": {"zh": "比较", "en": "Comparison"},
+}
+
+#: 统计变换 → 族标签：`geom-point + stat-smooth` 也应该出现在「平滑」标签下。
+_STAT_TAGS: dict[str, str] = {
+    "stat-smooth": "geom-smooth",
+    "stat-density": "geom-density",
+    "stat-bin": "geom-histogram",
+    "stat-boxplot": "geom-boxplot",
+    "stat-ydensity": "geom-violin",
+}
+
+#: 族 → 语义标签：分布类 / 比较类是读者最常按「想找什么图」搜索的两个维度。
+_FAMILY_TAGS: dict[str, tuple[str, ...]] = {
+    "geom-histogram": ("distribution",),
+    "geom-density": ("distribution",),
+    "geom-boxplot": ("distribution", "comparison"),
+    "geom-violin": ("distribution", "comparison"),
+    "geom-bar": ("comparison",),
+    "geom-col": ("comparison",),
+}
+
+_COLOR_SCALE_WORDS = ("viridis", "brewer", "manual", "gradient", "identity", "fill", "colour", "color")
+_GROUP_WORDS = ("aes-grouping", "position-stack", "position-dodge", "grouped-position", "cumulative-stack")
+
+
+def tags_for(family: str, features: list[object]) -> list[str]:
+    """一个示例的标签：族标签在前，能力标签按首次出现顺序追加。
+
+    返回值保证非空（至少含族标签）、无重复；`build_data` 会用它写
+    `gallery.json` 的 `tags` 字段，站点据此做多标签筛选与卡片 pill。
+    """
+    tags: list[str] = [family] if family else []
+
+    def add(tag: str) -> None:
+        if tag and tag not in tags:
+            tags.append(tag)
+
+    for key in _FAMILY_TAGS.get(family, ()):
+        add(key)
+
+    for token in normalize_features(features):
+        if token in _STAT_TAGS:
+            add(_STAT_TAGS[token])
+        elif token.startswith("scale-"):
+            if "date" in token:
+                add("time-series")
+            if any(word in token for word in _COLOR_SCALE_WORDS):
+                add("color-mapping")
+            else:
+                add("scale")
+        elif token.startswith("coord"):
+            add("coord")
+        elif token.startswith("facet"):
+            add("facet")
+        elif token.startswith("theme"):
+            add("theme")
+        elif token.startswith("guide") or token.startswith("legend"):
+            add("guide")
+        elif token.startswith("annotation") or token == "label-background":
+            add("annotation")
+        elif token in {"aes-mapping"}:
+            add("mapping")
+        elif token in {"fill-aes", "colour-aes", "fill-colour"}:
+            add("color-mapping")
+        elif token in _GROUP_WORDS:
+            add("grouped")
+
+    return tags
+
+
 #: hero 主卡 + 图库首屏的 10 条精选（原型 data.js 的 10 条同构：每族一张）。
 #: **只从本仓库 79 条成品图里选**；`build_data` 会硬校验这 10 条都存在。
 FEATURED: tuple[str, ...] = (

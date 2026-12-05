@@ -135,7 +135,7 @@ async function main(): Promise<void> {
   detail = new Detail({
     visible: () => gallery.visible(),
     get: (id) => gallery.get(id),
-    familyLabel: (family) => gallery.familyLabelFor(family),
+    tagLabel: (tag) => gallery.tagLabelFor(tag),
     onNavigate: (id) => writeDeepLink(id),
   });
 

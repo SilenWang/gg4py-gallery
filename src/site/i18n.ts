@@ -20,7 +20,7 @@ type Dict = Record<string, string>;
 const ZH: Dict = {
   "meta.title": "gg4py 图库 — 79 张图的图形语法样例",
   "meta.desc":
-    "gg4py 的样例图库：79 张图，79 段可直接运行的代码。按族浏览，打开任意示例查看完整实现。",
+    "gg4py 的样例图库：79 张图，79 段可直接运行的代码。按标签浏览，打开任意示例查看完整实现。",
 
   skip: "跳到图库",
   "brand.aria": "gg4py 图库首页",
@@ -55,10 +55,11 @@ const ZH: Dict = {
 
   "gallery.eyebrow": "图表图库",
   "gallery.title": "79 张图，一套语法",
-  "gallery.note": "按族浏览。点击任意卡片，查看放大的图形、说明与完整代码。",
+  "gallery.note": "按标签浏览。点击任意卡片，查看放大的图形、说明与完整代码。",
   "gallery.loading": "正在加载 79 张图…",
   "gallery.error": "图库数据加载失败，请刷新页面。",
-  "filter.aria": "按族筛选",
+  "filter.label": "标签",
+  "filter.aria": "按标签筛选",
   "search.label": "搜索示例",
   "chips.all": "全部",
 
@@ -71,6 +72,7 @@ const ZH: Dict = {
 
   "card.openAria": "查看「{title}」的完整代码",
   "card.viewCode": "查看代码",
+  "card.moreTags": "+{n}",
 
   "idea.eyebrow": "为什么是 gg4py",
   "idea.title": "重实现，而不是封装。",
@@ -104,6 +106,9 @@ const ZH: Dict = {
   "detail.nextAria": "下一个示例",
   "detail.builtin": "内置数据",
   "detail.noGeom": "无几何对象",
+  "detail.insight": "解读",
+  "detail.source": "参考来源",
+  "detail.sourceAria": "在新窗口打开参考来源 {name}",
   "detail.chartError": "图形渲染失败，已回退缩略图：",
   "detail.codeError": "示例代码加载失败：",
   "detail.export": "导出图形",
@@ -160,7 +165,7 @@ const ZH: Dict = {
 const EN: Dict = {
   "meta.title": "gg4py Gallery — 79 charts for the grammar of graphics",
   "meta.desc":
-    "A sample gallery for gg4py: 79 charts, 79 runnable snippets. Browse by family and open any example for the full implementation.",
+    "A sample gallery for gg4py: 79 charts, 79 runnable snippets. Browse by tag and open any example for the full implementation.",
 
   skip: "Skip to gallery",
   "brand.aria": "gg4py gallery home",
@@ -197,10 +202,11 @@ const EN: Dict = {
   "gallery.eyebrow": "Chart gallery",
   "gallery.title": "79 charts, one grammar",
   "gallery.note":
-    "Browse by family. Open any card for a larger chart, notes and the full code.",
+    "Browse by tag. Open any card for a larger chart, notes and the full code.",
   "gallery.loading": "Loading 79 charts…",
   "gallery.error": "Gallery data failed to load — reload the page.",
-  "filter.aria": "Filter by family",
+  "filter.label": "Tags",
+  "filter.aria": "Filter by tag",
   "search.label": "Search examples",
   "chips.all": "All",
 
@@ -213,6 +219,7 @@ const EN: Dict = {
 
   "card.openAria": "View the full code for “{title}”",
   "card.viewCode": "View code",
+  "card.moreTags": "+{n}",
 
   "idea.eyebrow": "Why gg4py",
   "idea.title": "A reimplementation, not a wrapper.",
@@ -246,6 +253,9 @@ const EN: Dict = {
   "detail.nextAria": "Next example",
   "detail.builtin": "Built-in data",
   "detail.noGeom": "No geoms",
+  "detail.insight": "Notes",
+  "detail.source": "Source",
+  "detail.sourceAria": "Open source {name} in a new tab",
   "detail.chartError": "Live render failed, showing the thumbnail:",
   "detail.codeError": "Failed to load example code:",
   "detail.export": "Export chart",

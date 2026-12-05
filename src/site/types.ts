@@ -5,9 +5,18 @@ export interface Localized {
   en: string;
 }
 
+export interface SourceRef {
+  label: string;
+  url?: string | null;
+}
+
 export interface GalleryCase {
   id: string;
   family: string;
+  /** 多标签：族标签在前（图是什么），能力标签随后（用了什么）。 */
+  tags: string[];
+  /** 参考来源；`url` 可缺省（本地复刻条目只有来源名）。 */
+  source?: SourceRef | null;
   title: Localized;
   desc: Localized;
   insight: Localized;
@@ -29,9 +38,14 @@ export interface Family {
   count: number;
 }
 
+/** 筛选栏的标签项；结构同 `Family`，但包含跨族的能力标签。 */
+export type Tag = Family;
+
 export interface GalleryData {
   source: { repository: string; rev: string; cases: number };
   families: Family[];
+  /** 标签注册表（族标签 + 能力标签）。旧数据没有该字段时回退到 `families`。 */
+  tags?: Tag[];
   featured: string[];
   cases: GalleryCase[];
 }

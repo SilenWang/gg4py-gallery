@@ -16,6 +16,12 @@ const VIEWPORTS = [
 
 const TOTAL_CASES = 79;
 const TOTAL_FAMILIES = 19;
+/** 标签注册表随数据产线变化（族标签 + 能力标签），从产物读而不是写死。 */
+const TOTAL_TAGS = (
+  JSON.parse(
+    readFileSync(new URL("../dist/data/gallery.json", import.meta.url), "utf8"),
+  ) as { tags: unknown[] }
+).tags.length;
 
 async function openGallery(page: Page): Promise<void> {
   await page.goto("/", { waitUntil: "networkidle" });
@@ -77,13 +83,14 @@ test.describe("英文文案", () => {
 });
 
 test.describe("图库", () => {
-  test("79 张卡片、19 个族 + 全部", async ({ page }) => {
+  test("79 张卡片、多标签 + 全部", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
     await expect(page.locator(".card")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".card:not([hidden])")).toHaveCount(TOTAL_CASES);
-    await expect(page.locator(".chip")).toHaveCount(TOTAL_FAMILIES + 1);
+    await expect(page.locator(".chip")).toHaveCount(TOTAL_TAGS + 1);
+    await expect(page.locator(".card .card-tags .tag-pill").first()).toBeVisible();
     await expect(page.locator("#count")).toHaveText(/79/);
     await expect(page.locator('[data-stat="examples"]')).toHaveText(String(TOTAL_CASES));
     await expect(page.locator('[data-stat="families"]')).toHaveText(String(TOTAL_FAMILIES));
@@ -93,7 +100,7 @@ test.describe("图库", () => {
     expect(source).toMatch(/^data\/thumb\/.+\.svg$/);
   });
 
-  test("按族筛选与清除", async ({ page }) => {
+  test("按标签筛选与清除", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
@@ -217,6 +224,16 @@ test.describe("图库", () => {
     await expect(page.locator("#d-chart img")).toHaveCount(0);
     await expect(page.locator("#d-chart-note")).toBeHidden();
     await expect(page.locator("#d-code")).toContainText("ggplot");
+
+    // 详情左栏简介：多标签 pill、解读卡、可点的参考来源。
+    await expect(page.locator("#d-tags .tag-pill").first()).toBeVisible();
+    await expect(page.locator("#d-tags .tag-pill").first()).toHaveClass(/is-primary/);
+    await expect(page.locator("#d-insight")).not.toBeEmpty();
+    await expect(page.locator("#d-source-wrap")).toBeVisible();
+    await expect(page.locator("#d-source")).toHaveAttribute(
+      "href",
+      /^https:\/\/www\.bioinformatics\.com\.cn\//,
+    );
 
     // 关闭后深链参数被清理；上一个/下一个会重写它。
     await page.locator("#d-next").click();
@@ -344,7 +361,9 @@ test.describe("图库", () => {
     await expect(editor).toBeVisible();
 
     await editor.click();
-    await page.keyboard.press("Control+End");
+    // macOS 的「文档末尾/全选」是 Meta，Linux 是 Control；测试要两端都能跑。
+    const primary = process.platform === "darwin" ? "Meta" : "Control";
+    await page.keyboard.press(`${primary}+End`);
     await page.keyboard.insertText("\n# edited by the site test\n");
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-badge")).toBeVisible();
@@ -362,7 +381,7 @@ test.describe("图库", () => {
     await page.locator("#d-edit").click();
     await expect(editor).toBeVisible();
     await editor.click();
-    await page.keyboard.press("Control+A");
+    await page.keyboard.press(`${primary}+A`);
     await page.keyboard.insertText("   ");
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-status")).toHaveText(/不能为空|empty/i);

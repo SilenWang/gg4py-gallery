@@ -29,7 +29,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import case_source  # noqa: E402
-from family_labels import FAMILY_LABELS, FEATURED, normalize_features  # noqa: E402
+from family_labels import (  # noqa: E402
+    FAMILY_LABELS,
+    FEATURED,
+    TAG_LABELS,
+    normalize_features,
+    tags_for,
+)
 from title_heads import TITLE_HEADS  # noqa: E402
 
 DIST = ROOT / "dist"
@@ -142,6 +148,43 @@ def _insight(meta: dict, family_label: dict[str, str], geoms: list[str]) -> dict
     return {"zh": zh, "en": " — ".join(parts)}
 
 
+#: `meta.toml` 的 source 是批次内部口径（`local:` / `SRplot ...` / `svglite ...`）；
+#: 详情页只想要「来源名 + 可点的原链接」。这里把它拆成稳定的 `{label, url}`：
+#: 拆不出 URL 时仍保留 label（例如本地复刻的 SRplot 条目），页面显示纯文本。
+_RGG_LOCAL = re.compile(r"^local:r-graph-gallery/(?P<slug>[A-Za-z0-9_.-]+)$")
+_SRPLOT_LOCAL = re.compile(r"^local:srplot/")
+_SRPLOT_URL = re.compile(r"https?://(?:www\.)?bioinformatics\.com\.cn/[A-Za-z0-9_./-]+")
+_SRPLOT_SLUG = re.compile(r"^SRplot:\s*(?P<slug>[a-z0-9_]+)")
+
+
+def _source(meta: dict) -> dict[str, str | None] | None:
+    raw = str(meta.get("source", "")).strip()
+    if not raw:
+        return None
+    match = _RGG_LOCAL.match(raw)
+    if match:
+        return {
+            "label": "R Graph Gallery",
+            "url": f"https://r-graph-gallery.com/{match.group('slug')}.html",
+        }
+    if _SRPLOT_LOCAL.match(raw):
+        return {"label": "SRplot", "url": None}
+    match = _SRPLOT_SLUG.match(raw)
+    if match:
+        return {
+            "label": "SRplot",
+            "url": f"https://www.bioinformatics.com.cn/{match.group('slug')}",
+        }
+    match = _SRPLOT_URL.search(raw)
+    if match:
+        return {"label": "SRplot", "url": match.group(0)}
+    if raw.startswith(("SRplot", "svglite")):
+        return {"label": "SRplot", "url": None}
+    if raw.startswith("R Graph Gallery"):
+        return {"label": "R Graph Gallery", "url": None}
+    return {"label": raw, "url": None}
+
+
 def main() -> int:
     kernel = kernel_root()
     sys.path.insert(0, str(kernel / "src"))
@@ -224,6 +267,8 @@ def main() -> int:
             {
                 "id": case.name,
                 "family": family,
+                "tags": tags_for(family, list(meta.get("features", []))),
+                "source": _source(meta),
                 "title": title,
                 "desc": desc,
                 "insight": _insight(meta, label, geoms),
@@ -262,6 +307,18 @@ def main() -> int:
         label = case_source.family_label(family, FAMILY_LABELS)
         families.append({"key": family, "zh": label["zh"], "en": label["en"], "count": counts[family]})
 
+    # 标签注册表：族标签在前（沿用 family 顺序），能力标签随后（TAG_LABELS 顺序）。
+    # 筛选栏只渲染实际出现过的标签，避免出现 0 条的空气泡。
+    tag_order = {key: index for index, key in enumerate(TAG_LABELS)}
+    tag_counts: dict[str, int] = {}
+    for item in entries:
+        for tag in item["tags"]:
+            tag_counts[tag] = tag_counts.get(tag, 0) + 1
+    tags: list[dict] = []
+    for tag in sorted(tag_counts, key=lambda key: (tag_order.get(key, 10_000), key)):
+        label = case_source.family_label(tag, TAG_LABELS)
+        tags.append({"key": tag, "zh": label["zh"], "en": label["en"], "count": tag_counts[tag]})
+
     # 首页 10 张精选必须是这 79 条里的 case：少一条就整体失败，不能静默空块。
     entry_ids = {item["id"] for item in entries}
     featured = [case_id for case_id in FEATURED if case_id in entry_ids]
@@ -280,6 +337,7 @@ def main() -> int:
             "cases": len(entries),
         },
         "families": families,
+        "tags": tags,
         "featured": featured,
         "cases": entries,
     }
@@ -294,7 +352,7 @@ def main() -> int:
 
     elapsed = time.time() - started
     print(
-        f"{len(entries)} cases · {len(families)} families · "
+        f"{len(entries)} cases · {len(families)} families · {len(tags)} tags · "
         f"IR {ir_bytes / 1e6:.2f} MB · gallery.json {gallery.stat().st_size / 1e6:.2f} MB · "
         f"缩略图 {len(list(thumb_dir.glob('*.svg')))} · {elapsed:.1f}s"
     )

@@ -35,31 +35,99 @@
   contain-intrinsic-size: auto 320px;
 }
 
-/* 58 个 family 的 chips 在一行里横向滚动，sticky filter bar 的高度与原型的
- * 单行 chips 完全一致（原型 5 个 chips 时不出现滚动条）。 */
-.chips {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  max-width: 100%;
-}
-.chips::-webkit-scrollbar {
-  display: none;
-}
-.filter-left {
+/* 标签栏：族标签 + 能力标签可能到 30 个，横向滚动 + 两侧渐隐提示还有内容；
+ * sticky filter bar 的高度保持单行。 */
+.filter-tags {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* flex-basis 0：chips 的 max-content 宽（58 个族 ≈ 3900px）不能当作基准宽，
-   * 否则 sticky filter bar 会把页面撑出横向滚动。 */
+  /* flex-basis 0：chips 的 max-content 宽不能当作基准宽，否则 sticky filter
+   * bar 会把页面撑出横向滚动。 */
   flex: 1 1 0%;
   min-width: 0;
 }
+.filter-tags-label {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chips-wrap {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.chips-wrap::before,
+.chips-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+  z-index: 1;
+}
+.chips-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--surface), transparent);
+}
+.chips-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--surface), transparent);
+}
+.chips-wrap.can-left::before,
+.chips-wrap.can-right::after {
+  opacity: 1;
+}
+.chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-1) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  padding: 2px;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar {
+  height: 4px;
+}
+.chips::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-pill);
+}
+.chips::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chip {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
 @media (max-width: 720px) {
-  .filter-left {
+  .filter-tags {
     width: 100%;
     flex: none;
+  }
+  .chips {
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    min-height: 44px;
+    padding: 0 14px;
   }
 }
 
@@ -90,6 +158,127 @@
 .detail-chart,
 .feature-chart {
   min-height: 120px;
+}
+
+/* ---------- 标签 pill（卡片 / 详情共用） --------------------------------- */
+
+/* 卡片顶部从单个族名升级为多标签：前两个直接展示，其余折成「+N」。
+ * 尺寸比筛选 chip 更小，保持卡片信息层级。 */
+.card-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tag-pill.is-primary {
+  border-color: color-mix(in oklab, var(--accent), transparent 72%);
+  background: color-mix(in oklab, var(--accent), transparent 90%);
+  color: var(--accent-active);
+}
+.tag-more {
+  flex: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 详情左栏简介：标签 → 名称 → 描述；解读与来源单独成块，贴在图下方。 */
+.detail-intro {
+  margin-bottom: var(--space-5);
+}
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+.detail-tags .tag-pill {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.detail-name {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+.detail-insight-card {
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+.detail-insight-label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-active);
+}
+.detail-insight {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  color: var(--fg-2);
+}
+.detail-source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px var(--space-2);
+  margin-top: var(--space-4);
+}
+.detail-source-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.detail-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.detail-source-link:hover {
+  color: var(--accent-active);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.detail-source-link.is-text {
+  color: var(--fg-2);
+  cursor: default;
+}
+.detail-source-link.is-text .source-icon {
+  display: none;
+}
+.source-icon {
+  width: 14px;
+  height: 14px;
 }
 
 /* 360–430px 下 brand + 语言选择在英文文案里会超出视口；原型 400px 断点

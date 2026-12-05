@@ -24,13 +24,28 @@ export class Gallery {
   private cases: GalleryCase[] = [];
   private byId = new Map<string, GalleryCase>();
   private cards = new Map<string, HTMLElement>();
-  private category = ALL;
+  private tag = ALL;
   private query = "";
   private readonly reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
 
-  constructor(private readonly elements: GalleryElements) {}
+  constructor(private readonly elements: GalleryElements) {
+    const rail = elements.chips;
+    const wrap = rail.closest<HTMLElement>(".chips-wrap");
+    if (wrap) {
+      const update = () => {
+        const max = rail.scrollWidth - rail.clientWidth;
+        wrap.classList.toggle("can-left", rail.scrollLeft > 1);
+        wrap.classList.toggle("can-right", rail.scrollLeft < max - 1);
+      };
+      rail.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      this.syncRailFade = update;
+    }
+  }
+
+  private syncRailFade: () => void = () => {};
 
   get all(): GalleryCase[] {
     return this.cases;
@@ -70,18 +85,19 @@ export class Gallery {
     for (const item of this.cases) {
       const card = this.cards.get(item.id);
       if (!card) continue;
-      const tag = card.querySelector(".cat-tag");
+      const tags = card.querySelector<HTMLElement>(".card-tags");
       const title = card.querySelector(".card-body h3");
       const desc = card.querySelector(".card-body p");
       const cover = card.querySelector<HTMLElement>(".card-cover");
       const open = t("card.openAria", { title: pick(item.title) });
-      if (tag) tag.textContent = this.familyLabelFor(item.family);
+      if (tags) tags.innerHTML = this.tagsMarkup(item);
       if (title) title.textContent = pick(item.title);
       if (desc) desc.textContent = pick(item.desc);
       if (cover) cover.setAttribute("aria-label", open);
     }
     this.renderFeature();
     this.applyFilter(false);
+    this.syncRailFade();
   }
 
   setQuery(value: string): void {
@@ -94,7 +110,7 @@ export class Gallery {
   }
 
   clearFilters(): void {
-    this.category = ALL;
+    this.tag = ALL;
     this.query = "";
     const input = document.getElementById("q") as HTMLInputElement | null;
     if (input) input.value = "";
@@ -104,15 +120,38 @@ export class Gallery {
 
   /* ------------------------------------------------------------------ */
 
-  private family(family: string) {
-    return this.data?.families.find((item) => item.key === family);
+  private tagEntries() {
+    return this.data?.tags ?? this.data?.families ?? [];
   }
 
-  /** family 的中文/英文标签；详情弹窗也用它，避免第二份映射。 */
-  familyLabelFor(family: string): string {
-    const entry = this.family(family);
-    if (!entry) return family;
+  private tagEntry(key: string) {
+    return this.tagEntries().find((item) => item.key === key);
+  }
+
+  /** 标签的中文/英文文案；详情弹窗也用它，避免第二份映射。 */
+  tagLabelFor(key: string): string {
+    const entry = this.tagEntry(key);
+    if (!entry) return key;
     return locale() === "en" ? entry.en : entry.zh;
+  }
+
+  /** 卡片顶部的标签 pill：前两个 + 「+N」，与原型同一套 tag-pill。 */
+  private tagsMarkup(item: GalleryCase): string {
+    const keys = item.tags?.length ? item.tags : [item.family];
+    const labels = keys.map((key) => this.tagLabelFor(key));
+    const shown = labels.slice(0, 2);
+    const more = labels.length - shown.length;
+    return (
+      shown
+        .map(
+          (label, index) =>
+            `<span class="tag-pill${index === 0 ? " is-primary" : ""}">${escapeHtml(label)}</span>`,
+        )
+        .join("") +
+      (more > 0
+        ? `<span class="tag-more">${escapeHtml(t("card.moreTags", { n: more }))}</span>`
+        : "")
+    );
   }
 
   private renderStats(): void {
@@ -136,10 +175,10 @@ export class Gallery {
     host.innerHTML = "";
     const chips: { key: string; label: string; count: number }[] = [
       { key: ALL, label: t("chips.all"), count: this.cases.length },
-      ...this.data.families.map((family) => ({
-        key: family.key,
-        label: locale() === "en" ? family.en : family.zh,
-        count: family.count,
+      ...this.tagEntries().map((tag) => ({
+        key: tag.key,
+        label: locale() === "en" ? tag.en : tag.zh,
+        count: tag.count,
       })),
     ];
     for (const chip of chips) {
@@ -149,13 +188,14 @@ export class Gallery {
       button.dataset.cat = chip.key;
       button.innerHTML = `<span>${escapeHtml(chip.label)}</span><span class="chip-n">${chip.count}</span>`;
       button.addEventListener("click", () => {
-        this.category = chip.key;
+        this.tag = chip.key;
         this.syncChips();
         this.applyFilter(true);
       });
       host.appendChild(button);
     }
     this.syncChips();
+    this.syncRailFade();
   }
 
   private syncChips(): void {
@@ -164,7 +204,7 @@ export class Gallery {
       .forEach((chip) =>
         chip.setAttribute(
           "aria-pressed",
-          chip.dataset.cat === this.category ? "true" : "false",
+          chip.dataset.cat === this.tag ? "true" : "false",
         ),
       );
   }
@@ -182,7 +222,7 @@ export class Gallery {
       const geom = item.geoms[0] ?? item.family;
       card.innerHTML = [
         `<button class="card-cover" type="button" data-open="${escapeHtml(item.id)}" aria-label="${escapeHtml(open)}"></button>`,
-        `<div class="card-top"><span class="cat-tag">${escapeHtml(this.familyLabelFor(item.family))}</span><span class="card-idx">${String(index + 1).padStart(3, "0")}</span></div>`,
+        `<div class="card-top"><div class="card-tags">${this.tagsMarkup(item)}</div><span class="card-idx">${String(index + 1).padStart(3, "0")}</span></div>`,
         `<div class="card-chart">${this.thumbMarkup(item, "lazy")}</div>`,
         `<div class="card-body"><h3>${escapeHtml(pick(item.title))}</h3><p>${escapeHtml(pick(item.desc))}</p></div>`,
         `<div class="card-foot"><code>${escapeHtml(geom)}</code><div class="card-actions"><span class="go">${escapeHtml(t("card.viewCode"))}<svg class="od-icon go-arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span></div></div>`,
@@ -229,20 +269,26 @@ export class Gallery {
   }
 
   private haystack(item: GalleryCase): string {
+    const tags = item.tags?.length ? item.tags : [item.family];
     const parts: string[] = [
       item.id,
       item.family,
+      ...tags,
+      ...tags.map((key) => this.tagLabelFor(key)),
       item.title.zh,
       item.title.en,
       item.desc.zh,
       item.desc.en,
+      item.insight.zh,
+      item.insight.en,
       ...item.geoms,
     ];
     return parts.join(" ").toLowerCase();
   }
 
   private matches(item: GalleryCase): boolean {
-    if (this.category !== ALL && item.family !== this.category) return false;
+    const tags = item.tags?.length ? item.tags : [item.family];
+    if (this.tag !== ALL && !tags.includes(this.tag)) return false;
     const query = this.query.trim().toLowerCase();
     if (!query) return true;
     const hay = this.haystack(item);
@@ -261,7 +307,7 @@ export class Gallery {
         card.classList.add("enter");
       }
     }
-    const filtered = this.category !== ALL || this.query.trim() !== "";
+    const filtered = this.tag !== ALL || this.query.trim() !== "";
     this.elements.count.textContent = filtered
       ? t("count.filtered", { shown: visible.length, total: this.cases.length })
       : t("count.total", { n: visible.length });
@@ -272,6 +318,7 @@ export class Gallery {
         .querySelector<HTMLElement>(`.chip[data-cat="${ALL}"]`)
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
+    this.syncRailFade();
   }
 }
 

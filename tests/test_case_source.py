@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -167,6 +168,20 @@ def test_gallery_json_matches_local_cases() -> None:
     data = json.loads(gallery.read_text(encoding="utf-8"))
     assert len(data["cases"]) == 79
     assert len(data["families"]) == 19
+    # 多标签：每条 case 至少有族标签，且标签注册表覆盖全部实际用到的标签。
+    assert len(data["tags"]) >= 19
+    tag_keys = {item["key"] for item in data["tags"]}
+    for item in data["cases"]:
+        assert item["tags"], item["id"]
+        assert item["tags"][0] == item["family"], item["id"]
+        assert len(item["tags"]) == len(set(item["tags"])), item["id"]
+        assert set(item["tags"]) <= tag_keys, item["id"]
+        source = item.get("source")
+        if source is not None:
+            assert source["label"], item["id"]
+            assert source.get("url") is None or source["url"].startswith("http"), item["id"]
+    counts = Counter(tag for item in data["cases"] for tag in item["tags"])
+    assert {item["key"]: item["count"] for item in data["tags"]} == dict(counts)
     assert len({item["id"] for item in data["cases"]}) == 79
     # 图库不能混入内核回归语料：id 集合必须与本地 docs/cases 完全一致。
     assert {item["id"] for item in data["cases"]} == {path.name for path in all_cases()}
