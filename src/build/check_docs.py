@@ -3,11 +3,11 @@
 只读本仓库文件，不联网。检查项：
 
 1. 分篇文件名是小写短横线（`^[a-z0-9]+(-[a-z0-9]+)*\\.md$`）；
-2. 每篇有一个 H1，且 H1 后的第一段非空（读者能从中得到什么）；
+2. 每篇有一个 H1，且 H1 后的第一段非空（读者能从中得到什么；语言切换行不算说明段）；
 3. 相对链接目标存在（外链、`mailto:`、mention 与纯锚点跳过）；
 4. 文档里不出现绕过 pixi 的包管理命令（`npm install` / `pip install` / `npx` 等）；
 5. 中英两版 README 的索引都覆盖 `docs/` 顶层的每个分篇；
-6. 中英两版 README 顶部互相有语言切换链接。
+6. 中英两版 README 的前几行里，互相有目标为另一版文件的 Markdown 语言切换链接。
 """
 
 from __future__ import annotations
@@ -23,10 +23,12 @@ ENTRY = ROOT / "README.md"
 ZH_ENTRY = ROOT / "README.zh-CN.md"
 ENTRIES = (ENTRY, ZH_ENTRY)
 
-LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
+LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 H1 = re.compile(r"^#\s+(.+)$")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FENCE = re.compile(r"^```")
+#: 语言切换链接必须出现在文件前几行（H1、空行、切换行）。
+SWITCH_WINDOW = 5
 FORBIDDEN = (
     "npm install",
     "npm ci",
@@ -52,8 +54,15 @@ def body_lines(path: Path) -> list[str]:
     return path.read_text(encoding="utf-8").splitlines()
 
 
+def is_language_switch_line(text: str) -> bool:
+    """整行只由 Markdown 链接与分隔符组成（如 `[English](README.md) | [简体中文](README.zh-CN.md)`）。"""
+    if not LINK.search(text):
+        return False
+    return not LINK.sub("", text).strip(" \t|·/,-–—")
+
+
 def first_paragraph(lines: list[str]) -> str:
-    """H1 之后的第一段正文（跳过空行与后续标题）。"""
+    """H1 之后的第一段正文（跳过空行、后续标题与语言切换行）。"""
     seen_h1 = False
     paragraph: list[str] = []
     for line in lines:
@@ -67,6 +76,8 @@ def first_paragraph(lines: list[str]) -> str:
             continue
         if text.startswith("#") or text.startswith("```"):
             break
+        if not paragraph and is_language_switch_line(text):
+            continue
         paragraph.append(text)
     return " ".join(paragraph)
 
@@ -130,12 +141,16 @@ def check_index(files: list[Path], problems: list[str]) -> None:
 
 
 def check_language_switch(problems: list[str]) -> None:
-    """两版 README 的顶部互相给出语言切换链接。"""
+    """两版 README 的前几行里，必须有一条指向另一版文件的 Markdown 链接。"""
     for entry, other in ((ENTRY, ZH_ENTRY), (ZH_ENTRY, ENTRY)):
-        head = "\n".join(body_lines(entry)[:10])
-        if other.name not in head:
+        targets = [
+            target
+            for line in body_lines(entry)[:SWITCH_WINDOW]
+            for target in LINK.findall(line)
+        ]
+        if other.name not in targets:
             problems.append(
-                f"{entry.relative_to(ROOT)}: 顶部缺少指向 {other.name} 的语言切换链接"
+                f"{entry.relative_to(ROOT)}: 前 {SWITCH_WINDOW} 行缺少指向 {other.name} 的语言切换链接"
             )
 
 
