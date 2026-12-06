@@ -40,7 +40,13 @@
 # `.br` 旁路文件只为支持预压缩的静态服务器（nginx `brotli_static on` / Caddy
 # `precompressed br` / 本仓库的 serve.py）准备。Cloudflare Pages 在边缘动态
 # Brotli，不会用它们；这里显式禁掉直接访问，避免把压缩字节当正文下发。
+#
+# `! Cache-Control` 是 Pages 的 detach 语法：先解除 `/assets/*`、`/runtime/*`
+# 等更宽规则给的 Cache-Control，再重新设一次。没有这一行时，`/assets/app.js.br`
+# 同时命中 `/assets/*` 和 `/*.br`，两个值会被合并成
+# `public, max-age=604800, public, max-age=604800`（2026-12-07 线上实测）。
 /*.br
   Content-Type: application/octet-stream
   Content-Disposition: attachment
+  ! Cache-Control
   Cache-Control: public, max-age=604800
