@@ -1,0 +1,79 @@
+# 部署
+
+读完这一篇，你能把构建好的 `dist/` 发布到静态托管，并验收隔离头、预压缩和缓存是否按预期生效。
+
+## 产物
+
+`pixi run build && pixi run build:br` 之后，`dist/` 就是一个完整的静态站，任何静态托管
+都能直接发布。`dist/_headers` 是随产物一起发布的响应头配置（Cloudflare Pages 与
+Netlify 都认这个语法）：
+
+```
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+
+/index.html            Cache-Control: public, max-age=0, must-revalidate
+/data/gallery.json     Cache-Control: public, max-age=0, must-revalidate
+/assets/*              Cache-Control: public, max-age=604800
+/data/ir/*             Cache-Control: public, max-age=3600
+/data/thumb/*          Cache-Control: public, max-age=3600
+/data/code/*           Cache-Control: public, max-age=3600
+/runtime/*             Cache-Control: public, max-age=604800
+/*.br                  Content-Type: application/octet-stream
+                       Content-Disposition: attachment
+                       Cache-Control: public, max-age=604800
+```
+
+为什么这样配：
+
+- **COOP/COEP**：Pyodide 的 SharedArrayBuffer 中断要求 `crossOriginIsolated`。缺这两个
+  头时站点自动退化为 `worker.terminate()` 恢复（8 s watchdog），功能不缺失。
+- **缓存不设 `immutable`**：产物文件名没有内容哈希，换内核 commit 时同名文件内容会变；
+  用 0 / 604800 秒 + ETag/304。
+- **Content-Encoding**：Cloudflare Pages 在边缘自动 Brotli，不使用 `.br` 旁路文件；
+  `/*.br` 规则把它按二进制附件下发，避免压缩字节被当正文。自托管时（nginx
+  `brotli_static on;` / Caddy `precompressed br` / 本仓库 `serve.py`）直接回放这些
+  `.br`，这就是 `bytes:check` 换算线上字节的口径。
+
+## Cloudflare Pages
+
+1. 本地或 CI 跑 `pixi run build && pixi run build:br`，确认 `pixi run bytes:check` 通过。
+2. Pages 项目 → Direct Upload：上传 `dist/`。
+3. 无需配置构建命令与输出目录（产物已构建好）；绑定自定义域后即可访问。
+4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin` 与
+   `Cross-Origin-Embedder-Policy: require-corp`，页面里 `crossOriginIsolated === true`。
+
+## 其他静态托管
+
+把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走 terminate 兜底；
+预压缩与 COOP/COEP 只在支持 `_headers` / `brotli_static` 的托管上生效。
+
+## 自托管冒烟
+
+预压缩只在自托管（或本地 `serve.py`）路径下生效，用 GET 验证，不要用 `curl -I`：
+
+```bash
+pixi run dev   # 启动后看打印的端口
+```
+
+```bash
+PORT=<pixi run dev 打印的端口>
+curl -s -o /dev/null -D - -H 'Accept-Encoding: br' \
+  "http://127.0.0.1:$PORT/assets/app.js"
+```
+
+应看到 `Content-Encoding: br` 与 `Vary: Accept-Encoding`；同一请求用 `-I` 会回未压缩
+响应，因为 `serve.py` 只实现 `do_GET`，HEAD 的结果不能用来判断预压缩是否生效。
+
+`pixi run dev --no-isolation` 可以关掉隔离头，用来验证「静态托管不能改响应头时靠
+terminate 恢复」的退化路径。
+
+## 账号与域名
+
+域名与 Cloudflare 账号不在代码仓库范围内，需要人工开通。仓库只提供 `dist/` 产物与
+`_headers` 配置。
