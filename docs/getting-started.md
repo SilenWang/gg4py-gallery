@@ -37,7 +37,7 @@ pixi run dev          # 构建并起本地静态服务
 | `pixi run build:br` | 给站点壳层资源写 `.br` 预压缩副本 |
 | `pixi run dev` | 本地静态服务（COOP/COEP、`.br` 回放） |
 | `pixi run check` | 全量门禁：构建 + 站点测试 + 预算 + 对拍 + lint/tsc/pytest/文档校验 |
-| `pixi run docs:check` | 只校验 README / docs 的相对链接、文件名与命令口径 |
+| `pixi run docs:check` | 只校验中英两版 README / docs 的相对链接、文件名、双语索引与命令口径 |
 
 测试、对拍和预算任务单独说明见 [测试与门禁](testing.md) 与 [传输预算](performance.md)。
 
