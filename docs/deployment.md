@@ -50,7 +50,7 @@ Netlify 都认这个语法）：
 
 | 请求头 | 结果 |
 | --- | --- |
-| `Accept-Encoding: br` | `content-encoding: br`，wasm 3,489,604 B |
+| `Accept-Encoding: br` | `content-encoding: br`，wasm ≈3.49 MB（边缘重压，每次略有出入） |
 | `Accept-Encoding: zstd` | **不压缩**，wasm 原样 9,598,218 B |
 | `Accept-Encoding: gzip, deflate, br, zstd`（真实浏览器） | `content-encoding: br` |
 
@@ -68,7 +68,9 @@ Netlify 都认这个语法）：
 
 ### 线上实测数字（2026-12-07，`main` @ `6a3df80`）
 
-8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测：
+8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测。**边缘每次重压会有 ±2 KB
+的波动**（`pyodide.asm.wasm` 多次取样落在 3,488,708–3,489,825 B），下表取自
+同一次取样，逐行相加与合计严格相等；复跑时对不上几 KB 属正常。
 
 | 文件 | 原始 | 线上传输 |
 | --- | --- | --- |
@@ -77,7 +79,7 @@ Netlify 都认这个语法）：
 | `runtime/pyodide/python_stdlib.zip` | 2,545,637 | 2,545,637（白名单外，原样） |
 | `assets/editor.js` | 468,177 | 158,658 |
 | `runtime/pyodide/pyodide.asm.mjs` | 1,250,344 | 266,946 |
-| 其余 3 个（`pyodide.mjs`、`pyodide-lock.json`、`worker.js`） | 156,470 | 41,182 |
+| 其余 3 个（`pyodide.mjs`、`pyodide-lock.json`、`worker.js`） | 146,470 | 36,182 |
 | **合计** | **17,981,966** | **10,469,630（9.98 MiB）** |
 
 **编辑器 boot：线上 10,469,630 B，预算 7,340,032 B，超 2.98 MiB。** 首屏
