@@ -14,7 +14,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 | 编辑器 | CodeMirror 6（单文件 bundle） | gg4py `editor:build` 已有产线，gzip 151 KB |
 | 页面框架 | 原型的 HTML/CSS/信息架构，**不引入前端框架** | 原型是单页 vanilla 实现，保持像素契约的成本最低 |
 | 内核依赖 | 钉住 gg4py 的一个 commit，构建期同步 | 内核无需改动；钉版本可复现，避免两套几何 |
-| 部署 | 任意静态托管（首选 Cloudflare Pages） | 私仓可连；`dist/` 即产物，不绑定平台 |
+| 部署 | 任意静态托管（首选 Cloudflare Pages） | `dist/` 即产物，不绑定平台；public 仓库免授权直连 |
 
 一句话：**图库页不加载 Pyodide；点「运行」时才付 6.5 MB 的运行时成本。**
 
@@ -318,6 +318,9 @@ Stage 1–2 只依赖 gg4py 的构建期能力；Stage 3 才引入 Pyodide。
 1. ~~部署形态~~：已定——`dist/` + `_headers`（COOP/COEP、缓存、编码），
    Cloudflare Pages Direct Upload 优先，任意静态托管可直接用 `dist/`；README「部署」
    写了完整步骤与可复跑的验收。账号与域名仍需人工开通（不在代码仓库范围内）。
-2. 仓库可见性：当前 private，与 gg4py 一致；若要公开 demo，需确认内核代码暴露范围。
+2. ~~仓库可见性~~：已定——`gg4py-gallery` 与内核 `gg4py` 均已转为 public，匿名 HTTPS
+   克隆，CI 不需要 `GG4PY_READ_TOKEN`。随之确定的暴露范围：站点发布的
+   `dist/runtime/gg4py.tar` 里是 `ggcore` / `ggio` 的 86 个 `.pyc`（非明文），可反编译；
+   内核源码本来就已公开，站点只增加一份字节码形态的分发，不额外泄露源码。
 3. 是否保留 `/editor` 独立全页路由：本期用详情弹窗内编辑，深链 `?case=`；
    若后续出现「大屏写作」需求再加路由。

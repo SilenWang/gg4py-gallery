@@ -75,5 +75,11 @@ terminate 恢复」的退化路径。
 
 ## 账号与域名
 
-域名与 Cloudflare 账号不在代码仓库范围内，需要人工开通。仓库只提供 `dist/` 产物与
-`_headers` 配置。
+仓库只提供 `dist/` 产物与 `_headers` 配置；Cloudflare 账号、API Token 与域名绑定
+不在代码仓库范围内。
+
+- 生产域名：`gg4py.link`（在 Cloudflare 注册，DNS 由 Cloudflare 托管）。
+- 项目名固定为 `gg4py-gallery`，先得到 `gg4py-gallery.pages.dev`，再绑自定义域。
+- 自动部署只需要两个 GitHub Secret：`CLOUDFLARE_API_TOKEN`（权限
+  **Account → Cloudflare Pages → Edit**，不要用 Global API Key）与
+  `CLOUDFLARE_ACCOUNT_ID`。
