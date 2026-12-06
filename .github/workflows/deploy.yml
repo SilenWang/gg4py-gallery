@@ -82,13 +82,21 @@ jobs:
         run: pixi run bytes:check
 
       # 首次部署时项目还不存在，`pages deploy` 会交互式提问并在 CI 里失败。
-      # 先探测，不存在才创建；存在时 `project create` 会报错退出。
+      # 先探测（解析 JSON，不靠文本匹配），不存在才创建。
       - name: 确保 Pages 项目存在
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if node_modules/.bin/wrangler pages project list | grep -q 'gg4py-gallery'; then
+          set -euo pipefail
+          set +e
+          pixi run pages:exists
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "查询 Pages 项目失败，先修凭据/网络，不盲目创建项目"
+            exit 1
+          elif [ "$status" -eq 0 ]; then
             echo "Pages 项目 gg4py-gallery 已存在"
           else
             pixi run deploy:init

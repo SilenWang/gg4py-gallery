@@ -48,6 +48,39 @@ Netlify 都认这个语法）：
 4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin` 与
    `Cross-Origin-Embedder-Policy: require-corp`，页面里 `crossOriginIsolated === true`。
 
+### 自动部署（push main 即上线）
+
+`.github/workflows/deploy.yml` 会在每次推送到 `main` 时构建并直传 Pages，也可以
+在 Actions 页面手动 `workflow_dispatch`。本地要复跑同一件事：
+
+```bash
+export CLOUDFLARE_API_TOKEN=...      # 权限：Account → Cloudflare Pages → Edit
+export CLOUDFLARE_ACCOUNT_ID=...
+pixi run deploy                       # 构建 + 预压缩 + 直传 dist/
+```
+
+首次在新账号上落地时，项目还不存在，先建一次：
+
+```bash
+pixi run deploy:init                  # 只在项目不存在时需要
+```
+
+流程里有四道闸：`sync:gg4py`（钉 `GG4PY_REV`）→ `build` + `build:br` →
+`bytes:check`（超预算就停在发布前）→ `deploy`。部署后还会验一遍
+`gg4py-gallery.pages.dev` 的三个响应头，缺任何一个直接失败。
+
+为什么不用 Pages 的 Git 集成：构建需要 pixi（近 900 MB 的环境、内核克隆、Pyodide
+轮子与 brotli 预压缩），Pages 构建镜像没有 pixi，构建缓存也只认 npm/yarn/pnpm/bun
+的目录，不缓存 `.cache/pyodide-*` 与 `.cache/brotli`；另外 Git 集成与 Direct Upload
+双向不可逆。走 Actions 则四个缓存目录都能上 `actions/cache`。
+
+### 自定义域
+
+项目先落在 `gg4py-gallery.pages.dev`，验收通过后再在 Pages 项目里
+Add custom domain 填 `gg4py.link`——Cloudflare 会自动写 DNS 记录并签证书，
+这条记录由 Pages 管理，不需要手工加。`gg4py.link` 是 apex 域，在 Cloudflare
+自己的 DNS 上走 CNAME flattening，不必改成 A 记录。
+
 ## 其他静态托管
 
 把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走 terminate 兜底；
