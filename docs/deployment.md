@@ -43,18 +43,50 @@ Netlify 都认这个语法）：
 ### `bytes:check` 的口径不等于 Cloudflare 线上的传输量
 
 `bytes:check` 量的是**本地 `.br`（brotli q11）**的线，编辑器 boot 6,743,991 B /
-预算 7,340,032 B。Cloudflare 上实际下发的字节是另一回事：
+预算 7,340,032 B。线上是同一份 `.br` 吗？不是。**线上字节由边缘实时压缩决定**，
+而边缘用哪种算法取决于计划与账号，不能靠官方文档的默认值去推。
 
-- 免费计划默认用 **zstd**（Pro/Business 才是 Brotli），且边缘只压 content-type
-  白名单里的类型。`gg4py.tar` 的 `application/x-tar` 与 `python_stdlib.zip` 的
-  `application/zip` **都不在白名单**，会按原样下发。
-- 按本仓 8 个 boot 文件实测组合：tar/zip 原样 + 其余 zstd L3 是 **10,557,359 B**，
-  zstd L19 是 **9,797,439 B**——即在 `pages.dev` 上 boot 预期落在 **9.8–10.6 MB**，
-  比 7 MB 预算多 2.3–3.1 MB。这是**按本地重算的预估，不是线上实测**。
+`https://gg4py-gallery.pages.dev`（`main` @ `6a3df80`）实测：
+
+| 请求头 | 结果 |
+| --- | --- |
+| `Accept-Encoding: br` | `content-encoding: br`，wasm 3,489,604 B |
+| `Accept-Encoding: zstd` | **不压缩**，wasm 原样 9,598,218 B |
+| `Accept-Encoding: gzip, deflate, br, zstd`（真实浏览器） | `content-encoding: br` |
+
+也就是说：**官方文档写 Free 计划默认 zstd，但这个项目线上实际给的是 Brotli**。
+浏览器同时支持 br 与 zstd 时拿到 br；只声明 zstd 的客户端一个字节都不省。
+写任何字节预估都要以「本账号实测的 `content-encoding`」为准，不要照抄计划默认值。
+
+另一条与计划无关的硬事实：**content-type 白名单外的文件不会被压缩**，
+`gg4py.tar`（`application/x-tar`）与 `python_stdlib.zip`（`application/zip`）
+在三种 `Accept-Encoding` 下都是原样下发。tar 占 boot 的 3,973,120 B，是这条差异
+最主要的原因。
 
 所以门禁守的是「产物别膨胀」，不是「线上达标」。两者都要看：闸门继续卡本地 `.br`，
-线上数字在首次部署后实测并记进本文件（见下节验收）。要不要按线上口径重定预算，
-属于产品决定，不在部署改动的范围内。
+线上数字以本节的实测表为准。要不要按线上口径重定预算，属于产品决定。
+
+### 线上实测数字（2026-12-07，`main` @ `6a3df80`）
+
+8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测：
+
+| 文件 | 原始 | 线上传输 |
+| --- | --- | --- |
+| `runtime/pyodide/pyodide.asm.wasm` | 9,598,218 | 3,489,087 |
+| `runtime/gg4py.tar` | 3,973,120 | 3,973,120（白名单外，原样） |
+| `runtime/pyodide/python_stdlib.zip` | 2,545,637 | 2,545,637（白名单外，原样） |
+| `assets/editor.js` | 468,177 | 158,658 |
+| `runtime/pyodide/pyodide.asm.mjs` | 1,250,344 | 266,946 |
+| 其余 3 个（`pyodide.mjs`、`pyodide-lock.json`、`worker.js`） | 156,470 | 41,182 |
+| **合计** | **17,981,966** | **10,469,630（9.98 MiB）** |
+
+**编辑器 boot：线上 10,469,630 B，预算 7,340,032 B，超 2.98 MiB。** 首屏
+（`index.html` + `app.css` + `app.js` + `gallery.json` + 3 个 woff2）实测
+**352,617 B**，预算 512,000 B，通过。
+
+结论：首屏达标；编辑器 boot 在免费计划的 Brotli 下不达标，主要被 `gg4py.tar`
+的 3.97 MB 原样传输拖着。页面功能不受影响（浏览器实测 `crossOriginIsolated` 为真、
+Pyodide 可用、改代码能重新出图），只是首次点「运行」多下约 3 MB。
 
 ## Cloudflare Pages
 
