@@ -78,7 +78,8 @@ renderScene(host, irBytes, {
 - 参考侧：`.cache/thumb-ref/<case>.svg`——构建期从 `expected.svg` 复制的**未改写**
   原件（不是 `dist/data/thumb`，那里的宽高已改成 px，拿它当基准就是自证）；
 - 两侧过**同一个** resvg 光栅器后逐像素比较：单通道差 > 4/255 记为不同，最大图差
-  ≤ 5%、平均差 ≤ 1% 才算通过；单例可在 `meta.toml` 的 `tolerance` 里覆盖。
+  ≤ 5%、平均差 ≤ 1% 才算通过（全局阈值，见 `tests/parity.py` 的 `MAX_DIFF` /
+  `MAX_MEAN`；`meta.toml` 的 `tolerance` 是预留字段，当前没有消费点）。
 
-`parity:ci` 是固定种子（1078）的 28 条抽样 + 8 条锚点（文字、图例、渐变、位图、720pt
-大图、分面、极坐标；锚点全部取自图库 79 条），`parity` 是全量 79 条。
+`parity:ci` 是固定种子（1078）的 28 条抽样（含 8 条锚点：文字、图例、渐变、位图、
+720pt 大图、分面、极坐标；锚点全部取自图库 79 条），`parity` 是全量 79 条。

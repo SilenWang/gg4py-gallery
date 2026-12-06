@@ -22,6 +22,7 @@ Netlify 都认这个语法）：
 /assets/*              Cache-Control: public, max-age=604800
 /data/ir/*             Cache-Control: public, max-age=3600
 /data/thumb/*          Cache-Control: public, max-age=3600
+/data/code/*           Cache-Control: public, max-age=3600
 /runtime/*             Cache-Control: public, max-age=604800
 /*.br                  Content-Type: application/octet-stream
                        Content-Disposition: attachment

@@ -51,7 +51,7 @@ Brotli，不读 `.br` 旁路文件。
 | `app.js` / `editor.js` / `app.css` | 99.7 KB · 457.2 KB · 43.1 KB（minified） |
 | CJK 子集 | 861 码点 · 205.3 KB（预算 400 KB，源 36.1 MB） |
 | 自托管字体合计 | 279.4 KB = Roboto 42.1 + Roboto Mono 32.0 + CJK 205.3 |
-| `gg4py.tar` | 3,973,120 B（90 个 `.pyc`，br 后 1,132,978 B） |
+| `gg4py.tar` | 3,973,120 B（90 个条目：86 个 `.pyc` + 4 个数据文件；br 后 1,132,978 B） |
 
 克隆内核（`sync:gg4py`）的时间不计入以上任何数字。
 

@@ -42,7 +42,8 @@ sequenceDiagram
 | `run-ok` | worker → 页面 | IR、耗时、IR 字节、stdout |
 | `run-error` | worker → 页面 | `{ message, traceback }` |
 | `stdout` / `stderr` | worker → 页面 | 流式输出 |
-| `interrupt-buffer` / `interrupt-ready` | 页面 → worker | 仅在 `crossOriginIsolated` 时启用 |
+| `interrupt-buffer` | 页面 → worker | SharedArrayBuffer，仅在 `crossOriginIsolated` 时启用 |
+| `interrupt-ready` | worker → 页面 | 中断缓冲已注册（`web/worker.js` 的 `post({ type: "interrupt-ready" })`） |
 
 worker 里执行的正是 `ggcore.script.run_script`——与桌面端同一个入口，所以浏览器产出的
 IR 与 CPython 逐字节一致；`test:editor` 用构建期算好的 CPython 摘要对 9 条案例核验。

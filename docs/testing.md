@@ -42,7 +42,7 @@ pixi run check
 
 ### parity / parity:ci
 
-`parity:ci` 是固定种子（1078）的 28 条抽样 + 8 条锚点，`parity` 是全量 79 条。
+`parity:ci` 是固定种子（1078）的 28 条抽样（含 8 条锚点），`parity` 是全量 79 条。
 两侧过同一个 resvg 光栅器比较，判定口径见 [渲染器](rendering.md#像素对拍)。
 
 ### bytes:check

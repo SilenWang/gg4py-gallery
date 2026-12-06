@@ -30,7 +30,7 @@
 ```
 docs/cases/gallery-line-basic/
 ├── plot.py        # 浏览器可运行的源码：build() 返回 {"plot": ggplot(...), "size": [宽, 高]}
-├── meta.toml      # family / features / title / source / notes / ci / tolerance
+├── meta.toml      # family / features / title / source / notes / ci / tolerance（预留）
 ├── expected.svg   # 参考图，根节点尺寸是 pt，与 IR 的 Scene.size 一致
 └── data/          # 可选：数据 CSV（plot.py 内联同一份数值，浏览器里不读磁盘）
 ```
@@ -44,8 +44,8 @@ docs/cases/gallery-line-basic/
 | `title` | 标题；`head：tail` 形式会拆成中英两组 |
 | `source` | 上游出处，见上一节 |
 | `notes` | 复刻说明；详情页「解读」优先展示它 |
-| `ci` | 是否进入 `parity:ci` 的固定 28 条抽样 |
-| `tolerance` | 该例像素对拍的容差覆盖（默认最大图差 5% / 平均 1%） |
+| `ci` | 参考图类型：`true` = svglite 基线（20 条），`false` = 站点渲染器自产基线（59 条）；`tests/parity.py` 的 `is_self_baseline()` 据此决定对拍归一化分叉 |
+| `tolerance` | 预留字段，当前未生效：20 条 case 的 `meta.toml` 里写了 `{ png = ... }`，但仓库里没有消费点，像素对拍只用全局阈值 |
 
 ## 新增一条示例
 
