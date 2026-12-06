@@ -52,7 +52,13 @@ def main() -> int:
         print(f"wrangler 返回的不是合法 JSON：{stdout[:200]}", file=sys.stderr)
         return 2
     items = payload.get("result", payload) if isinstance(payload, dict) else payload
-    exists = any(item.get("name") == PROJECT for item in items or [])
+    # wrangler 4.171.0 的 `--json` 输出的是**表格列名**而不是 API 字段名：
+    # `{"Project Name": ..., "Project Domains": ..., "Git Provider": ...}`。
+    # 同时保留 `name` 兜底，避免上游哪天改回 API 结构后这里再静默失效。
+    exists = any(
+        (item.get("Project Name") or item.get("name")) == PROJECT
+        for item in items or []
+    )
     print(f"{PROJECT}: {'已存在' if exists else '不存在'}")
     return 0 if exists else 1
 
