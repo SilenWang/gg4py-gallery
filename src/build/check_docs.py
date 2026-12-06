@@ -6,7 +6,8 @@
 2. 每篇有一个 H1，且 H1 后的第一段非空（读者能从中得到什么）；
 3. 相对链接目标存在（外链、`mailto:`、mention 与纯锚点跳过）；
 4. 文档里不出现绕过 pixi 的包管理命令（`npm install` / `pip install` / `npx` 等）；
-5. README 的索引覆盖 `docs/` 顶层的每个分篇。
+5. 中英两版 README 的索引都覆盖 `docs/` 顶层的每个分篇；
+6. 中英两版 README 顶部互相有语言切换链接。
 """
 
 from __future__ import annotations
@@ -17,8 +18,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-#: 顶层文档索引：README 必须链接到 docs/ 下的每个分篇。
+#: 顶层文档入口：默认英文 README 与中文版，两版都要有索引与语言切换链接。
 ENTRY = ROOT / "README.md"
+ZH_ENTRY = ROOT / "README.zh-CN.md"
+ENTRIES = (ENTRY, ZH_ENTRY)
 
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
 H1 = re.compile(r"^#\s+(.+)$")
@@ -41,8 +44,8 @@ FORBIDDEN_ALLOW = ("pip install gg4py",)
 
 
 def markdown_files() -> list[Path]:
-    """README + docs 顶层的 md（`docs/cases/` 是数据，不是文档）。"""
-    return [ENTRY, *sorted(p for p in DOCS.glob("*.md") if p.is_file())]
+    """两版 README + docs 顶层的 md（`docs/cases/` 是数据，不是文档）。"""
+    return [*ENTRIES, *sorted(p for p in DOCS.glob("*.md") if p.is_file())]
 
 
 def body_lines(path: Path) -> list[str]:
@@ -69,7 +72,7 @@ def first_paragraph(lines: list[str]) -> str:
 
 
 def check_names(path: Path, problems: list[str]) -> None:
-    if path == ENTRY:
+    if path in ENTRIES:
         return
     if not SLUG.match(path.stem):
         problems.append(f"{path.relative_to(ROOT)}: 文件名不是小写短横线")
@@ -117,13 +120,23 @@ def check_commands(path: Path, problems: list[str]) -> None:
 
 
 def check_index(files: list[Path], problems: list[str]) -> None:
-    entry = ENTRY.read_text(encoding="utf-8")
-    for path in files:
-        if path == ENTRY:
-            continue
-        link = f"docs/{path.name}"
-        if link not in entry:
-            problems.append(f"README.md: 索引缺少 {link}")
+    sections = [path for path in files if path not in ENTRIES]
+    for entry in ENTRIES:
+        text = entry.read_text(encoding="utf-8")
+        for path in sections:
+            link = f"docs/{path.name}"
+            if link not in text:
+                problems.append(f"{entry.relative_to(ROOT)}: 索引缺少 {link}")
+
+
+def check_language_switch(problems: list[str]) -> None:
+    """两版 README 的顶部互相给出语言切换链接。"""
+    for entry, other in ((ENTRY, ZH_ENTRY), (ZH_ENTRY, ENTRY)):
+        head = "\n".join(body_lines(entry)[:10])
+        if other.name not in head:
+            problems.append(
+                f"{entry.relative_to(ROOT)}: 顶部缺少指向 {other.name} 的语言切换链接"
+            )
 
 
 def main() -> int:
@@ -135,6 +148,7 @@ def main() -> int:
         check_links(path, problems)
         check_commands(path, problems)
     check_index(files, problems)
+    check_language_switch(problems)
 
     if problems:
         print(f"docs:check 失败（{len(problems)} 项）：", file=sys.stderr)
@@ -142,7 +156,7 @@ def main() -> int:
             print(f"  {problem}", file=sys.stderr)
         return 1
 
-    sections = len([path for path in files if path != ENTRY])
+    sections = len([path for path in files if path not in ENTRIES])
     print(f"docs:check 通过 · {sections} 篇分篇 · 链接、命名与命令口径均符合约定")
     return 0
 
