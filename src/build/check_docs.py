@@ -1,0 +1,151 @@
+"""`pixi run docs:check`：README 与 docs 分篇的链接、命名与命令口径校验。
+
+只读本仓库文件，不联网。检查项：
+
+1. 分篇文件名是小写短横线（`^[a-z0-9]+(-[a-z0-9]+)*\\.md$`）；
+2. 每篇有一个 H1，且 H1 后的第一段非空（读者能从中得到什么）；
+3. 相对链接目标存在（外链、`mailto:`、mention 与纯锚点跳过）；
+4. 文档里不出现绕过 pixi 的包管理命令（`npm install` / `pip install` / `npx` 等）；
+5. README 的索引覆盖 `docs/` 顶层的每个分篇。
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs"
+#: 顶层文档索引：README 必须链接到 docs/ 下的每个分篇。
+ENTRY = ROOT / "README.md"
+
+LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)")
+H1 = re.compile(r"^#\s+(.+)$")
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+FENCE = re.compile(r"^```")
+FORBIDDEN = (
+    "npm install",
+    "npm ci",
+    "npm run",
+    "npx ",
+    "pip install",
+    "pip3 install",
+    "cargo install",
+    "conda install",
+    "yarn add",
+    "pnpm add",
+)
+#: 站内展示的 gg4py 安装命令属于页面文案，不是本仓库的开发指引。
+FORBIDDEN_ALLOW = ("pip install gg4py",)
+
+
+def markdown_files() -> list[Path]:
+    """README + docs 顶层的 md（`docs/cases/` 是数据，不是文档）。"""
+    return [ENTRY, *sorted(p for p in DOCS.glob("*.md") if p.is_file())]
+
+
+def body_lines(path: Path) -> list[str]:
+    return path.read_text(encoding="utf-8").splitlines()
+
+
+def first_paragraph(lines: list[str]) -> str:
+    """H1 之后的第一段正文（跳过空行与后续标题）。"""
+    seen_h1 = False
+    paragraph: list[str] = []
+    for line in lines:
+        if not seen_h1:
+            seen_h1 = bool(H1.match(line))
+            continue
+        text = line.strip()
+        if not text:
+            if paragraph:
+                break
+            continue
+        if text.startswith("#") or text.startswith("```"):
+            break
+        paragraph.append(text)
+    return " ".join(paragraph)
+
+
+def check_names(path: Path, problems: list[str]) -> None:
+    if path == ENTRY:
+        return
+    if not SLUG.match(path.stem):
+        problems.append(f"{path.relative_to(ROOT)}: 文件名不是小写短横线")
+
+
+def check_heading(path: Path, problems: list[str]) -> None:
+    lines = body_lines(path)
+    if not any(H1.match(line) for line in lines):
+        problems.append(f"{path.relative_to(ROOT)}: 缺少 H1")
+        return
+    if not first_paragraph(lines):
+        problems.append(f"{path.relative_to(ROOT)}: H1 后没有说明段落")
+
+
+def check_links(path: Path, problems: list[str]) -> None:
+    for line_number, line in enumerate(body_lines(path), start=1):
+        for target in LINK.findall(line):
+            if target.startswith(("http://", "https://", "mailto:", "mention://", "#")):
+                continue
+            local = target.split("#", 1)[0]
+            if not local:
+                continue
+            resolved = (path.parent / local).resolve()
+            if not resolved.exists():
+                problems.append(
+                    f"{path.relative_to(ROOT)}:{line_number}: 链接目标不存在：{target}"
+                )
+
+
+def check_commands(path: Path, problems: list[str]) -> None:
+    in_fence = False
+    for line_number, line in enumerate(body_lines(path), start=1):
+        if FENCE.match(line.strip()):
+            in_fence = not in_fence
+            continue
+        if not in_fence:
+            continue
+        stripped = line.strip().lstrip("$ ").strip()
+        allowed = any(phrase in stripped for phrase in FORBIDDEN_ALLOW)
+        for phrase in FORBIDDEN:
+            if not allowed and stripped.startswith(phrase):
+                problems.append(
+                    f"{path.relative_to(ROOT)}:{line_number}: 绕过 pixi 的命令：{phrase}"
+                )
+
+
+def check_index(files: list[Path], problems: list[str]) -> None:
+    entry = ENTRY.read_text(encoding="utf-8")
+    for path in files:
+        if path == ENTRY:
+            continue
+        link = f"docs/{path.name}"
+        if link not in entry:
+            problems.append(f"README.md: 索引缺少 {link}")
+
+
+def main() -> int:
+    files = markdown_files()
+    problems: list[str] = []
+    for path in files:
+        check_names(path, problems)
+        check_heading(path, problems)
+        check_links(path, problems)
+        check_commands(path, problems)
+    check_index(files, problems)
+
+    if problems:
+        print(f"docs:check 失败（{len(problems)} 项）：", file=sys.stderr)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        return 1
+
+    sections = len([path for path in files if path != ENTRY])
+    print(f"docs:check 通过 · {sections} 篇分篇 · 链接、命名与命令口径均符合约定")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,118 @@
+# 构建产线
+
+读完这一篇，你能知道 `pixi run build` 每一步把什么变成什么，以及 `dist/` 里每个文件的来历。
+
+## 任务链
+
+```mermaid
+flowchart LR
+  S[sync:gg4py] --> D[build:data]
+  D --> F[build:fonts]
+  D --> RT[build:runtime]
+  F --> SI[build:site]
+  SI --> B[build]
+  RT --> B
+  B --> BR[build:br]
+  BR --> DEV[dev]
+```
+
+`pixi run build` 的依赖链会自动先跑 `sync:gg4py`、`build:data`、`build:fonts`、
+`build:site`、`build:runtime`。`build` 本身只做产物完整性检查，不重复生成字节。
+
+## build:data
+
+输入 `docs/cases/<case>/{plot.py,meta.toml,expected.svg,data/}`，对每条 case 做三件事：
+
+1. `ggcore.plotspec.build_scene` + `ggcore.ir.encode` → `dist/data/ir/<case>.cbor`；
+   度量用 `ggcore.metrics.fallback.TableMetrics`，与浏览器 / Pyodide 同一份口径。
+2. `expected.svg` 复制到 `dist/data/thumb/<case>.svg`，只把根节点宽高从 pt 改写成 px
+   （1 pt = 1 px）；同时把**未改写**的原件留到 `.cache/thumb-ref/` 供像素对拍。
+3. `plot.py` 转成编辑器源码：去掉 `sys.path` / `__file__` 引导、把 `_fixtures` 内联成
+   自包含数据、补 contour 族的 `contourpy` 依赖；注释与空行保留。
+
+输出：
+
+| 文件 | 内容 |
+| --- | --- |
+| `dist/data/gallery.json` | 79 条元数据 + family/tag 注册表 + 10 条 featured |
+| `dist/data/ir/<case>.cbor` | 每条图构建期算好的 IR |
+| `dist/data/thumb/<case>.svg` | 列表占位缩略图 |
+| `dist/data/code/<case>.py` | 编辑器源码，详情打开时按需 fetch |
+
+`gallery.json` 单条字段：`id / family / tags / source / title{zh,en} / desc / insight /
+geoms / needs / codePath / ir / thumb / size / ci`。代码不内联，是因为 79 份源码约
+200 KB 原文，会让首屏预算直接超标。
+
+英文标题不做机器翻译：`head`（冒号前）命中 `src/build/title_heads.py` 的人工术语表就
+用登记的说法；未登记且含中文时退回家族的英文标签；`tail` 含中文时用 case id 的语义
+部分。`build_data` 断言每条结果的英文标题不含 CJK。
+
+`pixi run examples:build` 是批次用的轻量任务：只把 `docs/cases/*/` 转成
+`dist/examples/{ir,thumb}`，不碰共享 `gallery.json`，避免并行批次互相覆盖。
+
+## build:fonts
+
+`src/build/emit_fonts.py` 做两件事：
+
+1. 从钉住内核的 `ggcore.metrics.rules` 生成 `src/site/render/fonts.generated.ts`
+   （字族名与回退顺序必须与内核度量逐字相同；产物不入库）。
+2. 从全部 case 文本与 UI 文案收集字形，把 36,144,788 B 的 `NotoSansCJKsc-VF.ttf`
+   子集化成 `src/site/style/cjk.generated.css` + woff2。
+
+字形来源少一处就会出现豆腐块：`gallery.json` 的字符串、`data/ir/*.cbor` 解码后的
+text 串、缩略图 `data/thumb/*.svg` 的文本节点，以及 `web/index.html`、`i18n.ts`、
+`family_labels.py`、`title_heads.py` 里的 UI 文案。构建期断言每个 CJK 字符都在子集
+cmap 里，缺一个就失败并列出来。
+
+## build:site
+
+esbuild 打两个入口：
+
+- `dist/assets/app.js`：图库 bundle（含 worker 客户端，不含 CodeMirror / Pyodide）；
+- `dist/assets/editor.js`：CodeMirror 6，只在点「编辑」时按需 `import()`。
+
+同时复制 `index.html`、`worker.js`、`_headers` 与自托管字体，并生成 `app.css`。
+
+## build:runtime
+
+产物落 `dist/runtime/`：
+
+| 文件 | 内容 |
+| --- | --- |
+| `pyodide/` | Pyodide 314.0.7 核心 + numpy / contourpy 轮子 |
+| `gg4py.tar` | `ggcore` / `ggio` 的确定性 tar，`.pyc` 预编译 |
+| `manifest.json` | 逐文件字节、sha256、线上字节与 boot 账本 |
+| `editor-digests.json` | 9 条代表案例在 CPython 上的 IR 摘要（测试对照物） |
+
+三个容易踩的点：
+
+- **`.pyc` 必须在 Pyodide 里编**：构建机 CPython 是 3.12，浏览器里是 pyodide@314 的
+  3.14，桌面编出的字节码会被判定版本不对。
+- **tar 是确定性的**：条目排序、mtime=0、uid/gid=0、USTAR，同一份源码得到同一个字节。
+- **摘要来自 CPython**：`editor-digests.json` 用内核 CPython runner 算，不是站点自己
+  渲染的结果，这样「两端 IR 逐字节相同」才是可验收的断言。
+
+## build:br
+
+给站点壳层资源写 `.br` 预压缩副本：
+
+```
+index.html · assets/app.js · assets/app.css · assets/editor.js · assets/worker.js · data/gallery.json
+```
+
+不压缩 `data/ir/*`、`data/thumb/*`（懒加载，交给托管方的动态压缩更省事）。运行时资产
+的 `.br` 由 `build:runtime` 自己写，收益不足 2% 的不写。清单与 `bytes:check` 共用
+`src/build/wire.py`，两边不会各写一份。
+
+## 交付历史
+
+- **Stage 1**（`69d2ed2`）：仓库骨架、数据产线、原型移植（图库/详情/筛选/搜索/i18n/
+  深链）、自托管字体、Playwright 门禁。
+- **Stage 2**（`c49f291`）：IR → DOM SVG 渲染器 + 像素对拍，详情改为现场渲染，
+  全站 1 pt = 1 px。
+- **Stage 3**（`11fd62f`）：`build:runtime`、CodeMirror 编辑器、Pyodide worker、
+  超时中断与错误面、编辑持久化、`test:editor`。
+- **Stage 4**（`932670a`）：CJK 子集与字体栈、`.br` 预压缩与传输预算、GitHub Actions、
+  Cloudflare Pages 响应头与部署文档。
+
+四个 stage 都已合入 `main`；分支前缀只用于回溯合并点。

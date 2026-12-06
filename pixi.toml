@@ -105,6 +105,8 @@ dev = { cmd = "python src/build/serve.py", depends-on = ["build:br"] }
 # 编辑器端到端：9 例 digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复。
 "test:editor" = { cmd = "python tests/run_tests.py editor.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
 "bytes:check" = { cmd = "python src/build/bytes_check.py", depends-on = ["build:br"] }
+# README / docs 的链接、命名与命令口径（纯文本检查，不联网、不依赖构建）。
+"docs:check" = { cmd = "python src/build/check_docs.py" }
 # 像素对拍：79 条全量（合入前跑），或 28 条固定抽样（挂进 check）。
 # 两侧都由 resvg 光栅化；站点渲染器在 Chromium 里通过 `window.gg4py.renderMarkup`
 # 跑（技术方案 §12）。

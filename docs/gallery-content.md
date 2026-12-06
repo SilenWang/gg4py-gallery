@@ -1,0 +1,74 @@
+# 图库内容
+
+读完这一篇，你能说清站内 79 张图分别从哪来、目录里放什么，以及新增一条示例要改哪些文件。
+
+## 口径：只收本仓库的 79 条成品图
+
+`docs/cases/<case-id>/` 是图库的唯一数据源，一条示例一个目录。构建期 `build:data`
+只扫这个目录（`src/build/build_data.py` 里的 `EXPECTED_CASES = 79`），条数不符就整体失败。
+内核 gg4py 仓库里的 532 条回归语料不参与本站任何产物。
+
+当前口径：**79 条示例 / 19 个图形族 / 30 个筛选标签**。站点 hero 上的「示例 / 族 /
+图表」数字都来自 `gallery.json`，测试里同样写死这三个数做断言。
+
+## 来源
+
+每条示例在 `meta.toml` 的 `source` 里登记出处，详情页据此显示「参考来源」。
+按上游站点统计：
+
+| 上游 | 条数 | 说明 |
+| --- | --- | --- |
+| R Graph Gallery | 41 | 对照公开教学页面的 R 代码，用 gg4py 的 ggplot2 兼容语法重写；`local:r-graph-gallery/<slug>` 会拼成可点的原页链接 |
+| SRplot（微生信） | 38 | 一部分按页面表单参数与示例数据复刻（页面本身不公开源码），一部分对照 R/svglite 产物复刻；能解析出页面 URL 的给出可点链接 |
+
+`meta.toml` 的 `source` 是批次内部口径（`local:` / `SRplot ...` / `svglite ...`），
+`_source()` 把它拆成页面要用的 `{label, url}`：拆不出 URL 时保留来源名，页面显示纯文本，
+不伪造链接。
+
+## 一条示例的目录
+
+```
+docs/cases/gallery-line-basic/
+├── plot.py        # 浏览器可运行的源码：build() 返回 {"plot": ggplot(...), "size": [宽, 高]}
+├── meta.toml      # family / features / title / source / notes / ci / tolerance
+├── expected.svg   # 参考图，根节点尺寸是 pt，与 IR 的 Scene.size 一致
+└── data/          # 可选：数据 CSV（plot.py 内联同一份数值，浏览器里不读磁盘）
+```
+
+`meta.toml` 的常用字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `family` | 图形族，决定卡片归类与筛选标签（未登记的族会退回 API 名） |
+| `features` | 用到的特性词，构建期折成能力标签并生成筛选标签 |
+| `title` | 标题；`head：tail` 形式会拆成中英两组 |
+| `source` | 上游出处，见上一节 |
+| `notes` | 复刻说明；详情页「解读」优先展示它 |
+| `ci` | 是否进入 `parity:ci` 的固定 28 条抽样 |
+| `tolerance` | 该例像素对拍的容差覆盖（默认最大图差 5% / 平均 1%） |
+
+## 新增一条示例
+
+1. 新建 `docs/cases/<new-case>/`，放 `plot.py`、`meta.toml`、`expected.svg`（可选 `data/`）。
+   `plot.py` 里的数据要内联，浏览器编辑器没有磁盘也没有 `_fixtures`。
+2. 跑 `pixi run build:data`：会把源码转成编辑器版本、算出 IR、生成缩略图，并校验
+   英文标题不含中文；任何一条失败都会列出文件名和原因。
+3. 条数、family、标签变了就同步改常量：`src/build/build_data.py` 的 `EXPECTED_CASES`、
+   `tests/site.spec.ts` 的 `TOTAL_CASES` / `TOTAL_FAMILIES`、`tests/parity.py` 的
+   `TOTAL_CASES`，以及 hero 上的静态数字。
+4. 跑 `pixi run check`；涉及新标签或新字形时确认 `pixi run build:fonts` 通过（缺字会失败）。
+5. 一个新字形没进 CJK 子集时页面会出现豆腐块——子集由全部案例文本与 UI 文案生成，
+   所以重跑 `build:fonts` 即可，不需要手工改字体文件。
+
+`pixi run examples:build` 是给批次并行用的轻量任务：只把 `docs/cases/*/` 转成
+`dist/examples/{ir,thumb}`，不写共享的 `gallery.json`。批次收口后仍由 `build:data`
+出正式索引。
+
+## 卡片与详情展示什么
+
+- 卡片：缩略图（`loading="lazy"`，宽高取自案例自身 px 尺寸）、中英标题、描述、
+  最多几个标签 pill。
+- 详情：现场渲染的图表（不是缩略图）、可导出的 SVG / PNG、中英说明与「解读」、
+  数据集与几何对象、参考来源、完整代码，以及「编辑 / 运行」入口。
+- 搜索匹配 case id、family、标签（含标签中文名）、中英标题、中英描述、中英解读和
+  几何对象名；多个关键词按「全部命中」处理。
