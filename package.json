@@ -12,6 +12,7 @@
     "@playwright/test": "1.58.1",
     "@types/node": "22.19.1",
     "codemirror": "6.0.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.171.0"
   }
 }

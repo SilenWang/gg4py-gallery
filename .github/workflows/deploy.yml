@@ -1,0 +1,116 @@
+name: Deploy
+
+# 推送 main 即构建并发布到 Cloudflare Pages（Direct Upload）。
+# 与 ci.yml 分工：ci.yml 只管门禁，这里只管发布；`bytes:check` 作为发布前的
+# 传输预算闸门，超预算就停在部署之前。
+#
+# 为什么不用 Pages 的 Git 集成：构建需要 pixi（897 MB 环境 + 内核克隆 +
+# Pyodide 轮子），Pages 构建镜像没有 pixi，也不缓存 `.cache/pyodide-*`
+# 与 `.cache/brotli`；而且 Git 集成与 Direct Upload 双向不可逆。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+# 部署需要写 deployments 记录；其余只读。
+permissions:
+  contents: read
+  deployments: write
+
+env:
+  GALLERY_QUIET: "1"
+
+jobs:
+  deploy:
+    name: 构建并部署到 Cloudflare Pages
+    # 与 ci.yml 同口径：Playwright 不需要，但 pixi 的 linux-64 环境与
+    # `setup:node` 依赖的系统库在 24.04 上最稳。
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 pixi 环境（pixi.lock）
+        uses: prefix-dev/setup-pixi@v0
+        with:
+          pixi-version: v0.76.1
+          locked: true
+          cache: true
+
+      # 四个 `.cache` 子目录分开缓存：gg4py 检出按 pixi.toml 哈希
+      # （GG4PY_REV 在 activation.env 里，改它就换 key），其余按构建脚本哈希。
+      # 只缓存 gg4py 会让冷构建每次重压 brotli（实测单项 43 s）。
+      - name: 缓存内核检出
+        uses: actions/cache@v4
+        with:
+          path: .cache/gg4py
+          key: gg4py-${{ hashFiles('pixi.toml') }}
+
+      - name: 缓存 Pyodide 运行时与轮子
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/pyodide-npm
+            .cache/pyodide-wheels
+          key: pyodide-${{ hashFiles('src/build/build_runtime.py', 'package.json') }}
+
+      - name: 缓存 brotli 预压缩结果
+        uses: actions/cache@v4
+        with:
+          path: .cache/brotli
+          key: brotli-${{ hashFiles('src/build/build_runtime.py', 'src/build/precompress.py') }}
+
+      - name: 同步内核（GG4PY_REV）
+        run: pixi run sync:gg4py
+
+      # 只装 node 依赖（含 wrangler），不装 Playwright 浏览器。
+      - name: node 依赖
+        run: pixi run setup:node
+
+      - name: 构建（data → site → runtime → 预压缩）
+        run: |
+          pixi run build
+          pixi run build:br
+
+      # 传输预算闸门：超了就不发布，避免把超预算产物推上线。
+      - name: 传输预算门禁
+        run: pixi run bytes:check
+
+      # 首次部署时项目还不存在，`pages deploy` 会交互式提问并在 CI 里失败。
+      # 先探测，不存在才创建；存在时 `project create` 会报错退出。
+      - name: 确保 Pages 项目存在
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if node_modules/.bin/wrangler pages project list | grep -q 'gg4py-gallery'; then
+            echo "Pages 项目 gg4py-gallery 已存在"
+          else
+            pixi run deploy:init
+          fi
+
+      - name: 部署
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pixi run deploy
+
+      - name: 部署后冒烟（部署 URL）
+        run: |
+          url="https://gg4py-gallery.pages.dev"
+          echo "验证 $url"
+          headers=$(curl -sS -D - -o /dev/null "$url/")
+          echo "$headers"
+          for want in \
+            'cross-origin-opener-policy: same-origin' \
+            'cross-origin-embedder-policy: require-corp' \
+            'x-content-type-options: nosniff'
+          do
+            echo "$headers" | grep -qi "$want" || { echo "缺少响应头：$want"; exit 1; }
+          done
+          echo "响应头检查通过"
