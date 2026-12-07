@@ -121,8 +121,11 @@ pixi run deploy:init                  # 只在项目不存在时需要
 ```
 
 流程里有四道闸：`sync:gg4py`（钉 `GG4PY_REV`）→ `build` + `build:br` →
-`bytes:check`（超预算就停在发布前）→ `deploy`。部署后还会验一遍
-`gg4py-gallery.pages.dev` 的三个响应头，缺任何一个直接失败。
+`bytes:check`（超预算就停在发布前）→ `deploy`。部署后在 `gg4py.link` 与
+`gg4py-gallery.pages.dev` 上各验一遍三个响应头，缺任何一个直接失败。
+
+注意这道冒烟把**域名**也算进了门禁：`gg4py.link` 解析出问题时 Deploy 会变红，
+但站点本身没坏。看到冒烟步骤失败先看是哪个地址——两个地址都失败才是部署问题。
 
 缓存分 3 个 `actions/cache` 步骤，覆盖 `.cache/` 下 4 个子目录（`gg4py`、
 `pyodide-npm` + `pyodide-wheels`、`brotli`），外加 `setup-pixi` 自己的环境缓存。
@@ -140,9 +143,14 @@ Add custom domain 填 `gg4py.link`——Cloudflare 会自动写 DNS 记录并签
 自己的 DNS 上走 CNAME flattening，不必改成 A 记录。
 
 面板上写着「需要长达 48 小时」，那是 Cloudflare 给的最坏估计。2026-12-07 实测
-从点下 Add custom domain 到域名返回 200 是**分钟级**：证书先签好（Let's Encrypt，
-`notBefore` 与添加时间几乎同一分钟），DNS 记录随后生效。中间会短暂出现
-`HTTP 522`（边缘连不上源站），是初始化中的正常状态，不是配置错误。
+从点下 Add custom domain 到域名返回 200 是**分钟级**：页面添加时 Cloudflare
+就自动签发并托管证书，剩下的只是 DNS 传播。中间会短暂出现 `HTTP 522`
+（边缘连不上源站），是初始化中的正常状态，不是配置错误。
+
+证书由 Cloudflare 自动签发且会轮换，**不要在文档里写死 CA**：同一天先后观测到
+Let's Encrypt 与 Google Trust Services 两张不同 CA 的证书。要核验只看
+`openssl s_client -connect gg4py.link:443 -servername gg4py.link` 能否拿到
+与域名匹配的证书、以及 `notAfter` 是否在未来。
 
 域名生效后复跑的验收清单：
 
@@ -158,7 +166,7 @@ curl -sSI "$B/assets/app.js.br" | grep -i cache-control   # 只应有一个 max-
 所有 `.br` 只有一个 `max-age=604800`（detach 生效）。
 
 浏览器实测（Playwright Chromium，`https://gg4py.link/`）：`crossOriginIsolated`
-为 `true`、`SharedArrayBuffer` 可用、首屏 80 张卡片、控制台 0 条错误；详情页
+为 `true`、`SharedArrayBuffer` 可用、首屏 79 张卡片、控制台 0 条错误；详情页
 点「编辑」→「运行」返回「运行完成 · 83 ms · IR 5754 B」，图正常重绘。
 
 `*.pages.dev` 不能删除——它是项目自带的入口，跟着项目走，不是一条可移除的绑定。
