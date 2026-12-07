@@ -166,7 +166,8 @@ curl -sSI "$B/assets/app.js.br" | grep -i cache-control   # 只应有一个 max-
 所有 `.br` 只有一个 `max-age=604800`（detach 生效）。
 
 浏览器实测（Playwright Chromium，`https://gg4py.link/`）：`crossOriginIsolated`
-为 `true`、`SharedArrayBuffer` 可用、首屏 79 张卡片、控制台 0 条错误；详情页
+为 `true`、`SharedArrayBuffer` 可用、页面共 79 张卡片（1280×800 视口滚到卡片区
+时可见 6 张、完整可见 3 张，其余随滚动按需渲染）、控制台 0 条错误；详情页
 点「编辑」→「运行」返回「运行完成 · 83 ms · IR 5754 B」，图正常重绘。
 
 `*.pages.dev` 不能删除——它是项目自带的入口，跟着项目走，不是一条可移除的绑定。
