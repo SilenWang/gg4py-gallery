@@ -162,11 +162,24 @@ curl -sSI "$B/assets/app.js.br" | grep -i cache-control   # 只应有一个 max-
 点「编辑」→「运行」返回「运行完成 · 83 ms · IR 5754 B」，图正常重绘。
 
 `*.pages.dev` 不能删除——它是项目自带的入口，跟着项目走，不是一条可移除的绑定。
-想让读者只走自定义域，只有三条路：给它挂 Cloudflare Access（挡掉公开访问）、
-用账号级 Bulk Redirect 把 `*.pages.dev` 301 到 `gg4py.link`、或者迁移到 Workers。
-本项目选的是**不动它**：它对外只当作部署冒烟与回滚入口，`deploy.yml` 每次部署后
-在 `gg4py.link` 与 `*.pages.dev` 上各验一遍响应头。注意**不要**在 Pages 里「Remove
-domain」`gg4py.link`——那会让站点退回只有 `pages.dev` 可访问的状态。
+官方给的做法只有三条：挂 Cloudflare Access（挡掉公开访问）、用账号级 Bulk Redirect
+把它 301 到 `gg4py.link`、或迁移到 Workers。
+
+本项目：**保留它当回滚入口，但把它从搜索里摘掉**。`deploy.yml` 每次部署后在
+`gg4py.link` 与 `*.pages.dev` 上各验一遍响应头，所以它是故障时判断「站点坏了还是
+域名坏了」的对照物。同时 `web/_headers` 里有一条绝对 URL 规则：
+
+```
+https://gg4py-gallery.pages.dev/*
+  X-Robots-Tag: noindex
+```
+
+注意这是**必须显式加的**：Cloudflare 只给预览部署自动加 `noindex`，生产别名的
+`*.pages.dev` 没有（2026-12-07 实测两个域名都没有该头）。绝对 URL 规则按官方语法
+只匹配该子域，不影响自定义域。
+
+务必区分两件事：**不要**在 Pages 项目的 Custom domains 里对 `gg4py.link` 点
+Remove domain——那会让站点退回只有 `pages.dev` 可访问。
 
 ## 其他静态托管
 
