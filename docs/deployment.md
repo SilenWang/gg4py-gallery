@@ -161,6 +161,13 @@ curl -sSI "$B/assets/app.js.br" | grep -i cache-control   # 只应有一个 max-
 为 `true`、`SharedArrayBuffer` 可用、首屏 80 张卡片、控制台 0 条错误；详情页
 点「编辑」→「运行」返回「运行完成 · 83 ms · IR 5754 B」，图正常重绘。
 
+`*.pages.dev` 不能删除——它是项目自带的入口，跟着项目走，不是一条可移除的绑定。
+想让读者只走自定义域，只有三条路：给它挂 Cloudflare Access（挡掉公开访问）、
+用账号级 Bulk Redirect 把 `*.pages.dev` 301 到 `gg4py.link`、或者迁移到 Workers。
+本项目选的是**不动它**：它对外只当作部署冒烟与回滚入口，`deploy.yml` 每次部署后
+在 `gg4py.link` 与 `*.pages.dev` 上各验一遍响应头。注意**不要**在 Pages 里「Remove
+domain」`gg4py.link`——那会让站点退回只有 `pages.dev` 可访问的状态。
+
 ## 其他静态托管
 
 把 `dist/` 原样发布即可。GitHub Pages 不能设响应头，站点会自动走 terminate 兜底；
