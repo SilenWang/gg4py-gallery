@@ -66,11 +66,12 @@ Netlify 都认这个语法）：
 所以门禁守的是「产物别膨胀」，不是「线上达标」。两者都要看：闸门继续卡本地 `.br`，
 线上数字以本节的实测表为准。要不要按线上口径重定预算，属于产品决定。
 
-### 线上实测数字（2026-12-07，`main` @ `6a3df80`）
+### 线上实测数字（2026-12-07，`main` @ `93087f9`）
 
-8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测。**边缘每次重压会有 ±2 KB
-的波动**（`pyodide.asm.wasm` 多次取样落在 3,488,708–3,489,825 B），下表取自
-同一次取样，逐行相加与合计严格相等；复跑时对不上几 KB 属正常。
+8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测。**边缘每次重压会有约 2.4 KB
+的波动**（`pyodide.asm.wasm` 两次独立多轮取样合起来落在
+3,488,348–3,490,788 B），下表取自同一次取样，逐行相加与合计严格相等；
+复跑时对不上几 KB 属正常。
 
 | 文件 | 原始 | 线上传输 |
 | --- | --- | --- |
@@ -85,6 +86,10 @@ Netlify 都认这个语法）：
 **编辑器 boot：线上 10,469,630 B，预算 7,340,032 B，超 2.98 MiB。** 首屏
 （`index.html` + `app.css` + `app.js` + `gallery.json` + 3 个 woff2）实测
 **352,617 B**，预算 512,000 B，通过。
+
+自定义域 `gg4py.link` 上复跑同一组（2026-12-07，与上面同一次部署）：boot
+**10,469,692 B**、首屏 **352,797 B**，与 `pages.dev` 的差异在边缘重压波动范围内；
+逐文件 `content-encoding` 一致（`gg4py.tar` 与 `python_stdlib.zip` 仍为原样）。
 
 结论：首屏达标；编辑器 boot 在免费计划的 Brotli 下不达标，主要被 `gg4py.tar`
 的 3.97 MB 原样传输拖着。页面功能不受影响（浏览器实测 `crossOriginIsolated` 为真、
@@ -133,6 +138,28 @@ pixi run deploy:init                  # 只在项目不存在时需要
 Add custom domain 填 `gg4py.link`——Cloudflare 会自动写 DNS 记录并签证书，
 这条记录由 Pages 管理，不需要手工加。`gg4py.link` 是 apex 域，在 Cloudflare
 自己的 DNS 上走 CNAME flattening，不必改成 A 记录。
+
+面板上写着「需要长达 48 小时」，那是 Cloudflare 给的最坏估计。2026-12-07 实测
+从点下 Add custom domain 到域名返回 200 是**分钟级**：证书先签好（Let's Encrypt，
+`notBefore` 与添加时间几乎同一分钟），DNS 记录随后生效。中间会短暂出现
+`HTTP 522`（边缘连不上源站），是初始化中的正常状态，不是配置错误。
+
+域名生效后复跑的验收清单：
+
+```bash
+B=https://gg4py.link
+curl -sSI "$B/" | grep -i -E 'cross-origin|cache-control'
+curl -s -o /dev/null -w '%{http_code}\n' "$B/"
+curl -sSI "$B/assets/app.js.br" | grep -i cache-control   # 只应有一个 max-age=604800
+```
+
+`gg4py.link` 上测得与 `pages.dev` 一致：COOP/COEP/CORP/nosniff 齐全、
+`/` 为 `max-age=0, must-revalidate`、`/assets/*` 为 604800、`/data/ir/*` 为 3600、
+所有 `.br` 只有一个 `max-age=604800`（detach 生效）。
+
+浏览器实测（Playwright Chromium，`https://gg4py.link/`）：`crossOriginIsolated`
+为 `true`、`SharedArrayBuffer` 可用、首屏 80 张卡片、控制台 0 条错误；详情页
+点「编辑」→「运行」返回「运行完成 · 83 ms · IR 5754 B」，图正常重绘。
 
 ## 其他静态托管
 
