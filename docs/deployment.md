@@ -66,11 +66,12 @@ Netlify 都认这个语法）：
 所以门禁守的是「产物别膨胀」，不是「线上达标」。两者都要看：闸门继续卡本地 `.br`，
 线上数字以本节的实测表为准。要不要按线上口径重定预算，属于产品决定。
 
-### 线上实测数字（2026-12-07，`main` @ `6a3df80`）
+### 线上实测数字（2026-12-07，`main` @ `93087f9`）
 
-8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测。**边缘每次重压会有 ±2 KB
-的波动**（`pyodide.asm.wasm` 多次取样落在 3,488,708–3,489,825 B），下表取自
-同一次取样，逐行相加与合计严格相等；复跑时对不上几 KB 属正常。
+8 个 boot 文件，`Accept-Encoding: br` 下逐文件实测。**边缘每次重压会有约 2.4 KB
+的波动**（`pyodide.asm.wasm` 两次独立多轮取样合起来落在
+3,488,348–3,490,788 B），下表取自同一次取样，逐行相加与合计严格相等；
+复跑时对不上几 KB 属正常。
 
 | 文件 | 原始 | 线上传输 |
 | --- | --- | --- |
@@ -85,6 +86,10 @@ Netlify 都认这个语法）：
 **编辑器 boot：线上 10,469,630 B，预算 7,340,032 B，超 2.98 MiB。** 首屏
 （`index.html` + `app.css` + `app.js` + `gallery.json` + 3 个 woff2）实测
 **352,617 B**，预算 512,000 B，通过。
+
+自定义域 `gg4py.link` 上复跑同一组（2026-12-07，与上面同一次部署）：boot
+**10,469,692 B**、首屏 **352,797 B**，与 `pages.dev` 的差异在边缘重压波动范围内；
+逐文件 `content-encoding` 一致（`gg4py.tar` 与 `python_stdlib.zip` 仍为原样）。
 
 结论：首屏达标；编辑器 boot 在免费计划的 Brotli 下不达标，主要被 `gg4py.tar`
 的 3.97 MB 原样传输拖着。页面功能不受影响（浏览器实测 `crossOriginIsolated` 为真、
@@ -116,8 +121,11 @@ pixi run deploy:init                  # 只在项目不存在时需要
 ```
 
 流程里有四道闸：`sync:gg4py`（钉 `GG4PY_REV`）→ `build` + `build:br` →
-`bytes:check`（超预算就停在发布前）→ `deploy`。部署后还会验一遍
-`gg4py-gallery.pages.dev` 的三个响应头，缺任何一个直接失败。
+`bytes:check`（超预算就停在发布前）→ `deploy`。部署后在 `gg4py.link` 与
+`gg4py-gallery.pages.dev` 上各验一遍三个响应头，缺任何一个直接失败。
+
+注意这道冒烟把**域名**也算进了门禁：`gg4py.link` 解析出问题时 Deploy 会变红，
+但站点本身没坏。看到冒烟步骤失败先看是哪个地址——两个地址都失败才是部署问题。
 
 缓存分 3 个 `actions/cache` 步骤，覆盖 `.cache/` 下 4 个子目录（`gg4py`、
 `pyodide-npm` + `pyodide-wheels`、`brotli`），外加 `setup-pixi` 自己的环境缓存。
@@ -133,6 +141,53 @@ pixi run deploy:init                  # 只在项目不存在时需要
 Add custom domain 填 `gg4py.link`——Cloudflare 会自动写 DNS 记录并签证书，
 这条记录由 Pages 管理，不需要手工加。`gg4py.link` 是 apex 域，在 Cloudflare
 自己的 DNS 上走 CNAME flattening，不必改成 A 记录。
+
+面板上写着「需要长达 48 小时」，那是 Cloudflare 给的最坏估计。2026-12-07 实测
+从点下 Add custom domain 到域名返回 200 是**分钟级**：页面添加时 Cloudflare
+就自动签发并托管证书，剩下的只是 DNS 传播。中间会短暂出现 `HTTP 522`
+（边缘连不上源站），是初始化中的正常状态，不是配置错误。
+
+证书由 Cloudflare 自动签发且会轮换，**不要在文档里写死 CA**：同一天先后观测到
+Let's Encrypt 与 Google Trust Services 两张不同 CA 的证书。要核验只看
+`openssl s_client -connect gg4py.link:443 -servername gg4py.link` 能否拿到
+与域名匹配的证书、以及 `notAfter` 是否在未来。
+
+域名生效后复跑的验收清单：
+
+```bash
+B=https://gg4py.link
+curl -sSI "$B/" | grep -i -E 'cross-origin|cache-control'
+curl -s -o /dev/null -w '%{http_code}\n' "$B/"
+curl -sSI "$B/assets/app.js.br" | grep -i cache-control   # 只应有一个 max-age=604800
+```
+
+`gg4py.link` 上测得与 `pages.dev` 一致：COOP/COEP/CORP/nosniff 齐全、
+`/` 为 `max-age=0, must-revalidate`、`/assets/*` 为 604800、`/data/ir/*` 为 3600、
+所有 `.br` 只有一个 `max-age=604800`（detach 生效）。
+
+浏览器实测（Playwright Chromium，`https://gg4py.link/`）：`crossOriginIsolated`
+为 `true`、`SharedArrayBuffer` 可用、首屏 79 张卡片、控制台 0 条错误；详情页
+点「编辑」→「运行」返回「运行完成 · 83 ms · IR 5754 B」，图正常重绘。
+
+`*.pages.dev` 不能删除——它是项目自带的入口，跟着项目走，不是一条可移除的绑定。
+官方给的做法只有三条：挂 Cloudflare Access（挡掉公开访问）、用账号级 Bulk Redirect
+把它 301 到 `gg4py.link`、或迁移到 Workers。
+
+本项目：**保留它当回滚入口，但把它从搜索里摘掉**。`deploy.yml` 每次部署后在
+`gg4py.link` 与 `*.pages.dev` 上各验一遍响应头，所以它是故障时判断「站点坏了还是
+域名坏了」的对照物。同时 `web/_headers` 里有一条绝对 URL 规则：
+
+```
+https://gg4py-gallery.pages.dev/*
+  X-Robots-Tag: noindex
+```
+
+注意这是**必须显式加的**：Cloudflare 只给预览部署自动加 `noindex`，生产别名的
+`*.pages.dev` 没有（2026-12-07 实测两个域名都没有该头）。绝对 URL 规则按官方语法
+只匹配该子域，不影响自定义域。
+
+务必区分两件事：**不要**在 Pages 项目的 Custom domains 里对 `gg4py.link` 点
+Remove domain——那会让站点退回只有 `pages.dev` 可访问。
 
 ## 其他静态托管
 

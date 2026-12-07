@@ -108,17 +108,22 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pixi run deploy
 
-      - name: 部署后冒烟（部署 URL）
+      # 先验生产域名：那才是读者实际访问的入口，也是 `_headers` 在自定义域上
+      # 是否生效的唯一证据。`*.pages.dev` 再验一遍作为兜底——它删不掉（项目自带），
+      # 但可以重定向到自定义域，见 docs/deployment.md「自定义域」。
+      - name: 部署后冒烟（生产域名 + pages.dev）
         run: |
-          url="https://gg4py-gallery.pages.dev"
-          echo "验证 $url"
-          headers=$(curl -sS -D - -o /dev/null "$url/")
-          echo "$headers"
-          for want in \
-            'cross-origin-opener-policy: same-origin' \
-            'cross-origin-embedder-policy: require-corp' \
-            'x-content-type-options: nosniff'
-          do
-            echo "$headers" | grep -qi "$want" || { echo "缺少响应头：$want"; exit 1; }
+          set -euo pipefail
+          for url in "https://gg4py.link" "https://gg4py-gallery.pages.dev"; do
+            echo "验证 $url"
+            headers=$(curl -sS -D - -o /dev/null --max-time 30 "$url/")
+            echo "$headers"
+            for want in \
+              'cross-origin-opener-policy: same-origin' \
+              'cross-origin-embedder-policy: require-corp' \
+              'x-content-type-options: nosniff'
+            do
+              echo "$headers" | grep -qi "$want" || { echo "缺少响应头：$want"; exit 1; }
+            done
           done
           echo "响应头检查通过"

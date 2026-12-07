@@ -16,6 +16,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
 
+# `*.pages.dev` 删不掉（项目自带入口），但它**没有** noindex（2026-12-07 实测），
+# 搜索引擎可能把它当副本收录。绝对 URL 规则按官方语法只匹配这个子域，不影响
+# 自定义域 `gg4py.link`。
+https://gg4py-gallery.pages.dev/*
+  X-Robots-Tag: noindex
+
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
