@@ -89,6 +89,7 @@ TITLE_HEADS: dict[str, str] = {
     '平滑曲线': 'Smooth curve',
     '小提琴图': 'Violin',
     '矩阵热图': 'Matrix heatmap',
+    'GO、通路富集气泡图': 'GO / pathway enrichment bubble',
     '小多图': 'Small multiples',
     '密度图': 'Density',
     '子弹图': 'Bullet chart',

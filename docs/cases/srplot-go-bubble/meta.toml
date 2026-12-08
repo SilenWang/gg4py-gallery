@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "size-aes", "colour-aes", "scale-gradient", "scale-breaks"]
+ci = false
+title = "GO、通路富集气泡图：KEGG 通路富集"
+source = "SRplot: plot_basic_gopathway_enrichment_bubbleplot_081_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "demo 数据 10 行 × 4 列（term + enrichment + pvalue + count）。Y 轴是通路名（数值行号钉住数据顺序，避免离散轴按字母序重排），X 轴是富集程度，点大小映射 count（表单 2–6），颜色映射 -log10(pvalue)（表单默认 -log10 变换，绿 #00FF00 → 红 #FF0000）。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），补到 R 源码后应替换。"
