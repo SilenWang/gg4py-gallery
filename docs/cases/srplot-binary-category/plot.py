@@ -7,8 +7,13 @@ x 轴为样本、y 轴为基因（gene1 在最上面，与页面示例图一致�
 
 口径：图例名沿用页面表单的默认值（0 = down、1 = up），两色取示例图的纯红 /
 纯绿；面板是黑边框 + 无网格线，x 轴每个样本一根短刻度——与示例图的方框面板一致。
+
+轴顺序用 `Column` 的 categorical 水平声明（不是 `scale_*_discrete(limits=)`）：
+内核的离散轴标签按 `scale.levels` 取号，`limits=` 只移动点、不重排标签。水平
+自底向上写成 gene5…gene1，标签与点的 `codes()` 因此同源、逐行对齐。
 """
 
+from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
     geom_point,
@@ -17,7 +22,6 @@ from ggcore.plot import (
     guides,
     labs,
     scale_colour_manual,
-    scale_y_discrete,
     theme_bw,
 )
 from ggcore.theme import (
@@ -28,7 +32,6 @@ from ggcore.theme import (
     margin,
     theme,
 )
-from ggio.frame import to_column_table
 
 SIZE = [4.58, 7.53]
 
@@ -43,12 +46,21 @@ STATUS = {
     "gene5": [0, 1, 0, 0, 1, 0],
 }
 
+#: 离散轴从下往上、从左往右：gene1 落在最上面，A1 落在最左面（同上游示例图）。
+GENES_BOTTOM_UP = list(reversed(list(STATUS)))
+SAMPLES_LEFT_RIGHT = list(SAMPLES)
+
 #: 0 = unmethylated（down）、1 = methylated（up）；两色取示例图的纯红 / 纯绿。
 COLOURS = {"down": "#FF0000", "up": "#00FF00"}
 
 
-def data() -> dict[str, list[str]]:
-    """宽表 melt 成长表：每格一行（gene, sample, status）。"""
+def _factor(values: list[str], levels: list[str]) -> Column:
+    index = {level: number for number, level in enumerate(levels)}
+    return Column("categorical", [index[value] for value in values], levels=tuple(levels))
+
+
+def table() -> ColumnTable:
+    """宽表 melt 成长表（每格一行），两个离散轴都声明 categorical 水平。"""
     genes: list[str] = []
     samples: list[str] = []
     status: list[str] = []
@@ -57,16 +69,20 @@ def data() -> dict[str, list[str]]:
             genes.append(gene)
             samples.append(sample)
             status.append("down" if value == 0 else "up")
-    return {"gene": genes, "sample": samples, "status": status}
+    return ColumnTable(
+        [
+            ("gene", _factor(genes, GENES_BOTTOM_UP)),
+            ("sample", _factor(samples, SAMPLES_LEFT_RIGHT)),
+            ("status", Column("str", status)),
+        ]
+    )
 
 
 def build():
     p = (
-        ggplot(to_column_table(data()), aes(x="sample", y="gene", colour="status"))
+        ggplot(table(), aes(x="sample", y="gene", colour="status"))
         # 一个格子只有一个大圆点，直径约 30 pt（与示例图同口径）。
         + geom_point(size=14.2)
-        # 示例图把 gene1 放在最上面：离散轴从下往上，limits 反转。
-        + scale_y_discrete(limits=list(reversed(list(STATUS))))
         + scale_colour_manual(values=COLOURS)
         # 图例 key 用和图里同口径的大圆点（主题的 key 默认按字号缩）。
         + guides(colour=guide_legend(override_aes={"size": 8}))
