@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["geom-point", "discrete-axis", "scale-colour", "theme-bw"]
+ci = false
+title = "SRplot 复刻：0/1 二分类状态图（5 个基因 × 6 个样本的甲基化状态）"
+source = "local:srplot/008-01-123-category-plot"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_01_123_category_plot_008_en）；页面内嵌 demo 数据 5 行 × 7 列（gene + A1/A2/A3/B1/B2/B3），0 = unmethylated、1 = methylated，沿用页面默认图例名 down/up 与纯红/纯绿两色；gene1 在最上面，与示例图一致。"
