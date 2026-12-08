@@ -25,6 +25,8 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 1. 532 张 case 可浏览：中文标题、family、geom、搜索、筛选、深链。
    > **图库内容口径修订（SIL-1089）**：仅本仓 79 条成品图；532 是内核 gg4py
    > 的回归语料，留在内核仓库做像素核对，不进图库产物、首页或 `gallery.json`。
+   > **计数口径（SIL-1172）**：条数由 `docs/cases/` 推导，以 `dist/data/gallery.json`
+   > 为准；下文出现的 79 都是一次性的历史快照，新增案例不需要改文案或断言。
 2. 任意一张图可查看完整 gg4py 代码，可编辑、运行、保存（localStorage）、复制。
 3. 图库缩略图与详情页渲染使用同一套 IR，不维护第二份几何。
 4. 桌面、平板、手机 9 个视口无横向滚动，视觉与原型一致。
@@ -269,7 +271,7 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 | --- | --- | --- |
 | 图库首屏传输（含 CJK 子集，`.br` 口径） | ≤ 500 KB（512,000 B） | `bytes:check`（实测 443,521 B） |
 | CJK 子集体积 | ≤ 400 KB | `build:fonts` + `tests/test_fonts.py`（实测 214.4 KB） |
-| 图库卡片总数 | 79（**图库内容口径修订**；v1 的 532 是含内核回归语料的旧口径） | `test:site` |
+| 图库卡片总数 | `docs/cases/` 的实际条数（基线 79，只能增不能删；v1 的 532 是含内核回归语料的旧口径） | `test:site` |
 | 编辑器 boot 传输 | ≤ 7 MB（7,340,032 B） | `bytes:check`（实测 6,744,066 B） |
 | warm 重跑 | ≤ 200 ms | `test:editor` |
 | 4G（9 Mbps/170 ms）首次运行 | ≤ 25 s（记录，不作硬门禁） | 手动 |

@@ -1,15 +1,18 @@
 # 图库内容
 
-读完这一篇，你能说清站内 79 张图分别从哪来、目录里放什么，以及新增一条示例要改哪些文件。
+读完这一篇，你能说清站内每张图分别从哪来、目录里放什么，以及新增一条示例要改哪些文件。
 
-## 口径：只收本仓库的 79 条成品图
+## 口径：只收本仓库 `docs/cases/` 的成品图
 
 `docs/cases/<case-id>/` 是图库的唯一数据源，一条示例一个目录。构建期 `build:data`
-只扫这个目录（`src/build/build_data.py` 里的 `EXPECTED_CASES = 79`），条数不符就整体失败。
+只扫这个目录，**案例数直接从带 `meta.toml` 的目录数推导**（SIL-1172）：新增或删除
+案例不用改任何计数常量。唯一保留的常量是 `src/build/case_source.py` 的
+`BASELINE_CASES = 79` 下限——案例目录被删/漏读到跌破基线时整体失败，不会静默少图。
 内核 gg4py 仓库里的 532 条回归语料不参与本站任何产物。
 
-当前口径：**79 条示例 / 19 个图形族 / 30 个筛选标签**。站点 hero 上的「示例 / 族 /
-图表」数字都来自 `gallery.json`，测试里同样写死这三个数做断言。
+条数以构建产物 `dist/data/gallery.json` 为准（`cases` / `families` / `tags` 三个数组的
+长度）。站点 hero、图库标题和计数都从这份数据渲染，测试也从产物读，不写死。
+**2026-12-09 快照：79 条示例 / 19 个图形族 / 30 个筛选标签。**
 
 ## 来源
 
@@ -53,9 +56,8 @@ docs/cases/gallery-line-basic/
    `plot.py` 里的数据要内联，浏览器编辑器没有磁盘也没有 `_fixtures`。
 2. 跑 `pixi run build:data`：会把源码转成编辑器版本、算出 IR、生成缩略图，并校验
    英文标题不含中文；任何一条失败都会列出文件名和原因。
-3. 条数、family、标签变了就同步改常量：`src/build/build_data.py` 的 `EXPECTED_CASES`、
-   `tests/site.spec.ts` 的 `TOTAL_CASES` / `TOTAL_FAMILIES`、`tests/parity.py` 的
-   `TOTAL_CASES`，以及 hero 上的静态数字。
+3. 不需要改计数：条数、family、标签都从 `docs/cases/` 和 `gallery.json` 推导（SIL-1172）。
+   只有案例总数跌破 `case_source.BASELINE_CASES` 时构建才会失败（防止误删/漏读）。
 4. 跑 `pixi run check`；涉及新标签或新字形时确认 `pixi run build:fonts` 通过（缺字会失败）。
 5. 一个新字形没进 CJK 子集时页面会出现豆腐块——子集由全部案例文本与 UI 文案生成，
    所以重跑 `build:fonts` 即可，不需要手工改字体文件。

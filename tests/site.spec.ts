@@ -14,14 +14,13 @@ const VIEWPORTS = [
   { name: "wide-1920", width: 1920, height: 1080 },
 ] as const;
 
-const TOTAL_CASES = 79;
-const TOTAL_FAMILIES = 19;
-/** 标签注册表随数据产线变化（族标签 + 能力标签），从产物读而不是写死。 */
-const TOTAL_TAGS = (
-  JSON.parse(
-    readFileSync(new URL("../dist/data/gallery.json", import.meta.url), "utf8"),
-  ) as { tags: unknown[] }
-).tags.length;
+/** 卡片 / 族 / 标签数随 `docs/cases/` 变化，一律从构建产物读，不写死（SIL-1172）。 */
+const GALLERY_DATA = JSON.parse(
+  readFileSync(new URL("../dist/data/gallery.json", import.meta.url), "utf8"),
+) as { cases: unknown[]; families: unknown[]; tags: unknown[] };
+const TOTAL_CASES = GALLERY_DATA.cases.length;
+const TOTAL_FAMILIES = GALLERY_DATA.families.length;
+const TOTAL_TAGS = GALLERY_DATA.tags.length;
 
 async function openGallery(page: Page): Promise<void> {
   await page.goto("/", { waitUntil: "networkidle" });
@@ -83,7 +82,7 @@ test.describe("英文文案", () => {
 });
 
 test.describe("图库", () => {
-  test("79 张卡片、多标签 + 全部", async ({ page }) => {
+  test(`${TOTAL_CASES} 张卡片、多标签 + 全部`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
@@ -91,7 +90,7 @@ test.describe("图库", () => {
     await expect(page.locator(".card:not([hidden])")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".chip")).toHaveCount(TOTAL_TAGS + 1);
     await expect(page.locator(".card .card-tags .tag-pill").first()).toBeVisible();
-    await expect(page.locator("#count")).toHaveText(/79/);
+    await expect(page.locator("#count")).toContainText(String(TOTAL_CASES));
     await expect(page.locator('[data-stat="examples"]')).toHaveText(String(TOTAL_CASES));
     await expect(page.locator('[data-stat="families"]')).toHaveText(String(TOTAL_FAMILIES));
 
@@ -332,7 +331,7 @@ test.describe("图库", () => {
     await page.locator("#lang-select").selectOption("en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator(".chip").first()).toContainText("All");
-    await expect(page.locator("#gallery-title")).toContainText("79");
+    await expect(page.locator("#gallery-title")).toContainText(String(TOTAL_CASES));
 
     // 审计的阻塞项：英文模式下 79 张卡的标题必须全部是英文（无 CJK）。
     const enTitles = await cardTitles(page);

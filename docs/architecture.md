@@ -66,7 +66,7 @@ dist/                     构建产物（gitignored）
 | `index.html` / `_headers` | 页面与托管响应头 |
 | `assets/{app.js,editor.js,app.css}` | 图库 bundle、按需编辑器 bundle、样式 |
 | `assets/fonts/*.woff2` | Roboto / Roboto Mono / CJK 子集 |
-| `data/gallery.json` | 79 条元数据（代码拆到 `data/code/`，详情打开时取） |
+| `data/gallery.json` | 全部案例元数据，条数由 `docs/cases/` 推导（代码拆到 `data/code/`，详情打开时取） |
 | `data/ir/*.cbor` | 构建期算好的 IR |
 | `data/thumb/*.svg` | 缩略图 |
 | `runtime/` | Pyodide、轮子、`gg4py.tar`、manifest 与 CPython 摘要 |

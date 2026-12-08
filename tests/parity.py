@@ -63,7 +63,8 @@ WORK = ROOT / ".cache" / "parity"
 CAPTURE_SRC = ROOT / "tests" / "capture.ts"
 CAPTURE_JS = WORK / "capture.mjs"
 
-TOTAL_CASES = 79
+#: 案例总数由 `docs/cases/` 推导（SIL-1172），不写死。
+TOTAL_CASES = len(sorted((ROOT / "docs" / "cases").glob("*/meta.toml")))
 CI_SAMPLE_SIZE = 28
 # 固定种子：抽样名单必须可复现（技术方案 §12 的 28 条口径）。
 CI_SAMPLE_SEED = 1078

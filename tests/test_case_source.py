@@ -1,7 +1,8 @@
 """数据产线的单测：编辑器源码转换、needs 推导、gallery.json 口径。
 
 这些断言都是 `pixi run build:data` 的契约（技术方案 §8）：图库只消费本仓库
-`docs/cases` 的 79 条成品图，内核 532 条回归语料的自校验留在 gg4py。
+`docs/cases` 的成品图，内核 532 条回归语料的自校验留在 gg4py。
+条数由目录推导（SIL-1172），只保留 `case_source.BASELINE_CASES` 作为下限。
 跑之前需要 `pixi run sync:gg4py`；没有内核检出时整组 skip，而不是假装通过。
 """
 
@@ -42,7 +43,7 @@ def cases() -> list[Path]:
 
 
 def all_cases() -> list[Path]:
-    """图库实际消费的 case：只有本仓库 docs/cases 的 79 条。"""
+    """图库实际消费的 case：只有本仓库 docs/cases。"""
     return sorted(
         path for path in LOCAL_CASES.iterdir() if (path / "meta.toml").is_file()
     )
@@ -54,11 +55,11 @@ def fixtures():
 
 
 def test_local_examples_count() -> None:
-    assert len(all_cases()) == 79
+    assert len(all_cases()) >= case_source.BASELINE_CASES
 
 
 def test_every_case_converts_without_local_dependencies(fixtures) -> None:
-    """图库 79/79 可解析，且不再依赖 _fixtures / sys.path / __file__。"""
+    """图库每条 case 都可解析，且不再依赖 _fixtures / sys.path / __file__。"""
     failures: list[str] = []
     for case in all_cases():
         try:
@@ -146,7 +147,7 @@ def test_title_head_table_covers_chinese_heads() -> None:
 
 
 def test_every_english_title_has_no_cjk() -> None:
-    """图库 79/79 的 title.en 不含中文（审计的阻塞项，门禁化）。"""
+    """图库全部 case 的 title.en 不含中文（审计的阻塞项，门禁化）。"""
     import build_data  # noqa: PLC0415
     from family_labels import FAMILY_LABELS  # noqa: PLC0415
 
@@ -166,10 +167,12 @@ def test_gallery_json_matches_local_cases() -> None:
     if not gallery.is_file():
         pytest.skip("还没有 dist：先跑 pixi run build:data")
     data = json.loads(gallery.read_text(encoding="utf-8"))
-    assert len(data["cases"]) == 79
-    assert len(data["families"]) == 19
+    # 条数口径只有一个来源：docs/cases 里带 meta.toml 的目录。
+    expected = len(all_cases())
+    assert len(data["cases"]) == expected
+    assert len(data["families"]) == len({item["family"] for item in data["cases"]})
     # 多标签：每条 case 至少有族标签，且标签注册表覆盖全部实际用到的标签。
-    assert len(data["tags"]) >= 19
+    assert len(data["tags"]) >= len(data["families"])
     tag_keys = {item["key"] for item in data["tags"]}
     for item in data["cases"]:
         assert item["tags"], item["id"]
@@ -182,7 +185,7 @@ def test_gallery_json_matches_local_cases() -> None:
             assert source.get("url") is None or source["url"].startswith("http"), item["id"]
     counts = Counter(tag for item in data["cases"] for tag in item["tags"])
     assert {item["key"]: item["count"] for item in data["tags"]} == dict(counts)
-    assert len({item["id"] for item in data["cases"]}) == 79
+    assert len({item["id"] for item in data["cases"]}) == expected
     # 图库不能混入内核回归语料：id 集合必须与本地 docs/cases 完全一致。
     assert {item["id"] for item in data["cases"]} == {path.name for path in all_cases()}
     assert all(item["ir"].startswith("data/ir/") for item in data["cases"])
@@ -190,19 +193,19 @@ def test_gallery_json_matches_local_cases() -> None:
     assert all(item["title"]["zh"] and item["title"]["en"] for item in data["cases"])
     leaked = [item["id"] for item in data["cases"] if CJK.search(item["title"]["en"])]
     assert not leaked, f"{len(leaked)} 条 title.en 含中文：{leaked[:10]}"
-    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == 79
-    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == 79
+    assert len(list((ROOT / "dist" / "data" / "ir").glob("*.cbor"))) == expected
+    assert len(list((ROOT / "dist" / "data" / "thumb").glob("*.svg"))) == expected
 
 
 def test_gallery_json_includes_local_examples() -> None:
-    """本仓库 docs/cases 的 79 例都必须在图库：代码非空、IR/缩略图路径在。"""
+    """本仓库 docs/cases 的每一例都必须在图库：代码非空、IR/缩略图路径在。"""
     gallery = ROOT / "dist" / "data" / "gallery.json"
     if not gallery.is_file():
         pytest.skip("还没有 dist：先跑 pixi run build:data")
     data = json.loads(gallery.read_text(encoding="utf-8"))
     by_id = {item["id"]: item for item in data["cases"]}
     local = {path.name for path in all_cases() if path.parent == LOCAL_CASES}
-    assert len(local) == 79
+    assert len(local) == len(all_cases())
     missing = sorted(local - by_id.keys())
     assert not missing, f"{len(missing)} 例本地示例没进 gallery.json：{missing[:10]}"
     for case_id in sorted(local):

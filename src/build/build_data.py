@@ -1,4 +1,4 @@
-"""`pixi run build:data`：79 条 case → `dist/data/{ir,thumb,gallery.json}`。
+"""`pixi run build:data`：`docs/cases/` 的全部 case → `dist/data/{ir,thumb,gallery.json}`。
 
 技术方案 §8。输入**只有本仓库的 `docs/cases/`**（R Graph Gallery / SRplot 复刻
 成品图，SIL-1089 批次收口）。内核检出 `gg4py` 仍在，但只提供 `ggcore` 渲染器 /
@@ -12,7 +12,8 @@
 | `gallery.json` | 元数据 + 编辑器源码路径 + IR/缩略图路径 + `size`（px，= IR 的 pt 尺寸） |
 | `code/<case>.py` | 编辑器源码（详情/编辑器打开时按需 fetch，不进首屏） |
 
-任何一条产不出来就整体失败：79 条是硬口径，不允许静默少图。
+条数由 `docs/cases/` 推导（SIL-1172）；任何一条产不出来、或总数跌破
+`BASELINE_CASES` 就整体失败，不允许静默少图。
 """
 
 from __future__ import annotations
@@ -40,7 +41,8 @@ from title_heads import TITLE_HEADS  # noqa: E402
 
 DIST = ROOT / "dist"
 DATA = DIST / "data"
-EXPECTED_CASES = 79  # 图库口径：只算本仓库 docs/cases
+#: 案例数由 `docs/cases/` 推导（SIL-1172）；只保留一条基线下限守住「不静默少图」。
+BASELINE_CASES = case_source.BASELINE_CASES
 #: 图库的唯一素材来源：本仓库的成品示例 case（浏览器里直接跑）。
 LOCAL_CASES = ROOT / "docs" / "cases"
 #: 未改写的 `expected.svg` 副本（对拍参考）：`dist/data/thumb` 里的宽高已改成 px，
@@ -210,6 +212,13 @@ def main() -> int:
     if not cases:
         print(f"{cases_dir} 下没有 case", file=sys.stderr)
         return 1
+    if len(cases) < BASELINE_CASES:
+        print(
+            f"case 数 {len(cases)} < 基线 {BASELINE_CASES}："
+            f"{cases_dir} 被删/漏读，拒绝出图（不静默少图）",
+            file=sys.stderr,
+        )
+        return 1
 
     import tomllib  # noqa: PLC0415
 
@@ -321,12 +330,12 @@ def main() -> int:
         label = case_source.family_label(tag, TAG_LABELS)
         tags.append({"key": tag, "zh": label["zh"], "en": label["en"], "count": tag_counts[tag]})
 
-    # 首页 10 张精选必须是这 79 条里的 case：少一条就整体失败，不能静默空块。
+    # 首页 10 张精选必须是图库里的 case：少一条就整体失败，不能静默空块。
     entry_ids = {item["id"] for item in entries}
     featured = [case_id for case_id in FEATURED if case_id in entry_ids]
     missing_featured = [case_id for case_id in FEATURED if case_id not in entry_ids]
     if missing_featured:
-        print(f"featured 里这些 case 不在图库（79 条）：{missing_featured}", file=sys.stderr)
+        print(f"featured 里这些 case 不在图库：{missing_featured}", file=sys.stderr)
         return 1
     if len(featured) != 10:
         print(f"featured 应为 10 张，实际 {len(featured)} 张", file=sys.stderr)
@@ -348,8 +357,8 @@ def main() -> int:
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
 
-    if len(entries) != EXPECTED_CASES:
-        print(f"case 数 {len(entries)} ≠ {EXPECTED_CASES}（口径不符）", file=sys.stderr)
+    if len(entries) != len(cases):
+        print(f"case 数 {len(entries)} ≠ 目录里的 {len(cases)}（有 case 没进图库）", file=sys.stderr)
         return 1
 
     elapsed = time.time() - started
