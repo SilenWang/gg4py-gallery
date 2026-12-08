@@ -21,6 +21,7 @@ import datetime as dt
 from ggcore.plot import (
     aes,
     annotate,
+    geom_rect,
     geom_segment,
     geom_tile,
     ggplot,
@@ -160,6 +161,12 @@ VALUE_BREAKS = (0, 20, 40, 60, 80, 100, 120)
 BLOCK_GAP = 3.7
 #: 2020 块占据 y = 1..7；2019 块在它上面，中间隔 BLOCK_GAP 行。
 TOP_BASE = 7 + BLOCK_GAP + 1
+#: 年份标签中心距块框顶（单位：行；输出图约 11.4 pt ≈ 0.95 行）。
+YEAR_OFFSET = 0.95
+#: 图标题中心距 2019 标签中心（单位：行；输出图约 51 pt ≈ 4.35 行）。
+TITLE_OFFSET = 4.35
+#: y 轴上下的留白：上方容标题，下方贴 2020 块框。
+Y_LIMITS = (0.2, 24.7)
 
 
 def _week_origin(year):
@@ -228,6 +235,15 @@ def build():
             "yend": [7.5] * len(xs_line) + [TOP_BASE + 6.5] * len(xs_line),
         }
     )
+    # 两个块的外框（geom_rect 的描边画在框线上，块间不连通）。
+    frames = to_column_table(
+        {
+            "xmin": [-0.5, -0.5],
+            "xmax": [52.5, 52.5],
+            "ymin": [0.5, TOP_BASE - 0.5],
+            "ymax": [7.5, TOP_BASE + 6.5],
+        }
+    )
     breaks = [float(base + row) for base in (1.0, TOP_BASE) for row in range(7)]
     labels = list(WEEKDAYS) * 2
     p = (
@@ -241,9 +257,28 @@ def build():
             linewidth=MONTH_LINE_WIDTH,
             inherit_aes=False,
         )
-        # 每块上方居中的年份（上游输出图两块各一个）。
-        + annotate("text", x=26.0, y=TOP_BASE + 7.6, label="2019", size=12)
-        + annotate("text", x=26.0, y=9.35, label="2020", size=12)
+        # 两块各自一圈 1.2 pt 黑框（上游外框不连通，块间空隙是白的）。
+        + geom_rect(
+            mapping=aes(xmin="xmin", xmax="xmax", ymin="ymin", ymax="ymax"),
+            data=frames,
+            fill=None,
+            colour="#000000",
+            linewidth=1.2,
+            inherit_aes=False,
+        )
+        # 每块框外上方居中的年份（上游输出图两块各一个，18 pt ≈ 6.3 mm）。
+        + annotate(
+            "text", x=26.0, y=TOP_BASE + 6.5 + YEAR_OFFSET, label="2019", size=6.3
+        )
+        + annotate("text", x=26.0, y=7.5 + YEAR_OFFSET, label="2020", size=6.3)
+        # 图标题（上游没有 plot.title 布局，直接用文本放在两块上方居中；20 pt ≈ 7.0 mm）。
+        + annotate(
+            "text",
+            x=26.0,
+            y=TOP_BASE + 6.5 + YEAR_OFFSET + TITLE_OFFSET,
+            label="Calendar Heat Map of pm25",
+            size=7.0,
+        )
         + scale_fill_gradientn(
             colours=COLOURS,
             limits=VALUE_LIMITS,
@@ -264,23 +299,22 @@ def build():
         + scale_y_continuous(
             breaks=breaks,
             labels=labels,
-            limits=(0.5, TOP_BASE + 8.4),
+            limits=Y_LIMITS,
             expand=(0, 0),
         )
-        + labs(x=None, y=None, title="Calendar Heat Map of pm25", fill=None)
+        + labs(x=None, y=None, fill=None)
         + theme_bw(base_size=11)
         + theme(
             **{
                 "panel.grid": element_blank(),
-                "panel.border": element_rect(colour="#000000", linewidth=1.2, fill=None),
+                "panel.border": element_blank(),
                 "axis.ticks": element_blank(),
                 "axis.text": element_text(size=13.5, colour="#000000"),
                 "axis.title": element_blank(),
-                "plot.title": element_text(size=20, hjust=0.5, margin=margin(0, 0, 30, 0)),
                 "legend.title": element_blank(),
                 "legend.text": element_text(size=10),
                 "legend.margin": margin(0, 0, 0, 29),
-                "plot.margin": margin(42, 6, 28, 2),
+                "plot.margin": margin(27, 6, 38, 2),
             }
         )
     )
