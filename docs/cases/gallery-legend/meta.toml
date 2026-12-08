@@ -1,0 +1,6 @@
+family = "guide"
+features = ["guide-legend", "legend-text", "element-text", "colour-aes", "shape-aes"]
+ci = false
+title = "散点图：图例标签文字的字号与颜色"
+source = "local:r-graph-gallery/239-custom-layout-legend-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/239-custom-layout-legend-ggplot2.html）；复刻最后一节「Legend appearance」第三张（thecode5c-1，custom the text）：mtcars 的 wt / mpg / cyl / vs 四列逐值内联（32 行，R 行序），7 × 7 画幅同原图；legend.text = element_text(size = 8, colour = \"red\") 逐项照原文，图例标题按 R 的映射表达式写作 factor(cyl) / factor(vs)。"
