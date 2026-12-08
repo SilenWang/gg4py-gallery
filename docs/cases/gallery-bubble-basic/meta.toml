@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "size-aes", "fill-aes", "scale-fill-viridis", "theme-minimal", "legend-none"]
+ci = false
+title = "气泡图：2007 年各国的预期寿命与人均 GDP"
+source = "local:r-graph-gallery/320-the-basis-of-bubble-plot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/320-the-basis-of-bubble-plot.html）；原页「Make it pretty」一节：gapminder 取 year == 2007 的 142 行（country / continent / gdpPercap / lifeExp / pop）逐值内联，按 pop 降序绘制（大圆在下）；geom_point(alpha = 0.5, shape = 21) 照上游；hrbrthemes::theme_ipsum() 不在核心里，用 theme_minimal() 近似；scale_fill_viridis(discrete = TRUE, guide = FALSE, option = \"A\") 改用等价的 scale_fill_viridis_d(option = \"A\")，上游最后一条 theme(legend.position = \"none\") 关闭全部图例，这里一并保留。"
