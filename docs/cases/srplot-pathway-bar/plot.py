@@ -1,0 +1,152 @@
+"""图形示例：通路富集分类柱状图（SRplot 124 复刻）。
+
+源：https://www.bioinformatics.com.cn/plot_basic_pathway_enrichment_categorical_bar_plot_124_en
+demo 数据 21 行 × 2 列（Description / Gene Count），取自页面内嵌数据
+（124_pathway_category_example_en.xlsx 同一份）。
+
+原图口径：横向条形，条长是基因数，按 KEGG Pathway 的六大类着色，类别之间
+连续排布；条端右侧标数值，x 轴 0–18 每 2 一格。
+
+与上游 demo 图的差异（上游不公开源码，按页面表单与出图结果还原）：
+
+1. 上游按**输入顺序**把色带切成 1/1/1/2/4/12 六段（页面要求用户自己按 KEGG
+   六大类排序输入），并不核对每条通路真实属于哪一类，右侧色带也没有类别名。
+   这里按 KEGG Pathway 分类表（https://www.kegg.jp/kegg/pathway.html）真实归类，
+   段大小仍是同样的 1/1/1/2/4/12：Metabolism 1（Glycine, serine and threonine
+   metabolism）／Genetic Information Processing 1（Ribosome）／Environmental
+   Information Processing 1（ErbB signaling pathway）／Cellular Processes 2／
+   Organismal Systems 4（含 Neurotrophin signaling pathway 与 Osteoclast
+   differentiation）／Human Diseases 12。代价是组内顺序不再等于 demo 行序
+   （组内仍按 demo 行序排）。
+2. 上游的类别标识是右侧一条按组行数拉伸的无字色带；这里用 gg4py 的常规图例，
+   六项等距并带类别名，颜色与类别顺序不变（页面表单默认的 npg 前六色）。
+
+数据全部内联：浏览器编辑器不读磁盘，也没有 `data/` 目录。
+"""
+
+from ggcore.data import Column, ColumnTable
+from ggcore.plot import (
+    aes,
+    coord_flip,
+    geom_col,
+    geom_text,
+    ggplot,
+    labs,
+    scale_fill_manual,
+    scale_x_discrete,
+    scale_y_continuous,
+    theme_bw,
+)
+from ggcore.theme import element_blank, element_line, element_text, margin, theme
+
+SIZE = [8.4, 6.2]
+
+#: KEGG Pathway 六大类（顺序同 upstream 表单：代谢 → 遗传 → 环境 → 细胞 → 生物体 → 疾病）。
+CATEGORIES = [
+    "Metabolism",
+    "Genetic Information Processing",
+    "Environmental Information Processing",
+    "Cellular Processes",
+    "Organismal Systems",
+    "Human Diseases",
+]
+
+#: 页面表单的默认配色（npg 前六色），按 `CATEGORIES` 同序。
+COLOURS = {
+    "Metabolism": "#E64B35",
+    "Genetic Information Processing": "#4DBBD5",
+    "Environmental Information Processing": "#00A087",
+    "Cellular Processes": "#3C5488",
+    "Organismal Systems": "#F39B7F",
+    "Human Diseases": "#8491B4",
+}
+
+#: 页面 demo 数据 21 行 × 2 列，按 demo 原顺序；第三列是 KEGG 归类。
+ROWS = [
+    ("Glioma", 10, "Human Diseases"),
+    ("Acute myeloid leukemia", 9, "Human Diseases"),
+    ("Thyroid cancer", 6, "Human Diseases"),
+    ("Chronic myeloid leukemia", 10, "Human Diseases"),
+    ("Melanogenesis", 12, "Organismal Systems"),
+    ("Bladder cancer", 7, "Human Diseases"),
+    ("Melanoma", 9, "Human Diseases"),
+    ("Prostate cancer", 10, "Human Diseases"),
+    ("Ribosome", 10, "Genetic Information Processing"),
+    ("Non-small cell lung cancer", 7, "Human Diseases"),
+    ("Basal cell carcinoma", 7, "Human Diseases"),
+    ("Glycine, serine and threonine metabolism", 5, "Metabolism"),
+    ("Neurotrophin signaling pathway", 12, "Organismal Systems"),
+    ("Small cell lung cancer", 9, "Human Diseases"),
+    ("Osteoclast differentiation", 12, "Organismal Systems"),
+    ("ErbB signaling pathway", 9, "Environmental Information Processing"),
+    ("Colorectal cancer", 7, "Human Diseases"),
+    ("Natural killer cell mediated cytotoxicity", 12, "Organismal Systems"),
+    ("Regulation of actin cytoskeleton", 16, "Cellular Processes"),
+    ("Endometrial cancer", 6, "Human Diseases"),
+    ("Endocytosis", 16, "Cellular Processes"),
+]
+
+#: 类别按 `CATEGORIES` 顺序分段，组内保持 demo 行序；离散轴自下而上摆放，
+#: 倒序后第一行落在最上面（与上游一致）。
+_ORDER = [
+    row[0]
+    for category in CATEGORIES
+    for row in ROWS
+    if row[2] == category
+]
+_LEVELS = list(reversed(_ORDER))
+
+_BY_PATHWAY = {row[0]: row for row in ROWS}
+
+def _category_column(values, levels):
+    """categorical：levels 就是标度顺序，图例按 KEGG 六大类排，不按字母序。"""
+    index = {level: number for number, level in enumerate(levels)}
+    return Column("categorical", [index[value] for value in values], levels=tuple(levels))
+
+
+DATA = ColumnTable(
+    [
+        ("pathway", Column("str", _ORDER)),
+        ("count", Column("float", [float(_BY_PATHWAY[name][1]) for name in _ORDER])),
+        ("label", Column("str", [str(_BY_PATHWAY[name][1]) for name in _ORDER])),
+        (
+            "category",
+            _category_column([_BY_PATHWAY[name][2] for name in _ORDER], CATEGORIES),
+        ),
+    ]
+)
+
+
+def build():
+    p = (
+        ggplot(DATA, aes(x="pathway", y="count", fill="category"))
+        + geom_col(width=0.82)
+        + coord_flip()
+        # 上游把数值写在条外右端（黑字）；轴端留到 18，最长条 16 的标签不会被裁。
+        + geom_text(aes(label="label"), hjust=-0.35, size=2.6)
+        + scale_fill_manual(values=COLOURS, breaks=CATEGORIES)
+        + scale_x_discrete(limits=_LEVELS)
+        # 轴端留到 18（上游同口径，每 2 一格）：最长条 16 与右界之间还有一格。
+        + scale_y_continuous(limits=(0, 18), breaks=list(range(0, 19, 2)), expand=(0, 0))
+        # coord_flip 后数值轴翻到底部：轴标题跟 `srplot-horizontal-bar-062`
+        # 一样写在 x 上（写 y 会留在左侧竖排，压到画布缘）。
+        + labs(x="Gene Count", y=None, fill=None)
+        + theme_bw()
+        + theme(
+            **{
+                "panel.grid.major": element_blank(),
+                "panel.grid.minor": element_blank(),
+                "panel.border": element_blank(),
+                "axis.line": element_line(colour="black"),
+                "axis.text.y": element_text(size=7.8),
+                # 最长的通路名在 6.6pt 下约 132pt；左留白补到 20pt 避免压到画布缘。
+                "plot.margin": margin(6, 12, 12, 20),
+                "legend.position": "right",
+                "legend.title": element_blank(),
+                # 图例六项里最长的一行是 "Environmental Information Processing"，
+                # 8.8pt 时右缘只离画布 3.3pt；缩到 7.2pt 留出余量。
+                "legend.text": element_text(size=7.2),
+            }
+        )
+    )
+    return {"plot": p, "size": SIZE}
