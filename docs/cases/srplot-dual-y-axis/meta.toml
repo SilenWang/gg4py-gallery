@@ -4,4 +4,4 @@ ci = false
 title = "双 Y 轴柱线图：PCR vs RNA-seq"
 source = "SRplot: plot_basic_PCR_RNAseq_dual_y_axis_plot_084_en（页面无源码，按 demo 数据与表单参数复刻）"
 data = "页面 demo 数据 4 行 × 1 列（PCR expression / stdev / RNA-seq expression），内联在 plot.py"
-notes = "上游参考来自页面内嵌输出图（084_PCR_RNA_seq_dual_y_axis_plot.png）：4 组 0h/4h/12h/24h，PCR 灰柱 #8E8E8E + stdev 误差棒走左轴 PCR Expression（0–4），RNA-seq 黑线黑点走右轴 RNA-seq（1–6），两条轴各自独立量纲；图例在面板左上角，面板无网格线。expected.svg 由站点渲染器从同一份 IR 生成（白底快照，ci = false）。"
+notes = "上游参考来自页面内嵌输出图（084_PCR_RNA_seq_dual_y_axis_plot.png）：4 组 0h/4h/12h/24h，PCR 灰柱 #8E8E8E + stdev 误差棒走左轴 PCR Relative Expression（0–4），RNA-seq 黑线 + 实心方块点走右轴 RNA-seq Expression（1–6），两条轴各自独立量纲；图例两项在面板左上角，面板无网格线。expected.svg 由站点渲染器从同一份 IR 生成（白底快照，ci = false）。"

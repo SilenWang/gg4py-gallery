@@ -6,8 +6,9 @@
 - PCR expression：柱状图（表单默认 bar color #8E8E8E），误差棒是第二个输入
   列 stdev（0.08 / 0.12 / 0.09 / 0.15）；
 - RNA-seq expression：黑色折线 + 实心点（表单默认 line color #000000）；
-- 左轴 PCR Expression（0–4），右轴 RNA-seq（1–6），两条轴各自独立量纲；
-- 图例两项（灰方块 = PCR、黑线黑点 = RNA-seq），位于面板左上角。
+- 左轴 PCR Relative Expression（0–4），右轴 RNA-seq Expression（1–6），两条轴
+  各自独立量纲；轴标题按上游输出图的可见文字（不是页面表单默认值）；
+- 图例两项（灰条 = PCR、黑线 + 方块点 = RNA-seq），位于面板左上角。
 
 双轴口径：柱子走主轴（0–4.35 含误差棒，上侧 5% expansion，下侧钉 0）；
 折线先按「右轴数据范围 + 两侧 5% expansion」线性换到主轴坐标，再用
@@ -37,6 +38,7 @@ from ggcore.plot import (
     guides,
 )
 from ggcore.theme import element_blank, element_text, theme
+from ggcore.units import unit
 from ggio.frame import to_column_table
 
 #: 页面表单默认 figure width / height = 8.0 / 6.0。
@@ -114,15 +116,23 @@ def build():
             colour=LINE_COLOUR,
         )
         + geom_col(mapping=aes(y="pcr", fill="pcr_label"), width=0.6)
-        + geom_line(mapping=aes(y="rna", colour="rna_label"), linewidth=0.9)
-        + geom_point(mapping=aes(y="rna", colour="rna_label"), size=3.7)
+        # 离散 x 上必须显式给 group：否则 line 层不推组，静默输出空几何。
+        + geom_line(
+            mapping=aes(y="rna", colour="rna_label", group="rna_label"), linewidth=0.9
+        )
+        # 上游是实心方块（pch 15），不是默认的实心圆；边长按上游目视对齐。
+        + geom_point(mapping=aes(y="rna", colour="rna_label"), shape=15, size=4.3)
         + scale_fill_manual(values={BAR_LEGEND: BAR_COLOUR})
         + scale_colour_manual(values={LINE_LEGEND: LINE_COLOUR})
         # 上游图例是两行、都在面板左上角：PCR 的灰方块在上，RNA-seq 的线点在下。
         # inside 的每张图例各自定位（SIL-788），所以分别给位置，不叠在一起。
         + guides(
             fill=guide_legend(theme=theme(**LEGEND_POS_TOP)),
-            colour=guide_legend(theme=theme(**LEGEND_POS_BELOW)),
+            # 图例 key 也画成方块（数据点的 shape/size 是图层常量，不会自动进 key）。
+            colour=guide_legend(
+                theme=theme(**LEGEND_POS_BELOW),
+                override_aes={"shape": 15, "size": 4.3},
+            ),
         )
         + scale_x_discrete(limits=tuple(XS))
         + scale_y_continuous(
@@ -132,12 +142,12 @@ def build():
             **{
                 "sec.axis": sec_axis(
                     lambda value: RIGHT_LOW + RIGHT_SLOPE * value,
-                    name="RNA-seq",
+                    name="RNA-seq Expression",
                     breaks=[1, 2, 3, 4, 5, 6],
                 )
             },
         )
-        + labs(x=None, y="PCR Expression", fill=None, colour=None)
+        + labs(x=None, y="PCR Relative Expression", fill=None, colour=None)
         + theme_bw(base_size=16)
         + theme(
             **{
@@ -147,6 +157,9 @@ def build():
                 "axis.text": element_text(size=16),
                 "legend.position": "inside",
                 "legend.text": element_text(size=14),
+                # 上游图例 key 是扁条（宽约 2.6 行、高约 0.9 行），不是默认方块。
+                "legend.key.width": unit(2.6, "lines"),
+                "legend.key.height": unit(0.9, "lines"),
             }
         )
     )
