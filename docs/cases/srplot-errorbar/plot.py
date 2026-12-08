@@ -76,13 +76,13 @@ def build():
         + scale_x_discrete(limits=CONDITIONS)
         # 原图 y 轴刻度间隔 0.5（2.5–4.5），上下界交给默认的 5% expansion。
         + scale_y_continuous(breaks=[2.5, 3.0, 3.5, 4.0, 4.5])
-        + labs(x=None, y="Expression", colour=None)
+        + labs(x=None, y="Value", colour=None)
         + theme_bw(base_size=20)
         + theme(
             **{
-                # 原图只有横向网格线；图例放在面板内左上角（页面默认布局）。
+                # 原图的横纵主网格线都在（灰 #E7E7E7，同粗细），只去掉次网格；
+                # 图例放在面板内左上角（页面默认布局）。
                 "panel.border": element_rect(fill=None, colour="#ACACAC", linewidth=0.9),
-                "panel.grid.major.x": element_blank(),
                 "panel.grid.minor": element_blank(),
                 "legend.position": "inside",
                 "legend.position.inside": (0.02, 0.98),
