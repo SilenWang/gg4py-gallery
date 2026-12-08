@@ -85,8 +85,11 @@ ROWS = [
     ("Endocytosis", 16, "Cellular Processes"),
 ]
 
-#: 类别按 `CATEGORIES` 顺序分段，组内保持 demo 行序；离散轴自下而上摆放，
-#: 倒序后第一行落在最上面（与上游一致）。
+#: 类别按 `CATEGORIES` 顺序分段，组内保持 demo 行序。`pathway` 做成 categorical、
+#: levels 用 `_LEVELS`：离散轴自下而上摆放，`_LEVELS[0]`（即 `_ORDER` 末条）在最
+#: 下面，于是 `_ORDER` 第一条落在最上面（与上游一致）。轴标签顺序由 levels 决定，
+#: 不再靠 `scale_x_discrete(limits=…)` —— 那条路径下内核会按字母序取 breaks，
+#: 与数据行序脱节（SIL-1170 审计打回的那次错位）。
 _ORDER = [
     row[0]
     for category in CATEGORIES
@@ -105,7 +108,8 @@ def _category_column(values, levels):
 
 DATA = ColumnTable(
     [
-        ("pathway", Column("str", _ORDER)),
+        # categorical + levels：轴标签与柱位序同源，避免 labels 按字母序排列。
+        ("pathway", _category_column(_ORDER, _LEVELS)),
         ("count", Column("float", [float(_BY_PATHWAY[name][1]) for name in _ORDER])),
         ("label", Column("str", [str(_BY_PATHWAY[name][1]) for name in _ORDER])),
         (
@@ -124,9 +128,10 @@ def build():
         # 上游把数值写在条外右端（黑字）；轴端留到 18，最长条 16 的标签不会被裁。
         + geom_text(aes(label="label"), hjust=-0.35, size=2.6)
         + scale_fill_manual(values=COLOURS, breaks=CATEGORIES)
-        # 离散类目轴：两边各留 1.2 个类别位（≥0.6 的口径）。条宽 0.82 吃掉半条
-        # （0.41 位）后，首末条与面板上下沿仍有 ≈0.79 位（≈14pt），不贴边、不削平。
-        + scale_x_discrete(limits=_LEVELS, expand=(0, 1.2))
+        # 离散类目轴：顺序由 `pathway` 列的 levels 决定（见 DATA），这里只管留白：
+        # 两端各 1.2 个类别位（≥0.6 的口径）。条宽 0.82 吃掉半条（0.41 位）后，
+        # 首末条与面板上下沿仍有 ≈0.79 位（≈14pt），不贴边、不削平。
+        + scale_x_discrete(expand=(0, 1.2))
         # 计数轴：上限 18 是 max(count)=16 的 1.125 倍（≥1.08 的余量口径），
         # 最长条顶到面板右沿还有 2 格（≈30pt）。expand=(0,0) 只锁轴范围，
         # 柱顶不会被贴死，因为上限本身已留出 8% 以上的余量。
