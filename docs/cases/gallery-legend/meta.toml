@@ -3,4 +3,4 @@ features = ["guide-legend", "legend-text", "element-text", "colour-aes", "shape-
 ci = false
 title = "散点图：图例标签文字的字号与颜色"
 source = "local:r-graph-gallery/239-custom-layout-legend-ggplot2"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/239-custom-layout-legend-ggplot2.html）；复刻最后一节「Legend appearance」第三张（thecode5c-1，custom the text）：mtcars 的 wt / mpg / cyl / vs 四列逐值内联（32 行，R 行序），7 × 7 画幅同原图；legend.text = element_text(size = 8, colour = \"red\") 逐项照原文，图例标题按 R 的映射表达式写作 factor(cyl) / factor(vs)。"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/239-custom-layout-legend-ggplot2.html）；复刻最后一节「Legend appearance」第三张（thecode5c-1，custom the text）：mtcars 的 wt / mpg / cyl / vs 四列逐值内联（32 行，R 行序），7 × 7 画幅同原图；legend.text = element_text(size = 8, colour = \"red\") 逐项照原文，图例标题按 R 的映射表达式写作 factor(cyl) / factor(vs)；图例块次序照原图 factor(vs) 在上、factor(cyl) 在下，用 guides(shape = guide_legend(order = 1), colour = guide_legend(order = 2)) 固定（R 同 order 时按 rlang::hash() 排，ggcore 按美学顺序排，不显式给 order 会翻）。"

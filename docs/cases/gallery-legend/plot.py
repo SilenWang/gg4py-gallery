@@ -14,12 +14,17 @@
 `datasets::mtcars` 的 wt / mpg / cyl / vs 四列逐值内联（32 行，R 行序）；
 `factor(cyl)` / `factor(vs)` 落成字符串列（水平 4 → 6 → 8 与 0 → 1，与 R 的
 因子顺序一致），图例标题按 R 的映射表达式写成 `factor(cyl)` / `factor(vs)`。
+
+图例块的先后：原图自上而下是 `factor(vs)`（2 键）→ `factor(cyl)`（3 键）。
+R 对同 `order` 的 guide 按 `rlang::hash()` 排，ggcore 按美学顺序排（`colour` 在
+`shape` 前），默认会翻成 3 键在上。按 `docs/notes/guide.md` 的解法显式给定
+`order`：`guides(shape = guide_legend(order = 1), colour = guide_legend(order = 2))`。
 """
 
 import csv
 from io import StringIO
 
-from ggcore.plot import aes, geom_point, ggplot, labs
+from ggcore.plot import aes, geom_point, ggplot, guide_legend, guides, labs
 from ggcore.theme import element_text, theme
 from ggio.frame import to_column_table
 
@@ -84,6 +89,8 @@ def build() -> dict:
         + geom_point()
         # R 的图例标题取自映射表达式 `factor(cyl)` / `factor(vs)`；显式给出同值。
         + labs(colour="factor(cyl)", shape="factor(vs)")
+        # 图例块顺序：shape 在前（原文自上而下是 factor(vs) → factor(cyl)）。
+        + guides(shape=guide_legend(order=1), colour=guide_legend(order=2))
         # theme() 的元素名带点，必须走关键字展开。
         + theme(
             **{
