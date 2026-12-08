@@ -1,0 +1,6 @@
+family = "theme"
+features = ["theme-axis", "axis-title", "axis-text", "axis-line", "element-text", "element-line"]
+ci = false
+title = "散点图：坐标轴标题、轴标签与轴线的定制"
+source = "local:r-graph-gallery/238-custom-layout-axis-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/238-custom-layout-axis-ggplot2.html）；复刻最后一节 chart 3（combination）：mtcars 的 mpg / wt 两列逐值内联（32 行，R 行序），7 × 7 画幅同原页 thecode5c-1.png；axis.title 红 15 pt 粗体、axis.text 蓝 15 pt 粗体旋转 90°、axis.line 绿 3 mm（原文 linetype = 2，当前渲染器只取颜色与线宽，轴线画成实线）。"
