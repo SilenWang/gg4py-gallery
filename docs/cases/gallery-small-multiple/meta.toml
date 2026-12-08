@@ -1,0 +1,6 @@
+family = "facet"
+features = ["facet-wrap", "theme-text", "rotation", "font-face"]
+ci = false
+title = "小多图：分面 strip 标签的颜色、粗体与旋转"
+source = "local:r-graph-gallery/241-custom-layout-strip-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/241-custom-layout-strip-ggplot2.html）；复刻「Change the text」一节的 thecodeC-1：mtcars 的 mpg / wt / cyl 三列逐值内联（32 行，R 行序），7 × 7 画幅同原图；strip.text.x = element_text(colour = \"red\", face = \"bold\", size = 10, angle = 30) 逐项照原文，其余沿用默认 theme_grey()。页面另外三节（基础图、strip.background、panel.spacing）不在这张图里。"
