@@ -19,7 +19,12 @@ import pprint
 import re
 from pathlib import Path
 
-__all__ = ["needs_for", "editor_source", "load_fixtures"]
+__all__ = ["BASELINE_CASES", "needs_for", "editor_source", "load_fixtures"]
+
+#: 图库案例数下限（SIL-1172）。条数由 `docs/cases/` 推导，新增案例不用改任何
+#: 常量；只有目录被删/漏读、跌破这个基线时才失败——守的是「不静默少图」。
+#: 要调整基线就改这一处，构建脚本与测试都读它。
+BASELINE_CASES = 79
 
 _FIXTURES_MODULE = "case_fixtures_for_editor"
 _CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")

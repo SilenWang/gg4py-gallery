@@ -18,9 +18,9 @@ export const LOCALES: { code: Locale; label: string; htmlLang: string }[] = [
 type Dict = Record<string, string>;
 
 const ZH: Dict = {
-  "meta.title": "gg4py 图库 — 79 张图的图形语法样例",
+  "meta.title": "gg4py 图库 — 图形的语法样例",
   "meta.desc":
-    "gg4py 的样例图库：79 张图，79 段可直接运行的代码。按标签浏览，打开任意示例查看完整实现。",
+    "gg4py 的样例图库：每张图都附可直接运行的代码。按标签浏览，打开任意示例查看完整实现。",
 
   skip: "跳到图库",
   "brand.aria": "gg4py 图库首页",
@@ -54,9 +54,9 @@ const ZH: Dict = {
   "feature.desc": "基础散点图：两列数值 + 一列分组。",
 
   "gallery.eyebrow": "图表图库",
-  "gallery.title": "79 张图，一套语法",
+  "gallery.title": "{n} 张图，一套语法",
   "gallery.note": "按标签浏览。点击任意卡片，查看放大的图形、说明与完整代码。",
-  "gallery.loading": "正在加载 79 张图…",
+  "gallery.loading": "正在加载图库…",
   "gallery.error": "图库数据加载失败，请刷新页面。",
   "filter.label": "标签",
   "filter.aria": "按标签筛选",
@@ -163,9 +163,9 @@ const ZH: Dict = {
 };
 
 const EN: Dict = {
-  "meta.title": "gg4py Gallery — 79 charts for the grammar of graphics",
+  "meta.title": "gg4py Gallery — samples for the grammar of graphics",
   "meta.desc":
-    "A sample gallery for gg4py: 79 charts, 79 runnable snippets. Browse by tag and open any example for the full implementation.",
+    "A sample gallery for gg4py: every chart ships with runnable code. Browse by tag and open any example for the full implementation.",
 
   skip: "Skip to gallery",
   "brand.aria": "gg4py gallery home",
@@ -200,10 +200,10 @@ const EN: Dict = {
   "feature.desc": "A basic scatter: two numeric columns plus a grouping column.",
 
   "gallery.eyebrow": "Chart gallery",
-  "gallery.title": "79 charts, one grammar",
+  "gallery.title": "{n} charts, one grammar",
   "gallery.note":
     "Browse by tag. Open any card for a larger chart, notes and the full code.",
-  "gallery.loading": "Loading 79 charts…",
+  "gallery.loading": "Loading the gallery…",
   "gallery.error": "Gallery data failed to load — reload the page.",
   "filter.label": "Tags",
   "filter.aria": "Filter by tag",

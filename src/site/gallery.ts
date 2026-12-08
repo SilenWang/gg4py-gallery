@@ -60,6 +60,7 @@ export class Gallery {
     this.cases = data.cases;
     this.byId = new Map(data.cases.map((item) => [item.id, item]));
     this.elements.state.hidden = true;
+    this.renderTitle();
     this.renderStats();
     this.renderChips();
     this.renderCards();
@@ -80,6 +81,7 @@ export class Gallery {
   /** 切换语言后重绘所有文案（卡片数量不变，不重建 DOM 之外的任何状态）。 */
   relocalize(): void {
     if (!this.data) return;
+    this.renderTitle();
     this.renderStats();
     this.renderChips();
     for (const item of this.cases) {
@@ -167,6 +169,12 @@ export class Gallery {
       const key = node.dataset.stat ?? "";
       if (values[key]) node.textContent = values[key];
     });
+  }
+
+  /** 标题里的张数由数据渲染（SIL-1172），不在文案里写死。 */
+  private renderTitle(): void {
+    const title = document.getElementById("gallery-title");
+    if (title) title.textContent = t("gallery.title", { n: this.cases.length });
   }
 
   private renderChips(): void {

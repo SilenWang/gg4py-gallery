@@ -24,7 +24,8 @@ pixi run check
 
 - **9 个视口**（360 / 390 / 430 / 600 / 820 / 1024 / 1366 / 1440 / 1920）无横向滚动，
   打开详情后同样无溢出；
-- 79 张卡片、19 个族、标签 chips（`全部` + 实际出现的标签）数量；
+- 卡片、族、标签 chips（`全部` + 实际出现的标签）数量，三个数都从 `dist/data/gallery.json`
+  读，不写死（SIL-1172，当前 79 / 19 / 30）；
 - 按标签筛选与清除、中英文搜索、空状态；
 - `?case=` 深链直接打开详情、`?lang=en` 切换语言且标题逐条不含 CJK；
 - 「运行」入口只在编辑态出现；导出 SVG / PNG 的尺寸与画布一致；
@@ -42,7 +43,8 @@ pixi run check
 
 ### parity / parity:ci
 
-`parity:ci` 是固定种子（1078）的 28 条抽样（含 8 条锚点），`parity` 是全量 79 条。
+`parity:ci` 是固定种子（1078）的 28 条抽样（含 8 条锚点），`parity` 是全量
+（`docs/cases/` 的实际条数，当前 79 条）。
 两侧过同一个 resvg 光栅器比较，判定口径见 [渲染器](rendering.md#像素对拍)。
 
 ### bytes:check
@@ -68,7 +70,7 @@ pixi run check
 | `setup:node` + `setup:browsers:ci` | ✓ | ✓ |
 | `build` + `build:br` | ✓ | ✓ |
 | `check`（test:site / bytes:check / parity:ci / lint / tsc / pytest） | ✓ | ✓ |
-| `parity`（79 条全量） | | ✓ |
+| `parity`（全量，当前 79 条） | | ✓ |
 | `test:editor` | | ✓ |
 
 PR 上用 28 条抽样压时间，`main` 上追加全量对拍与编辑器端到端。失败时上传

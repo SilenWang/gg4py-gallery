@@ -34,13 +34,13 @@ flowchart LR
 
 | 文件 | 内容 |
 | --- | --- |
-| `dist/data/gallery.json` | 79 条元数据 + family/tag 注册表 + 10 条 featured |
+| `dist/data/gallery.json` | 全部案例元数据（条数由 `docs/cases/` 推导）+ family/tag 注册表 + 10 条 featured |
 | `dist/data/ir/<case>.cbor` | 每条图构建期算好的 IR |
 | `dist/data/thumb/<case>.svg` | 列表占位缩略图 |
 | `dist/data/code/<case>.py` | 编辑器源码，详情打开时按需 fetch |
 
 `gallery.json` 单条字段：`id / family / tags / source / title{zh,en} / desc / insight /
-geoms / needs / codePath / ir / thumb / size / ci`。代码不内联，是因为 79 份源码约
+geoms / needs / codePath / ir / thumb / size / ci`。代码不内联，是因为每份源码约
 200 KB 原文，会让首屏预算直接超标。
 
 英文标题不做机器翻译：`head`（冒号前）命中 `src/build/title_heads.py` 的人工术语表就

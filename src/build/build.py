@@ -12,7 +12,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
-EXPECTED_CASES = 79  # 图库口径：只算本仓库 docs/cases
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import case_source  # noqa: E402
+
+
+def case_count() -> int:
+    """图库口径的案例数：`docs/cases/` 里带 `meta.toml` 的目录（SIL-1172）。"""
+    cases_dir = ROOT / "docs" / "cases"
+    return len([path for path in cases_dir.iterdir() if (path / "meta.toml").is_file()])
 
 
 def main() -> int:
@@ -36,12 +44,26 @@ def main() -> int:
     ir_files = list((DIST / "data" / "ir").glob("*.cbor"))
     thumbs = list((DIST / "data" / "thumb").glob("*.svg"))
     problems = []
-    if len(cases) != EXPECTED_CASES:
-        problems.append(f"gallery.json {len(cases)} 条 ≠ {EXPECTED_CASES}")
-    if len(ir_files) != EXPECTED_CASES:
-        problems.append(f"IR {len(ir_files)} 个 ≠ {EXPECTED_CASES}")
-    if len(thumbs) != EXPECTED_CASES:
-        problems.append(f"缩略图 {len(thumbs)} 个 ≠ {EXPECTED_CASES}")
+    expected = case_count()
+    if expected < case_source.BASELINE_CASES:
+        problems.append(f"docs/cases 只有 {expected} 条 < 基线 {case_source.BASELINE_CASES}")
+    if len(cases) != expected:
+        problems.append(f"gallery.json {len(cases)} 条 ≠ docs/cases {expected}")
+    if len(ir_files) != expected:
+        problems.append(f"IR {len(ir_files)} 个 ≠ docs/cases {expected}")
+    if len(thumbs) != expected:
+        problems.append(f"缩略图 {len(thumbs)} 个 ≠ docs/cases {expected}")
+    # 目录改名/删一条而产物没重建时，条数可能对得上，id 集合不会。
+    case_ids = {
+        path.name
+        for path in (ROOT / "docs" / "cases").iterdir()
+        if (path / "meta.toml").is_file()
+    }
+    gallery_ids = {str(item.get("id")) for item in cases}
+    if gallery_ids != case_ids:
+        missing = sorted(case_ids - gallery_ids)[:5]
+        extra = sorted(gallery_ids - case_ids)[:5]
+        problems.append(f"gallery.json 与 docs/cases 的 id 不一致：缺 {missing} 多 {extra}")
 
     ir_bytes = sum(path.stat().st_size for path in ir_files)
     thumb_bytes = sum(path.stat().st_size for path in thumbs)

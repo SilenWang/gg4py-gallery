@@ -5,7 +5,7 @@ platforms = ["linux-64", "osx-arm64"]
 version = "0.1.0"
 
 # ---------------------------------------------------------------------------
-# gg4py-gallery —— 79 张 gg4py 成品图的静态展示站。
+# gg4py-gallery —— gg4py 成品图的静态展示站（案例数由 docs/cases 推导）。
 #
 # 唯一依赖与任务入口：`pixi run <task>`。没有 requirements.txt / package-lock.json；
 # 锁文件只有 pixi 自己生成的 `pixi.lock`。
@@ -77,7 +77,7 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 # --- 数据产线 ---------------------------------------------------------------
 # 把 gg4py 拉到 `.cache/gg4py` 并检出 GG4PY_REV；本地可用 GG4PY_SRC 指向已有检出。
 "sync:gg4py" = "python src/build/sync_gg4py.py"
-# docs/cases/*/ → dist/data/{ir,thumb,gallery.json}；79 条口径不对就直接失败。
+# docs/cases/*/ → dist/data/{ir,thumb,gallery.json}；跌破基线或漏 case 就直接失败。
 "build:data" = { cmd = "python src/build/build_data.py", depends-on = ["sync:gg4py"] }
 # 本仓库的图形示例（docs/cases/*/，R Graph Gallery / SRplot 复刻）→ dist/examples/。
 # 只做「示例 → IR + 缩略图」，不碰共享索引；批次收口后由 leader 统一并入 gallery。
@@ -114,13 +114,15 @@ dev = { cmd = "python src/build/serve.py", depends-on = ["build:br"] }
 deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg4py-gallery --branch=main --commit-dirty=true", depends-on = ["build:br", "setup:node"] }
 
 # --- 门禁 -------------------------------------------------------------------
-"test:site" = { cmd = "python tests/run_tests.py site.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
+# 依赖 build:br：serve.py 有 `.br` 就回放，产物里数据变了而压缩件没重建时，
+# 本地门禁会读到上一轮的 gallery.json（SIL-1172 验收时踩到）。
+"test:site" = { cmd = "python tests/run_tests.py site.spec.ts", depends-on = ["build:br", "setup:node", "setup:browsers"] }
 # 编辑器端到端：9 例 digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复。
 "test:editor" = { cmd = "python tests/run_tests.py editor.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
 "bytes:check" = { cmd = "python src/build/bytes_check.py", depends-on = ["build:br"] }
 # README / docs 的链接、命名与命令口径（纯文本检查，不联网、不依赖构建）。
 "docs:check" = { cmd = "python src/build/check_docs.py" }
-# 像素对拍：79 条全量（合入前跑），或 28 条固定抽样（挂进 check）。
+# 像素对拍：全部案例（合入前跑），或 28 条固定抽样（挂进 check）。
 # 两侧都由 resvg 光栅化；站点渲染器在 Chromium 里通过 `window.gg4py.renderMarkup`
 # 跑（技术方案 §12）。
 parity = { cmd = "python tests/parity.py", depends-on = ["build", "setup:node", "setup:browsers"] }
