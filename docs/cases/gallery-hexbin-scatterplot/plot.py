@@ -36,7 +36,9 @@ def plot() -> ggplot:
             mapping=aes(fill=after_stat("density")), geom="tile", contour=False
         )
         + geom_point(colour="white")
-        + labs(x="x_values", y="y_values")
+        # `after_stat("density")` 的图例标题在核心里会落成 Python repr
+        # （`AfterStat(expr='density')`）；显式给 `fill` 标签，图上只写 `density`。
+        + labs(x="x_values", y="y_values", fill="density")
     )
 
 
