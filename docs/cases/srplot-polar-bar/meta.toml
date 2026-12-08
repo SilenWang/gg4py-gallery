@@ -1,0 +1,7 @@
+family = "geom-col"
+features = ["geom-col", "coord-polar", "fill-aes", "scale-fill-gradientn", "geom-text", "scale-limits"]
+ci = false
+title = "SRplot 复刻：极坐标条形图（45 个地区的疫情数值，平方根变换）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_polar_barplot_072_en"
+data = "页面 demo 的 45 行 × 2 列（072_polar_bar_yiqing.txt）：country 为 a1–a45、number 为 30–15385，原值见 data/polar-bar-yiqing.csv，数值内联在 plot.py"
+notes = "SRplot 072 复刻（https://www.bioinformatics.com.cn/plot_basic_polar_barplot_072_en）；页面不公开源码，按表单默认参数还原：数值做平方根变换（「For epidemic data, transform by default」）、中心孔 10、逆时针（counterclock，从 12 点方向起排）、epidemic colors 由红到蓝的渐变填充；45 根柱等距排一整圈（柱宽 0.8，白色细描边分隔），柱高 = sqrt(number)。页面 Output 那张示例图（072_basic_polar_barplot.png）实际是一张疫情地图插图（「Coronavirus (COVID-19) map」的论文示例图），不是本工具的输出，无法作为视觉基准，因此配色与版式按表单参数与 demo 数据还原。表单的「text fontsize 5.0 / distance of text to bar 3.0」是柱端文字口径（R `geom_text()` 用 mm，5.0 ≈ 14 pt）；demo 数据极差很大（30–15385，sqrt 后最短柱只有最长柱的 4%），45 个柱端标签会全部挤进中心环带互相覆盖、无法阅读，因此文字按页面「Edit the names by yourself」的口径改画成外圈名字标签（a1…a45，页面本意由使用者替换成国家/地区名），字号收到 2.2 mm（≈6.3 pt）。数值仍由柱高与渐变颜色表达，原值见 data/polar-bar-yiqing.csv。"
