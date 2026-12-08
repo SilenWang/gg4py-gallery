@@ -1,0 +1,6 @@
+family = "facet"
+features = ["facet-wrap", "aes-grouping"]
+ci = false
+title = "小多图：mtcars 按气缸数分面（facet_wrap）"
+source = "local:r-graph-gallery/223-faceting-with-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/223-faceting-with-ggplot2.html）；mtcars 的 mpg / wt / cyl 三列逐值内联（32 行），as.factor(cyl) 分面 + 默认 hue 离散配色，theme(legend.position='none')，默认 theme_grey()。"
