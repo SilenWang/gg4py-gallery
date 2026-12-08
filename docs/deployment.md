@@ -103,10 +103,52 @@ Pyodide 可用、改代码能重新出图），只是首次点「运行」多下
 4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin` 与
    `Cross-Origin-Embedder-Policy: require-corp`，页面里 `crossOriginIsolated === true`。
 
-### 自动部署（push main 即上线）
+### 自动部署（push main 且命中白名单即上线）
 
-`.github/workflows/deploy.yml` 会在每次推送到 `main` 时构建并直传 Pages，也可以
-在 Actions 页面手动 `workflow_dispatch`。本地要复跑同一件事：
+`.github/workflows/deploy.yml` 会在推送到 `main` 且改动命中下方白名单时构建并直传
+Pages，也可以在 Actions 页面手动 `workflow_dispatch`。
+
+#### 哪些改动会触发自动部署
+
+`paths` 用白名单而不是 `paths-ignore` 黑名单。两种写法的取舍要说清：
+
+- 命中白名单才部署，所以**新增一个构建输入却忘了写进列表，后果是静默跳过
+  部署**（工作流根本不创建，不会有红灯提醒）。
+- 黑名单反过来：忘了 ignore 一个新目录，后果只是白跑一次 30 分钟部署。
+
+也就是说白名单并不比黑名单「更安全」，它换来的是清单可读、收口明确：构建输入
+只有下面这几项，枚举得完；黑名单要枚举「所有与产物无关的路径」，顶层每新增一个
+无关目录都得多写一条，且没有自然的检查点。代价必须配一条维护纪律：**新增任何
+构建输入（目录或顶层文件）时同步改 `.github/workflows/deploy.yml` 的 `paths`**，
+漏了就手动 `workflow_dispatch` 补一次。
+
+| 路径 | 为什么进白名单 |
+| --- | --- |
+| `src/**` | 构建脚本、站点 TS/CSS（esbuild 入口），以及 `build:fonts` 读的文案表 |
+| `web/**` | `index.html`、`_headers`、`worker.js`、woff2 字体 |
+| `docs/cases/**` | 图库唯一数据源：IR、缩略图、`gallery.json`、编辑器源码 |
+| `pixi.toml` / `pixi.lock` | `GG4PY_REV` 与全部依赖；内核 pin 在 `activation.env` |
+| `package.json` | codemirror / typescript / wrangler 版本 |
+| `tsconfig.json` | esbuild 读的 TS 转译选项 |
+| `.github/workflows/deploy.yml` | 改部署流程本身 |
+
+以下**不会**触发：`README*.md`、`docs/*.md`、`tests/**`、
+`.github/workflows/ci.yml`、`design/**`、`ruff.toml`、`tsconfig.render.json`。
+它们只影响文档、门禁或类型检查，不改变 `dist/` 的任何字节。特别是
+`design/prototype/`：它是视觉契约，站点实际加载的是 `src/site/style/` 下的移植
+副本，改原型不会自动进产物。
+
+**纯文档 / 测试类 PR 合入 `main` 后线上不会自动更新，这是有意的。** 需要让这类
+改动带动一次发布（例如验证域名、缓存或响应头）时，到 Actions 页面手动
+`workflow_dispatch` 跑一次 Deploy。
+
+白名单不会减少案例 PR 的部署次数：`docs/cases/**` 是真实产物输入，每个案例合入
+仍然部署一次。它省掉的是文档 / 测试 / 流程类 push；要降低案例批次本身的部署
+次数，得把多个案例合成一个批次 PR（另一个话题）。
+
+#### 本地复跑
+
+本地要复跑同一件事：
 
 ```bash
 export CLOUDFLARE_API_TOKEN=...      # 权限：Account → Cloudflare Pages → Edit

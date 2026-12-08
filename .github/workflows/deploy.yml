@@ -7,10 +7,45 @@ name: Deploy
 # 为什么不用 Pages 的 Git 集成：构建需要 pixi（897 MB 环境 + 内核克隆 +
 # Pyodide 轮子），Pages 构建镜像没有 pixi，也不缓存 `.cache/pyodide-*`
 # 与 `.cache/brotli`；而且 Git 集成与 Direct Upload 双向不可逆。
+#
+# 为什么用 `paths` 白名单而不是 `paths-ignore` 黑名单：构建输入面小且稳定，
+# 可以逐项枚举；黑名单则要枚举「所有与产物无关的路径」，顶层每新增一个这样
+# 的目录都会白跑一次 30 分钟部署，也没有收口点。
+# 白名单的代价是**漏项即静默跳过部署**（不会报错），所以维护约定见下面注释
+# 与 docs/deployment.md：新增任何构建输入（目录或顶层文件）必须同步本列表；
+# 漏了用 workflow_dispatch 手动补一次。
+#
+# 白名单按 pixi.toml 的构建链反推（build → build:data / build:site /
+# build:runtime → build:br）：
+#   src/**        构建脚本 + 站点 TS/CSS（esbuild 入口）；build:fonts 还读
+#                 src/build/{family_labels,title_heads}.py 与 src/site/i18n.ts
+#   web/**        index.html、_headers、worker.js、woff2 字体
+#   docs/cases/** 图库唯一数据源（IR / 缩略图 / gallery.json / 编辑器源码）
+#   pixi.toml     GG4PY_REV 与全部依赖；内核 pin 在 activation.env
+#   pixi.lock     环境精确版本
+#   package.json  codemirror / typescript / wrangler（esbuild 另由 pixi 提供）
+#   tsconfig.json esbuild 读的 TS 转译选项
+#   deploy.yml    改部署流程本身，值得跑一次验证
+#
+# 明确不触发：README*.md、docs/**（cases 除外）、tests/**、ci.yml、design/**、
+# ruff.toml、tsconfig.render.json——它们只影响文档、门禁或类型检查，不改变
+# dist/ 的任何字节。`design/prototype/` 是视觉契约，站点加载的是
+# src/site/style/ 下的移植副本，改原型不会自动进产物。
+# 纯文档 / 测试 push 合入 main 后线上不会更新，这是有意的；需要时手动
+# workflow_dispatch。详见 docs/deployment.md「哪些改动会触发自动部署」。
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'docs/cases/**'
+      - 'pixi.toml'
+      - 'pixi.lock'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 concurrency:
