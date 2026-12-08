@@ -1,0 +1,6 @@
+family = "annotate"
+features = ["annotate", "geom-text", "fontface-bold", "angle"]
+ci = false
+title = "散点图：mtcars 图上的文字标注"
+source = "local:r-graph-gallery/233-add-annotations-on-ggplot2-chart"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/233-add-annotations-on-ggplot2-chart.html）；复刻「Adding text with geom_text() or geom_label()」一节的第一张图（thecodeA）：mtcars 的 wt / mpg 两列逐值内联（32 行，R 行序），两处文字标注取原文注明可简写的 annotate(\"text\", x = c(2, 4.5), y = c(20, 25), label = c(\"label 1\", \"label 2\"), color = \"orange\", size = 7, angle = 45, fontface = \"bold\") 等价写法，位置、文案与样式参数均照原文。"
