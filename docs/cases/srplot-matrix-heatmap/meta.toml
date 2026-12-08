@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["geom-tile", "scale-fill-gradient", "coord-fixed"]
+ci = false
+title = "矩阵热图：5×5 数值矩阵"
+source = "local:srplot/064-matrix-heatmap"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_matrix_heatmap_064_en）；页面内嵌 demo 数据 5 行 × 5 列，按默认表单参数还原：YlGnBu 色板、色标 0–50、1 pt 白色网格线、矩形、不标数值、正方形单元格。"
