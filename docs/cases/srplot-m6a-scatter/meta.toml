@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "scale-limits", "stat-smooth"]
+ci = false
+title = "SRplot 复刻：m6A 与 RNA-seq 散点图"
+source = "SRplot 复刻 https://www.bioinformatics.com.cn/plot_basic_m6a_exp_scatter_plot_088_en"
+notes = "demo 数据 609 行 × 3 列（gene / methylated log2fc / expression log2fc，取自页面 textarea 与 088_plot_basic_m6a_exp_scatter_plot_en.xlsx），内联在 plot.py。6×6 in 方图（表单默认 8×8，字号比例对齐参考 PNG），坐标轴在 (0, 0) 交叉、两轴 -8…8 每 2 一格，黑点 + 红色 lm 拟合线（带置信带），左上角标 Pearson R = 0.82 与 p < 1e-10。上游 demo 图把两列画反：横轴实际是 expression 列、纵轴是 methylated 列（SHANK2 落在 (3.56, 6.77)），但轴文字仍是 x = methylated log2fc、y = expression log2fc；本示例沿用同一列序与标题位置，与参考图一致。"
