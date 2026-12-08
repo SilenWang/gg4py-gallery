@@ -1,0 +1,15 @@
+family = "geom-linerange"
+features = [
+  "geom-linerange",
+  "geom-point",
+  "size-aes",
+  "scale-colour-manual",
+  "scale-breaks",
+  "ordered-discrete-axis",
+  "legend-right",
+  "multi-layer",
+]
+ci = false
+title = "SRplot：GO/KEGG 富集点线图（通路显著性 × 基因数）"
+source = "SRplot 复刻 https://www.bioinformatics.com.cn/plot_basic_GO_KEGG_bar_dot_plot_111_en"
+notes = "demo 数据 17 行 × 5 列（Term / Category / Count / Pvalue / Regulation），内联在 plot.py。横线用 geom_linerange(xmin = 0, xmax = -log10(Pvalue))，末端点大小映射 Count、颜色按 Up / Down；BP 与 KEGG 两组、组内 Up 在上 Down 在下。"
