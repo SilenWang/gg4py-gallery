@@ -120,14 +120,14 @@ def build():
         )
         + geom_point(aes(x="logp", y="pos", colour="regulation", size="count"))
         + scale_colour_manual(values={"Up": UP_COLOUR, "Down": DOWN_COLOUR})
-        + scale_size_area(max_size=21.0, breaks=[30, 60, 90, 120, 180])
+        + scale_size_area(max_size=12.0, breaks=[30, 60, 90, 120, 180])
         + scale_y_continuous(
             breaks=_POSITIONS,
             labels=[row[0] for row in _ORDERED],
-            limits=(0.4, len(_ORDERED) + 1.4),
+            limits=(0.4, len(_ORDERED) + 2.2),
             expand=(0, 0),
         )
-        + scale_x_continuous(limits=(0, 80), breaks=[0, 20, 40, 60, 80], expand=(0, 0))
+        + scale_x_continuous(limits=(0, 90), breaks=[0, 20, 40, 60, 80], expand=(0, 0))
         + labs(x="-log10(Pvalue)", y=None, colour=None, size="Count")
         + theme_bw()
         + theme(
