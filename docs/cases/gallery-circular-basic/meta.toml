@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "coord-polar"]
+ci = false
+title = "环形条形图：60 根柱绕一圈的最基础画法"
+source = "local:r-graph-gallery/295-basic-circular-barplot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/295-basic-circular-barplot.html）；原文 sample(seq(10,100), 60) 无种子，这里取种子 20261209 的 60 个整数内联在 plot.py。柱按 as.factor(id) 等距排布、fill = alpha(\"blue\", 0.3)，ylim(-100, 120) 的负下界留出中心孔洞，theme_minimal 关掉轴文字 / 轴标题 / 网格。与进阶版 docs/cases/gallery-circular-barplot 同一套 coord_polar 口径。"
