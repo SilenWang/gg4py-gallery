@@ -8,9 +8,9 @@
       geom_point(colour = "white")
 
 口径：原页 `1:100 + rnorm(100, sd = 20)` / `1:100 + rnorm(100, sd = 27)` 没有
-种子，示例固定种子 198 复刻同样的双变量正态散布，100 行逐值内联；默认
-`theme_grey()` 与 `scale_fill_gradient(low = "#132B43", high = "#56B1F7")`
-（fill 映射到 `after_stat("density")`）原样保留。
+种子，示例固定种子 198 复刻同样的双变量正态散布，在 `data()` 里现场生成
+（不依赖磁盘）；默认 `theme_grey()` 与 `scale_fill_gradient(low = "#132B43",
+high = "#56B1F7")`（fill 映射到 `after_stat("density")`）原样保留。
 """
 
 import numpy as np
