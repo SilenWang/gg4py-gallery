@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "geom-path", "geom-text", "coord-polar"]
+ci = false
+title = "环形条形图：按组分色，带组名与参考圆"
+source = "local:r-graph-gallery/297-circular-barplot-with-groups"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/297-circular-barplot-with-groups.html）；原文 sample(seq(10,100), 60) 无种子，与同族 gallery-circular-basic / gallery-circular-labels 共用种子 20261209 的同一份 60 个整数。分组 A/B/C/D = 10/30/14/6，每组尾部补 3 个空位（共 72 槽），arrange(group) 后 id = 1..72；fill = group（默认 hue 色板）+ alpha 0.5，ylim(-100, 120)，coord_polar(start = 0)。两处等价改写：① 20/40/60/80 参考圆用 scale_y_continuous(breaks) + panel.grid.major.y 的极坐标同心圆（原文逐组 geom_segment 拼弧），另带 coord_polar 的 0.45 外圈；② 组内基线用 geom_path 画 (start, -5) → (end, -5)，走 coord_munch 弯成弧（原文 geom_segment；内核的 geom_linerange 在极坐标下走 segments 不细分，端点会落成直线弦）。组名 A/B 右对齐、C/D 左对齐，柱顶人名 angle / hjust 沿用原文手算的 label_data。"
