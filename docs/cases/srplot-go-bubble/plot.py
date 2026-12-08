@@ -89,8 +89,8 @@ def build():
         )
         + scale_size_continuous(name="count", range=(2.0, 6.0))
         + scale_colour_gradient(name="-log10(pvalue)", low="#00FF00", high="#FF0000")
-        + labs(x=None, y=None)
+        + labs(x="Enrichment", y=None)
         + theme_bw()
-        + theme(**{"panel.grid.minor": element_blank()})
+        + theme(**{"panel.grid.minor.y": element_blank()})
     )
     return {"plot": p, "size": SIZE}
