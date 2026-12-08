@@ -1,0 +1,6 @@
+family = "geom-bin2d"
+features = ["stat-bin-2d", "scale-fill-viridis", "theme-bw", "guide-legend"]
+ci = false
+title = "密度图：70 × 70 分箱的二维直方图"
+source = "local:r-graph-gallery/2d-density-plot-with-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/2d-density-plot-with-ggplot2.html）；原页「2d Histogram」一节：三簇 rnorm(20000) 无种子，固定种子 2202 在 data() 里现场生成（浏览器不读磁盘）；geom_bin2d(bins = 70) 与 theme_bw() 照上游，scale_fill_continuous(type = \"viridis\") 在核心里不读 type，改用等价的 scale_fill_viridis_c()。"
