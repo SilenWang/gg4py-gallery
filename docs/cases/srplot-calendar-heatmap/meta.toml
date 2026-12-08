@@ -1,0 +1,7 @@
+family = "geom-tile"
+features = ["geom-tile", "scale-fill-gradient", "guide-colourbar"]
+ci = false
+title = "日历热图：pm25 两年日值"
+source = "SRplot: plot_basic_calendar_heatmap_plot_098_en（页面无源码，按 demo 数据与页面内嵌输出图复刻）"
+data = "页面 demo 数据 730 行 × 2 列（date / pm25），内联在 plot.py"
+notes = "上游参考来自页面内嵌输出图（098_basic_calendar_heatmap_plot.png）：2019–2020 两年各一块、上下排列，每块 7 行（周日在最上）× 53 列（周），列从包含 1 月 1 日的那一周的周日算起，缺测日留白；连续色阶红（#CB0920）→ 白 → 蓝（#1A76B3），高值红、低值蓝，右侧竖直色条 0–113.568（数据范围两侧各扩 5%）；格子之间 #BEBEBE 灰缝，月份之间黑色分隔线，月份英文缩写居中在列块下方，星期标签两列全称。expected.svg 由站点渲染器从同一份 IR 生成（白底快照，ci = false）。"
