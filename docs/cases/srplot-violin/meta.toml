@@ -1,0 +1,7 @@
+family = "geom-violin"
+features = ["geom-violin", "geom-boxplot", "scale-fill-manual", "wide-to-long"]
+ci = false
+title = "小提琴图：A/B 两组 × 3 重复样本的分布"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_vertical_horizontal_violin_plot_068_en"
+data = "页面 demo 矩阵（10 基因 × A1..B3），按样本列转长表后内联在 plot.py"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_vertical_horizontal_violin_plot_068_en）；页面 demo 10 行 × 7 列（genes + A1..B3）内联进 plot.py。按默认表单参数还原：纵向、图幅 8×6 in、ticks 12、axis label 16、cut 2.0（内核 trim=False 按 3×bw 延伸，比页面的 2×bw 多一点留白）、edge line width 1.0、Arial、无轴标题、x 轴标签旋转 90°；前 3 个样本 #E64B35、后 3 个 #4DBBD5（页面默认色），Fill=box 即小提琴内嵌箱线图。"
