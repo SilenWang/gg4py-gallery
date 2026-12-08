@@ -7,19 +7,18 @@ demo 数据 21 行 × 2 列（Description / Gene Count），取自页面内嵌�
 原图口径：横向条形，条长是基因数，按 KEGG Pathway 的六大类着色，类别之间
 连续排布；条端右侧标数值，x 轴 0–18 每 2 一格。
 
-与上游 demo 图的差异（上游不公开源码，按页面表单与出图结果还原）：
+与上游 demo 图的对齐情况（上游不公开源码，按页面内嵌 demo 数据与出图结果还原）：
 
-1. 上游按**输入顺序**把色带切成 1/1/1/2/4/12 六段（页面要求用户自己按 KEGG
-   六大类排序输入），并不核对每条通路真实属于哪一类，右侧色带也没有类别名。
-   这里按 KEGG Pathway 分类表（https://www.kegg.jp/kegg/pathway.html）真实归类，
-   段大小仍是同样的 1/1/1/2/4/12：Metabolism 1（Glycine, serine and threonine
-   metabolism）／Genetic Information Processing 1（Ribosome）／Environmental
-   Information Processing 1（ErbB signaling pathway）／Cellular Processes 2／
-   Organismal Systems 4（含 Neurotrophin signaling pathway 与 Osteoclast
-   differentiation）／Human Diseases 12。代价是组内顺序不再等于 demo 行序
-   （组内仍按 demo 行序排）。
-2. 上游的类别标识是右侧一条按组行数拉伸的无字色带；这里用 gg4py 的常规图例，
-   六项等距并带类别名，颜色与类别顺序不变（页面表单默认的 npg 前六色）。
+1. 分组与行序一致。上游从顶到底的条长依次是 5 / 10 / 9 / 16,16 / 12,12,12,12 /
+   12 条类目，正好是 KEGG 六大类（Metabolism → Genetic Information Processing →
+   Environmental Information Processing → Cellular Processes → Organismal
+   Systems → Human Diseases）的行数 1/1/1/2/4/12，组内保持 demo 行序。这里同序。
+   归类依据 https://www.kegg.jp/kegg/pathway.html：Neurotrophin signaling pathway
+   属 Organismal Systems，ErbB signaling pathway 属 Environmental Information
+   Processing。
+2. 唯一的形态差异：上游的类别标识是右侧一条按组行数拉伸、不带文字的色带；这里
+   用 gg4py 的常规图例，六项等距并带类别名。颜色与类别顺序不变（页面表单默认的
+   npg 前六色）。数值标签两图都在条外右端、黑字。
 
 数据全部内联：浏览器编辑器不读磁盘，也没有 `data/` 目录。
 """

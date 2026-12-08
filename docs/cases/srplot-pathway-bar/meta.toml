@@ -10,4 +10,4 @@ features = [
 ci = false
 title = "SRplot：通路富集分类柱状图（KEGG 六大类 × 基因数）"
 source = "SRplot 复刻 https://www.bioinformatics.com.cn/plot_basic_pathway_enrichment_categorical_bar_plot_124_en"
-notes = "demo 数据 21 行 × 2 列（Description / Gene Count，取自页面内嵌数据与 124_pathway_category_example_en.xlsx），内联在 plot.py。横向条形 + coord_flip，条长是基因数，按 KEGG Pathway 六大类着色（页面表单默认 npg 前六色），条端右侧标数值，x 轴 0–18 每 2 一格。与上游 demo 图的差异：① 上游按输入顺序把色带切成 1/1/1/2/4/12 六段、右侧色带不写类别名，这里按 KEGG 分类表真实归类（段大小同为 1/1/1/2/4/12），代价是组内顺序不再等于 demo 行序；② 上游是无字拉伸色带，这里用常规六项图例并标类别名。"
+notes = "demo 数据 21 行 × 2 列（Description / Gene Count，取自页面内嵌数据与 124_pathway_category_example_en.xlsx），内联在 plot.py。横向条形 + coord_flip，条长是基因数，按 KEGG Pathway 六大类着色（页面表单默认 npg 前六色），条端右侧标数值，x 轴 0–18 每 2 一格。分组与行序同上游：按 KEGG 六大类（1/1/1/2/4/12）从顶到底排列，组内保持 demo 行序。唯一差异是类别标识——上游右侧是按组行数拉伸的无字色带，这里用常规六项图例并标类别名。"
