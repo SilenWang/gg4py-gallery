@@ -124,8 +124,12 @@ def build():
         # 上游把数值写在条外右端（黑字）；轴端留到 18，最长条 16 的标签不会被裁。
         + geom_text(aes(label="label"), hjust=-0.35, size=2.6)
         + scale_fill_manual(values=COLOURS, breaks=CATEGORIES)
-        + scale_x_discrete(limits=_LEVELS)
-        # 轴端留到 18（上游同口径，每 2 一格）：最长条 16 与右界之间还有一格。
+        # 离散类目轴：两边各留 1.2 个类别位（≥0.6 的口径）。条宽 0.82 吃掉半条
+        # （0.41 位）后，首末条与面板上下沿仍有 ≈0.79 位（≈14pt），不贴边、不削平。
+        + scale_x_discrete(limits=_LEVELS, expand=(0, 1.2))
+        # 计数轴：上限 18 是 max(count)=16 的 1.125 倍（≥1.08 的余量口径），
+        # 最长条顶到面板右沿还有 2 格（≈30pt）。expand=(0,0) 只锁轴范围，
+        # 柱顶不会被贴死，因为上限本身已留出 8% 以上的余量。
         + scale_y_continuous(limits=(0, 18), breaks=list(range(0, 19, 2)), expand=(0, 0))
         # coord_flip 后数值轴翻到底部：轴标题跟 `srplot-horizontal-bar-062`
         # 一样写在 x 上（写 y 会留在左侧竖排，压到画布缘）。
