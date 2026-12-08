@@ -20,6 +20,7 @@ import datetime as dt
 
 from ggcore.plot import (
     aes,
+    annotate,
     geom_segment,
     geom_tile,
     ggplot,
@@ -149,10 +150,11 @@ GAP_WIDTH = 1.4
 #: 月份分隔线（输出图约 5 px 黑线）。
 MONTH_LINE_COLOUR = "#000000"
 MONTH_LINE_WIDTH = 1.8
-#: 色阶范围：数据 min / max 两侧各扩 5%（与 ggplot 默认 expansion 同口径）。
-VALUE_LIMITS = (-5.68, 119.25)
-#: 色条刻度（数据 0–113.568，取整十）。
-VALUE_BREAKS = (0, 20, 40, 60, 80, 100)
+#: 色阶范围：按上游输出图色条两端采样（0 在 y≈725、120 在 y≈375 / 384 px），
+#: 即数据 0–113.568 两侧各留约 6 个单位，色条七档刻度正好落在 0…120。
+VALUE_LIMITS = (-6.0, 122.0)
+#: 色条刻度（上游输出图七档）。
+VALUE_BREAKS = (0, 20, 40, 60, 80, 100, 120)
 
 #: 两块之间的空隙（单位：格子行高）。输出图里约 120 px ≈ 3.7 行。
 BLOCK_GAP = 3.7
@@ -166,12 +168,24 @@ def _week_origin(year):
     return jan1 - dt.timedelta(days=(jan1.weekday() + 1) % 7)
 
 
+def _day_at(offset):
+    """第 offset 个 demo 值对应的日期。
+
+    页面 demo 的 730 行覆盖 2019-01-01 … 2020-12-31，但**没有 2020-02-29**
+    （闰年缺测日）：从 2020-03-01 起每条值顺延一天，2/29 在图上留白。
+    """
+    day = START + dt.timedelta(days=offset)
+    if day >= dt.date(2020, 2, 29):
+        day += dt.timedelta(days=1)
+    return day
+
+
 def _block(year, base):
     """把该年的每一天折成 (列, 行, 值)：列 0–52，行 base..base+6（周日在顶）。"""
     origin = _week_origin(year)
     xs, ys, values = [], [], []
     for offset, value in enumerate(VALUES):
-        day = START + dt.timedelta(days=offset)
+        day = _day_at(offset)
         if day.year != year:
             continue
         xs.append(float((day - origin).days // 7))
@@ -227,6 +241,9 @@ def build():
             linewidth=MONTH_LINE_WIDTH,
             inherit_aes=False,
         )
+        # 每块上方居中的年份（上游输出图两块各一个）。
+        + annotate("text", x=26.0, y=TOP_BASE + 7.6, label="2019", size=12)
+        + annotate("text", x=26.0, y=9.35, label="2020", size=12)
         + scale_fill_gradientn(
             colours=COLOURS,
             limits=VALUE_LIMITS,
@@ -247,10 +264,10 @@ def build():
         + scale_y_continuous(
             breaks=breaks,
             labels=labels,
-            limits=(0.5, TOP_BASE + 6.5),
+            limits=(0.5, TOP_BASE + 8.4),
             expand=(0, 0),
         )
-        + labs(x=None, y=None, title="Calendar heatmap of pm25", subtitle="pm25", fill=None)
+        + labs(x=None, y=None, title="Calendar Heat Map of pm25", fill=None)
         + theme_bw(base_size=11)
         + theme(
             **{
@@ -259,13 +276,11 @@ def build():
                 "axis.ticks": element_blank(),
                 "axis.text": element_text(size=13.5, colour="#000000"),
                 "axis.title": element_blank(),
-                # 副标题是输入第二列的列名，居中在面板上方（输出图的位置）。
-                "plot.subtitle": element_text(size=14, hjust=0.5),
                 "plot.title": element_text(size=20, hjust=0.5, margin=margin(0, 0, 30, 0)),
                 "legend.title": element_blank(),
                 "legend.text": element_text(size=10),
                 "legend.margin": margin(0, 0, 0, 29),
-                "plot.margin": margin(43, 6, 32, 2),
+                "plot.margin": margin(42, 6, 28, 2),
             }
         )
     )
