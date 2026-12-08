@@ -1,0 +1,7 @@
+family = "geom-histogram"
+features = ["stat-bin", "stat-function", "normal-fit", "scale-breaks", "theme-classic"]
+ci = false
+title = "直方图：FPKM 分布叠加正态拟合曲线"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_histogram_with_without_fit_069_en"
+data = "页面 demo 的 398 个基因 FPKM 值（069_histogram_sample_data.xlsx）；gene 列见 data/histogram.csv，数值内联在 plot.py"
+notes = "SRplot 069 复刻（https://www.bioinformatics.com.cn/plot_basic_histogram_with_without_fit_069_en）；页面的「frequency, fitness」口径：y 轴为密度，柱高 = count/(binwidth × 398)，叠加 `dnorm(mean, sd)` 正态密度曲线。按表单默认参数还原：图幅 8×6 in、50 个等宽分箱（断点 seq(min, max, length.out = 51)，条形 44 根与参考图一致）、柱填充 #4DBBD5 / 描边 #000000、拟合曲线 #E64B35、ticks 20、axis label 24、Arial、Grid = YES（灰色主网格）、无图例、x 轴标题取数值列名 fpkm、y 轴标题 Frequency。拟合曲线的 mean 3.758362505 / sd 1.960534029 在案例内预计算后经 args 传给 stat_function 的 callable，浏览器端不再二次统计。已知差异：页面 demo 图用的是旧版配色（橙柱 #D96622 + 纯红曲线 #FF0000），这里按当前表单默认色还原。"
