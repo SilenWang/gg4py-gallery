@@ -1,0 +1,6 @@
+family = "theme"
+features = ["theme-plot", "plot-background", "panel-background", "element-rect"]
+ci = false
+title = "散点图：图表背景与面板背景的配色"
+source = "local:r-graph-gallery/240-custom-layout-background-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/240-custom-layout-background-ggplot2.html）；复刻「Background color: plot.background and panel.background」一节的 thecode2-1：mtcars 的 mpg / wt 两列逐值内联（32 行，R 行序），7 × 7 画幅同原图；plot.background = element_rect(fill = \"green\")、panel.background = element_rect(fill = \"red\", colour = \"blue\") 逐项照原文，面板边框线宽沿用父元素 rect 的取值（原文未给 linewidth）。页面后两节（panel.grid.major / panel.grid.minor 的线型与移除）不在这张图里。"
