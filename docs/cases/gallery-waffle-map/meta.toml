@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["geom-tile", "facet-wrap", "scale-fill-gradientn", "coord-cartesian", "panel-grid"]
+ci = false
+title = "晶圆图：半导体 wafer map（六分面热图）"
+source = "local:r-graph-gallery/285-waffer-map"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/285-waffer-map.html）；上游 madeUp.csv 有 875,429 行原始测量值，原 R 代码先按 (X.Axis, Y.Axis, Group) 对 randVals 求均值再画，所以本图内联的是聚合后的 2,650 个格点均值（A 190 / B 490 / C 475 / D 371 / E 490 / F 634，均值 0.04–10.95），不是原始行。geom_tile() 照上游（默认 0.9 × 0.9）；数据 X 到 49、Y 到 30，coord_cartesian(xlim = c(0, 20), ylim = c(0, 20)) 只裁剪显示范围；scale_fill_gradientn(colors = rainbow(100)) 的 100 色按 HSV(h = i/100, s = 1, v = 1) 展开内联；ggtitle('Wafer Map') 用等价的内核 labs(title = ...)；主题沿用默认 theme_grey()，只把 panel.background 改为白底、panel.grid.major/minor 改为 #E0E0E0，图例按 guides(fill = guide_legend(title = 'Legend')) 关闭连续色标、改用离散图例。"
