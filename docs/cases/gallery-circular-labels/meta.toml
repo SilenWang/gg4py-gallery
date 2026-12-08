@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "geom-text", "coord-polar"]
+ci = false
+title = "环形条形图：柱顶沿径向排一圈可读的标签"
+source = "local:r-graph-gallery/296-add-labels-to-circular-barplot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/296-add-labels-to-circular-barplot.html）；原文 sample(seq(10,100), 60) 无种子，与同族 gallery-circular-basic 共用种子 20261209 的同一份 60 个整数（两页原文共用这段抽样代码）。标签角度 / 对齐沿用 R 原文手算的 label_data：angle = 90 - 360*(id-0.5)/60，落在左半圈（< -90°）的翻 180° 并改 hjust = 1；标签 y = value + 10，柱顶外侧 10 个单位。与 basic 的差别只有柱色 fill = alpha(\"skyblue\", 0.7) 与这一圈标签。"
