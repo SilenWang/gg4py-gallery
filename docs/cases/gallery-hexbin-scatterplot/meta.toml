@@ -1,0 +1,6 @@
+family = "geom-density2d"
+features = ["stat-density-2d", "scale-fill-gradient", "theme-grey"]
+ci = false
+title = "密度图：二维密度瓦片上的散点"
+source = "local:r-graph-gallery/198-scatter-and-density-plot-ggplot2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/198-scatter-and-density-plot-ggplot2.html）；1:100 + rnorm 的合成数据用固定种子 198 在 plot.py 里现场生成（不依赖磁盘），stat_density2d 的网格用 geom = tile 铺满面板（contour = FALSE），散点用白色描在密度之上；默认 theme_grey() 与 fill 的蓝渐变（#132B43 → #56B1F7）照上游保留。已知差异：图例刻度在量级 < 1e-4 时按宽度选科学记数法（3e-05 / 6e-05 / 9e-05，上游写 0.00003 / 0.00006 / 0.00009），见内核 docs/notes/scales.md §12。"
