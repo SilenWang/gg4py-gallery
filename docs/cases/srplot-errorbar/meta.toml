@@ -1,0 +1,7 @@
+family = "geom-errorbar"
+features = ["geom-errorbar", "geom-line", "geom-point", "scale-colour-manual", "grouped"]
+ci = false
+title = "SRplot：误差线图（三组处理的均值 ± 标准差）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_errorbar_plot_025_en"
+data = "页面 demo 数据（Line × Condition 各 3 个重复，27 行），按组算 mean ± sd 后内联在 plot.py"
+notes = "SRplot 025 复刻；三条 Line 各连三个 Condition 的均值点，误差线为 mean ± 样本标准差（n − 1）；NPG 前三色 + 圆形标记 + 折线，图例在面板左上角。"
