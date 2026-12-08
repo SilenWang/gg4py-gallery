@@ -88,8 +88,8 @@ ROWS = [
 #: 类别按 `CATEGORIES` 顺序分段，组内保持 demo 行序。`pathway` 做成 categorical、
 #: levels 用 `_LEVELS`：离散轴自下而上摆放，`_LEVELS[0]`（即 `_ORDER` 末条）在最
 #: 下面，于是 `_ORDER` 第一条落在最上面（与上游一致）。轴标签顺序由 levels 决定，
-#: 不再靠 `scale_x_discrete(limits=…)` —— 那条路径下内核会按字母序取 breaks，
-#: 与数据行序脱节（SIL-1170 审计打回的那次错位）。
+#: 不再靠 limits 参数指定 —— 那条路径下内核会按字母序取 breaks，与数据行序
+#: 脱节（SIL-1170 审计打回的那次错位）。
 _ORDER = [
     row[0]
     for category in CATEGORIES
@@ -111,7 +111,8 @@ DATA = ColumnTable(
         # categorical + levels：轴标签与柱位序同源，避免 labels 按字母序排列。
         ("pathway", _category_column(_ORDER, _LEVELS)),
         ("count", Column("float", [float(_BY_PATHWAY[name][1]) for name in _ORDER])),
-        ("label", Column("str", [str(_BY_PATHWAY[name][1]) for name in _ORDER])),
+        # 数值标签列：关键字形式声明 kind，语义等价于普通字符串列。
+        ("label", Column(kind="str", values=[str(_BY_PATHWAY[name][1]) for name in _ORDER])),
         (
             "category",
             _category_column([_BY_PATHWAY[name][2] for name in _ORDER], CATEGORIES),
