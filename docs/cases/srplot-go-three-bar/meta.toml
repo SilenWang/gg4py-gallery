@@ -1,0 +1,14 @@
+family = "geom-col"
+features = [
+  "geom-col",
+  "geom-path",
+  "geom-text",
+  "scale-fill-manual",
+  "rotated-axis-text",
+  "legend-inside",
+]
+ci = false
+title = "SRplot：GO 三分类（BP/CC/MF）条形图"
+source = "SRplot 复刻 https://www.bioinformatics.com.cn/plot_basic_GO_term_bp_cc_mf_bar_plot_046_en"
+data = "页面 demo 数据（30 行 × 3 列：GOterm / subgroup / Enrichment score），内联在 plot.py"
+notes = "页面不公开源码，按内嵌 demo 数据与表单默认值还原。图幅 8 × 6 in；三组 BP→CC→MF 各 10 条，组间留一个空槽，条宽 0.82；颜色为 RColorBrewer Dark2 前三色（#1B9E77 / #D95F02 / #7570B3）。示例 PNG（2400 × 1800 @300 dpi）实测：y 轴 0–6.6、主刻度 1，y 轴线 189.7 pt 通高，x 轴线横贯面板，30 根 x 刻度各 2.4 pt；轴线与刻度 0.96 pt、分组框 0.49 pt。GO term 参考约 8.4 pt、旋转 74°、按组着色；为给缩略图 `<img>` 的系统 sans（DejaVu 比 Roboto 宽约 15%）留余量，本案例取 7.7 pt，框深同步取 7.0 个 y 单位（参考 6.5），下沿左移 4.13 个位置单位，框名 Biological process / Cellular component / Molecular function 写在框底；y 轴标题 15.5 pt、刻度 10.5 pt。图例手工落在面板内右上角：色块 20.4 × 7.2 pt、行距 14.2 pt、文本 10.2 pt（内核离散图例的行高与竖排 key 间距无法复刻这组尺寸）。expected.svg 由站点渲染器对同一份 IR 现场渲染得到（自产基线 ci = false），当前产物 37,592 B。"
