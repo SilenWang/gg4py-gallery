@@ -131,6 +131,49 @@ def test_titles_split_into_zh_and_en() -> None:
     assert title["en"] == "facet: grid r ~ c"
 
 
+def test_english_title_falls_back_to_case_slug_globally() -> None:
+    """tail 含中文时全量统一回退到 case id（SIL-1175），不为个别案例特判。"""
+    import build_data  # noqa: PLC0415
+
+    title, _ = build_data._titles(
+        "密度图：70 × 70 分箱的二维直方图", "gallery-2d-density", "Density"
+    )
+    assert title["en"] == "Density: gallery 2d density"
+
+
+def test_2d_stat_features_are_not_folded() -> None:
+    """2D 统计词明确不登记（SIL-1175）：原词保留，不误挂 1D 能力标签。"""
+    from family_labels import (  # noqa: PLC0415
+        FEATURE_ALIASES,
+        normalize_features,
+        tags_for,
+    )
+
+    tokens = ["stat-bin-2d", "stat-density-2d"]
+    assert not set(tokens) & FEATURE_ALIASES.keys()
+    assert normalize_features(tokens) == tokens
+    # 族标签已经说明「二维分箱」；折成 stat-bin / stat-density 会多出
+    # geom-histogram / geom-density 的「直方图 / 密度」标签，属于误标。
+    assert tags_for("geom-bin2d", tokens) == ["geom-bin2d"]
+
+
+def test_chinese_insight_has_no_raw_feature_tokens() -> None:
+    """中文「解读」只写散文（SIL-1175）：API 特性词只留在英文 Features 行。"""
+    import build_data  # noqa: PLC0415
+
+    insight = build_data._insight(
+        {"title": "密度图", "features": ["stat-bin-2d", "scale-fill-viridis"]},
+        {"zh": "二维分箱", "en": "Bin 2D"},
+        ["geom_bin2d"],
+    )
+    assert "stat-bin-2d" not in insight["zh"]
+    assert "特性" not in insight["zh"]
+    assert insight["zh"].startswith("二维分箱：密度图")
+    # 英文保留完整词表：详情与搜索仍能按 `stat-bin-2d` 命中。
+    assert "stat-bin-2d" in insight["en"]
+    assert "scale-viridis" in insight["en"]
+
+
 def test_title_head_table_covers_chinese_heads() -> None:
     """所有中文 head 都有登记；新 case 引入未登记 head 时这里会指出来。"""
     from title_heads import TITLE_HEADS  # noqa: PLC0415

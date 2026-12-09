@@ -50,6 +50,12 @@ docs/cases/gallery-line-basic/
 | `ci` | 参考图类型：`true` = svglite 基线（20 条），`false` = 站点渲染器自产基线（59 条）；`tests/parity.py` 的 `is_self_baseline()` 据此决定对拍归一化分叉 |
 | `tolerance` | 预留字段，当前未生效：20 条 case 的 `meta.toml` 里写了 `{ png = ... }`，但仓库里没有消费点，像素对拍只用全局阈值 |
 
+`features` 只登记「R 函数 / 参数名 → 内核能力词」的折算。已经是能力词、但钉住的内核
+taxonomy 没有对应词的 2D 统计词（`stat-bin-2d` / `stat-density-2d`）明确不登记：折成
+1D 的 `stat-bin` / `stat-density` 会把二维分箱误标成「直方图 / 密度」，而族标签
+（`geom-bin2d` 二维分箱）已经覆盖。中文「解读」不罗列这些 API 特性词，完整词表保留在
+英文 `Features:` 行（SIL-1175）。
+
 ## 新增一条示例
 
 1. 新建 `docs/cases/<new-case>/`，放 `plot.py`、`meta.toml`、`expected.svg`（可选 `data/`）。
