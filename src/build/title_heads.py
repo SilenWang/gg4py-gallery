@@ -97,6 +97,7 @@ TITLE_HEADS: dict[str, str] = {
     '小多图': 'Small multiples',
     '标题定制': 'Title customization',
     '密度图': 'Density',
+    'QQ 图': 'QQ plot',
     '子弹图': 'Bullet chart',
     '堆叠柱状图': 'Stacked bar',
     '基础漏斗图': 'Basic funnel',
