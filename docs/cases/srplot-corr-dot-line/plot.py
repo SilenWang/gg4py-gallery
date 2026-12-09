@@ -28,7 +28,7 @@ demo 数据：细胞名 / 相关系数 r / p 值（054_corrlation_dot_line_en.xl
   = −0.573，右界 464 px → 1.0。若按表单默认 −1…1 铺满 300 px 面板，
   0.2 的间距会是 30 px（与实测 38.14 px 不符），r = −0.5 的点也会落在
   x = 189 而非实测 178。故取 xlim = (−0.575, 1.0)。
-- 连线用 `geom_linerange(xmin = 0, xmax = r)`：内核 53fe6b85 的 `geom_segment`
+- 连线用 `geom_linerange(xmin = 0, xmax = r)`：内核 v0.1.1 的 `geom_segment`
   在多行时会把端点二次变换（见 srplot-horizontal-lollipop-066 的实测），
   linerange 是横向区间的正确入口。
 

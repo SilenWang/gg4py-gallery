@@ -11,7 +11,7 @@
 「定制箭头样式」——箭头长度、闭合箭头、颜色、线宽与虚线全部改过，叠加
 `theme_minimal()`，与 gallery-title 的取材口径一致。原文的 segment 层换成
 等价的 `geom_curve(curvature = 0)`：对角线退化成直线，端点由面板直接求
-（内核 53fe6b85 的 segment 在层内 `aes()` 的常量端点上会二次标度变换，见
+（内核 v0.1.1 的 segment 在层内 `aes()` 的常量端点上会二次标度变换，见
 srplot-horizontal-lollipop-066 的实测），箭头参数与虚线线型原样保留。原文
 `size = 1.5` 是 ggplot2 4.0 的旧参数，等价于 `linewidth = 1.5 / 2.845276`。
 

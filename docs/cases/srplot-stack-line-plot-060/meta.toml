@@ -4,4 +4,4 @@ ci = false
 title = "SRplot：堆叠折线图（4 序列）"
 source = "SRplot https://www.bioinformatics.com.cn/plot_basic_line_stack_plot_060_en"
 data = "页面 demo 矩阵（xticks A..E × data1..data4），与 059 同源，内联在 plot.py"
-notes = "上沿是累加值（data1 在底层），在数据里算好后画普通折线；内核 53fe6b85 的 line 层 position_stack 偏移不一致（018/25/32/13，且丢失 data4），故未使用，已在 plot.py 与 PR 注明。"
+notes = "上沿是累加值（data1 在底层），在数据里算好后画普通折线；内核 v0.1.1 的 line 层 position_stack 偏移不一致（018/25/32/13，且丢失 data4），故未使用，已在 plot.py 与 PR 注明。"

@@ -9,7 +9,7 @@
 - 显式 `limits=` 完全接管，含数据里没出现的水平；
 - `coord_flip()` 换边后仍是同一份水平号。
 
-这三种情形里，轴的 tick 位置与几何位置都必须从**同一份** `scale.levels` 派生。
+上述情形里，轴的 tick 位置与几何位置都必须从**同一份** `scale.levels` 派生。
 """
 
 from __future__ import annotations

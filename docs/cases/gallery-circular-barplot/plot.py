@@ -104,7 +104,7 @@ def build():
         # 平均爬升：点 + 虚线杆。
         + geom_point(aes(y="mean_gain"), size=3, colour="#252525")
         # 原文这里是 `geom_segment(y = 0, yend = 3000, linetype = "dashed")`。
-        # 内核 53fe6b8 的 segment 在线性坐标下会做两次标度变换，改用语义等价的
+        # 内核 v0.1.1 的 segment 在线性坐标下会做两次标度变换，改用语义等价的
         # `geom_linerange()` 画同一条径向杆。
         + geom_linerange(
             mapping=aes(x="region", ymin=0, ymax=3000),

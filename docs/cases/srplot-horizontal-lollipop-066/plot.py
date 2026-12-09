@@ -3,7 +3,7 @@
 数据是页面 demo 的 30 条 GO 条目。灰色横线从 0 拉到 −log10(p)，点按
 BP/CC/MF 着色；条目顺序与 demo 一致（第一条在最上面）。
 
-灰线用 `geom_linerange(xmin = 0, xmax = −log10(p))`：内核 53fe6b85 的
+灰线用 `geom_linerange(xmin = 0, xmax = −log10(p))`：内核 v0.1.1 的
 `geom_segment` 在 30 行时端点被二次变换，30 段全部压到面板底部（实测 Δy
 11.3pt，应有 342.3pt，且 x 终点只到 236.7 而非 459.4）；行数越少越轻，
 n=1 正常。linerange 是同一几何的正确入口。

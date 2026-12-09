@@ -8,7 +8,7 @@ demo 数据 17 行 × 5 列（Term / Category / Count / Pvalue / Regulation）�
 基因数 Count，颜色按 Up / Down。组间留一行空隙，与页面 "Up is on top,
 Down is on bottom" 及 P order 默认一致。
 
-连线用 `geom_linerange(xmin = 0, xmax = -log10(P))`：内核 53fe6b85 的
+连线用 `geom_linerange(xmin = 0, xmax = -log10(P))`：内核 v0.1.1 的
 `geom_segment` 在多行时会二次变换端点（见 srplot-horizontal-lollipop-066），
 linerange 是横向区间的正确入口。数据全部内联，浏览器编辑器不读磁盘。
 """

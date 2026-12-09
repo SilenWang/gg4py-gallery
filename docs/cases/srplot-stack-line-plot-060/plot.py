@@ -3,7 +3,7 @@
 与 059 同一份页面 demo 矩阵。页面画的是堆叠后的累加上沿：把每条序列的
 累加值算在数据里（data1 在底层），再画普通折线 + 实心点。
 
-为什么不用 `geom_line(position = position_stack())`：当前内核（53fe6b85）对
+为什么不用 `geom_line(position = position_stack())`：当前内核（v0.1.1）对
 line 层做 position_stack 时各序列拿到的偏移不一致（实测 4 条线落在 18/25/32/13，
 其中一条序列的颜色整条丢失），同一份数据在 area 层（059）是逐值正确的。
 因此这里显式算累加值；等内核修好 line 的 stack 再换回 position_stack。

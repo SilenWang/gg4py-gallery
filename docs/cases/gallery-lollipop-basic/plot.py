@@ -37,7 +37,7 @@ def build():
             aes(x="x", y="y", ymin="zero", ymax="y"),
         )
         # 杆用 `geom_linerange()`（`(x, 0)-(x, y)`）；语义与 `geom_segment()` 相同，
-        # 但内核 53fe6b8 的 segment 渲染会把坐标做两次标度变换（见 PR 说明）。
+        # 但内核 v0.1.1 的 segment 渲染会把坐标做两次标度变换（见 PR 说明）。
         + geom_linerange(colour="#252525", linewidth=0.5)
         + geom_point(size=2.4, colour="#252525")
     )
