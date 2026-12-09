@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+import { decodeScene } from "../src/site/render/ir";
+import type { IrNode } from "../src/site/render/ir";
+
 /** 技术方案 §13 / DESIGN-HANDOFF 的 2025–2026 视口矩阵。 */
 const VIEWPORTS = [
   { name: "mobile-compact-360", width: 360, height: 800 },
@@ -21,6 +24,41 @@ const GALLERY_DATA = JSON.parse(
 const TOTAL_CASES = GALLERY_DATA.cases.length;
 const TOTAL_FAMILIES = GALLERY_DATA.families.length;
 const TOTAL_TAGS = GALLERY_DATA.tags.length;
+
+/** IR 里 `kind: "text"` 节点逐行的参考宽度（pt），顺序与渲染器写出的 `<text>` 一致。
+ *
+ * 这是 SIL-1178 允许边界的来源：「参考盒」= 锚点 + IR 的 `width` 缓冲，不掺任何
+ * 本机实测值。锚点由 IR 的 `pos` 固定在页面坐标里、与字族无关，`text-anchor`
+ * 决定它是左缘（`start`）、右缘（`end`）还是中心（`middle`）：
+ *
+ *     start  → [左缘, 左缘 + width]
+ *     end    → [右缘 - width, 右缘]
+ *     middle → [中心 - width/2, 中心 + width/2]
+ *
+ * 旋转文字（轴标题）的轴对齐外框按旋转角合成宽高，见用例里的推导。
+ */
+function referenceTextWidths(caseId: string): number[] {
+  const bytes = readFileSync(new URL(`../dist/data/ir/${caseId}.cbor`, import.meta.url));
+  const scene = decodeScene(new Uint8Array(bytes));
+  const widths: number[] = [];
+  const walk = (node: IrNode): void => {
+    if (node.kind === "text") {
+      const buffer = node.bufs.width;
+      const rows = buffer?.rows ?? node.texts.length;
+      for (let row = 0; row < rows; row += 1) {
+        const width = buffer?.data[row];
+        if (typeof width !== "number") {
+          throw new Error(`${caseId}: IR 文本第 ${row} 行缺少 width`);
+        }
+        widths.push(width);
+      }
+      return;
+    }
+    for (const child of node.children) walk(child);
+  };
+  walk(scene.root);
+  return widths;
+}
 
 async function openGallery(page: Page): Promise<void> {
   await page.goto("/", { waitUntil: "networkidle" });
@@ -385,6 +423,202 @@ test.describe("图库", () => {
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-status")).toHaveText(/不能为空|empty/i);
   });
+});
+
+test.describe("详情视图：图表文本不越界（SIL-1178）", () => {
+  // 覆盖审计点名的 5 个案例。`srplot-enrich-hbar` 随 SIL-1176（PR #60）并入
+  // `docs/cases/`，在本单合并前的主干上还不存在——缺案例时 skip，并入后自动生效。
+  const CASES = [
+    "srplot-enrich-hbar",
+    "gallery-scatterplot-labels",
+    "gallery-density-basic",
+    "srplot-dumbbell-chart",
+    "gallery-circular-barplot",
+  ] as const;
+  const ids = new Set((GALLERY_DATA.cases as { id: string }[]).map((item) => item.id));
+
+  // 允许的字体度量差（相对 IR 宽度的比例，审计返工 #3）。
+  //
+  // IR 的 `width` 是内核用 **Arimo** 量出来的（`ggcore.metrics.rules` 的
+  // `default_font_stack` 首项），站点把图表文本钉在自托管的 **Roboto** 上
+  // （`--font-body`，见 prototype.css）。两者都是 grotesque，但字宽不同：
+  // 5 个案例里最大的逐行差是 `Amplification`，IR 49.89 pt / Roboto 55.49 pt
+  // = +11.2%。取 15% 作为上界，给字距取整与不同字重的命中留余量。
+  //
+  // 这个上界只回答「比参考更宽才算失败」，不是逐案例的实测白名单：站点自托管
+  // 字体后，同一段文字在任何机器上的宽度都一样，11.2% 是本仓库字体文件的常量，
+  // 不是某台机器的度量。旧的全量 mono 规则会让 `srplot-enrich-hbar` 的 178.9 pt
+  // 最长行标签变成 246.3 pt（+37.7%），仍会被这条上界拦住。
+  const FONT_DRIFT = 0.15;
+
+  for (const key of CASES) {
+    test(`${key}：每个 <text> 的墨迹不越过 IR 参考盒`, async ({ page }) => {
+      test.skip(!ids.has(key), `${key} 不在 docs/cases/（随 SIL-1176 并入后自动覆盖）`);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/?case=${key}`, { waitUntil: "networkidle" });
+      await page.waitForFunction(
+        () => document.querySelector("#d-chart")?.getAttribute("data-render") === "ok",
+      );
+      await page.evaluate(() => document.fonts.ready);
+
+      // 每个 `<text>` 的参考宽度来自 IR 的 `width` 缓冲（局部单位），个数必须与
+      // 页面上的 `<text>` 一一对应（渲染器一行文字一个元素，遍历顺序与 IR 一致）。
+      const widths = referenceTextWidths(key);
+
+      // 逐 `<text>` 量页面墨迹盒（折回 viewBox 的 pt），并按 IR 反推「参考盒」：
+      // `<text>` 的局部坐标以锚点为原点、文字沿 +x，局部矩形是
+      //   left = anchor === "start" ? 0 : anchor === "end" ? −width : −width / 2
+      //   top  = baseline === "top" ? 0 : baseline === "bottom" ? −h : −h / 2
+      //   [left, top, width, h]，h = 单行 size、多行 (最后一行的 y 偏移 − 第一行的
+      //   y 偏移) + size ——与 `src/site/render/render.ts` 的 `drawText` 同一口径。
+      // 再用元素自己的 CTM 把它投到 viewBox：参考盒只依赖 IR 的 width / 字号 /
+      // 锚点 / angle 和 IR 自己写下的 transform，**不掺任何本机实测值**。
+      // 审计点名的 scatterplot 右缘就是这样来的：expected.svg 把车名居中在
+      // x = 32.778 + 494.259 = 527.0，IR width = 72.12，参考右缘 563.1（> 547.2），
+      // 不需要、也不允许再写一个本机量到的 565.1。
+      const measured = await page.evaluate((textWidths: number[]) => {
+        const svg = document.querySelector("#d-chart svg.gg-svg") as SVGSVGElement;
+        const vb = svg.viewBox.baseVal;
+        const rect = svg.getBoundingClientRect();
+        const sx = rect.width / vb.width;
+        const sy = rect.height / vb.height;
+        const screenToViewBox = svg.getScreenCTM()!.inverse();
+        const rows = Array.from(svg.querySelectorAll("text")).map((node, index) => {
+          const box = node.getBoundingClientRect();
+          const size = Number.parseFloat(getComputedStyle(node).fontSize);
+          const width = Math.abs(textWidths[index] ?? 0);
+          const anchor = node.getAttribute("text-anchor") ?? "middle";
+          const baseline = node.getAttribute("data-baseline") ?? "middle";
+          const tspans = Array.from(node.querySelectorAll("tspan"));
+          const offsets = tspans.map((tspan) => Number.parseFloat(tspan.getAttribute("y") ?? "0"));
+          const height =
+            offsets.length > 1 ? Math.max(...offsets) - Math.min(...offsets) + size : size;
+          const left = anchor === "start" ? 0 : anchor === "end" ? -width : -width / 2;
+          const top = baseline === "top" ? 0 : baseline === "bottom" ? -height : -height / 2;
+          const localToViewBox = screenToViewBox.multiply(node.getScreenCTM()!);
+          const origin = new DOMPoint(0, 0).matrixTransform(localToViewBox);
+          const tip = new DOMPoint(1, 0).matrixTransform(localToViewBox);
+          const length = Math.hypot(tip.x - origin.x, tip.y - origin.y);
+          const axis = { x: (tip.x - origin.x) / length, y: (tip.y - origin.y) / length };
+          const ink = [
+            [box.left, box.top],
+            [box.right, box.top],
+            [box.right, box.bottom],
+            [box.left, box.bottom],
+          ].map(([x, y]) => ({
+            x: vb.x + (x - rect.left) / sx,
+            y: vb.y + (y - rect.top) / sy,
+          }));
+          const along = ink.map(
+            (point) => (point.x - origin.x) * axis.x + (point.y - origin.y) * axis.y,
+          );
+          const corners = [
+            [left, top],
+            [left + width, top],
+            [left + width, top + height],
+            [left, top + height],
+          ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(localToViewBox));
+          return {
+            text: (node.textContent ?? "").trim(),
+            family: getComputedStyle(node).fontFamily.split(",")[0]!.replace(/"/g, ""),
+            size,
+            width,
+            scale: length,
+            // 锚点语义与 drawText 一致：局部 x 从 left 到 left + width；
+            // `length` 是局部单位 → viewBox 的缩放，墨迹投影也在 viewBox 里。
+            refAlong: { start: left * length, end: (left + width) * length },
+            inkAlong: { start: Math.min(...along), end: Math.max(...along) },
+            x0: Math.min(...ink.map((point) => point.x)),
+            x1: Math.max(...ink.map((point) => point.x)),
+            y0: Math.min(...ink.map((point) => point.y)),
+            y1: Math.max(...ink.map((point) => point.y)),
+            ref: {
+              x0: Math.min(...corners.map((point) => point.x)),
+              x1: Math.max(...corners.map((point) => point.x)),
+              y0: Math.min(...corners.map((point) => point.y)),
+              y1: Math.max(...corners.map((point) => point.y)),
+            },
+          };
+        });
+        // 自托管 Roboto 真的进场了（否则 computed 仍是 Roboto，只是回落字形）。
+        const robotoLoaded = Array.from(document.fonts).some(
+          (face) => face.family.replace(/["']/g, "") === "Roboto" && face.status === "loaded",
+        );
+        return { width: vb.width, height: vb.height, rows, robotoLoaded };
+      }, widths);
+
+      expect(widths.length, `${key}: IR 文本行数与 DOM <text> 数不一致`).toBe(
+        measured.rows.length,
+      );
+
+      const round = (value: number) => Math.round(value * 10) / 10;
+      const families = [...new Set(measured.rows.map((row) => row.family))];
+      let referenceOutside = 0;
+      let maxWidth = 1;
+      const offenders: string[] = [];
+
+      for (const row of measured.rows) {
+        // 参考盒（IR 宽度的左/右缘）与 viewBox 的关系，决定这一行是否允许出画布。
+        const refXOutside = row.ref.x0 < 0 || row.ref.x1 > measured.width;
+        const refYOutside = row.ref.y0 < 0 || row.ref.y1 > measured.height;
+        if (refXOutside || refYOutside) referenceOutside += 1;
+
+        // 1）沿文字方向的宽度：只允许 Arimo → Roboto 的相对误差。
+        const tolerance = row.width * row.scale * FONT_DRIFT;
+        if (row.width > 0) {
+          // 墨迹沿文字方向的跨度 / IR 宽度：TEXTFIT 里的 maxWidth 就是这条上界的
+          // 实际余量，审计可以拿它复核 15% 够不够。
+          maxWidth = Math.max(
+            maxWidth,
+            (row.inkAlong.end - row.inkAlong.start) / (row.width * row.scale),
+          );
+        }
+        if (
+          row.inkAlong.start < row.refAlong.start - tolerance ||
+          row.inkAlong.end > row.refAlong.end + tolerance
+        ) {
+          offenders.push(
+            `${row.text} along=${round(row.inkAlong.start)}..${round(row.inkAlong.end)} ` +
+              `> ${round(row.refAlong.start)}..${round(row.refAlong.end)}`,
+          );
+        }
+
+        // 2）真正的裁切口径：墨迹必须落在 viewBox 内。参考图自己就画在画布外的
+        //    文字（`geom_text` 落在面板外，expected.svg 同样如此）按参考盒验收，
+        //    不去跟 viewBox 比——这是案例几何，改它要动几何或重出参考，超出本单
+        //    范围。垂直方向的容差按 IR 字号给（Chrome 的 <text> 外框是 em 盒，
+        //    比 size 高约 17%）。
+        const leak = row.size * row.scale * FONT_DRIFT;
+        if (!refXOutside && (row.x0 < -leak || row.x1 > measured.width + leak)) {
+          offenders.push(`${row.text} 超出 viewBox 左右缘：${round(row.x0)}..${round(row.x1)}`);
+        }
+        if (!refYOutside && (row.y0 < -leak || row.y1 > measured.height + leak)) {
+          offenders.push(`${row.text} 超出 viewBox 上下缘：${round(row.y0)}..${round(row.y1)}`);
+        }
+      }
+
+      // 审计要的逐案例数字（GitHub runner 上的输出就是验收证据）。
+      const extreme = (pick: (row: (typeof measured.rows)[number]) => number, low: boolean) =>
+        round(
+          measured.rows.reduce(
+            (best, row) => (low ? Math.min(best, pick(row)) : Math.max(best, pick(row))),
+            low ? Infinity : -Infinity,
+          ),
+        );
+      console.log(
+        `TEXTFIT ${key} total=${measured.rows.length} refOutside=${referenceOutside} ` +
+          `over=${offenders.length} viewBox=${round(measured.width)}x${round(measured.height)} ` +
+          `x=[${extreme((row) => row.x0, true)}, ${extreme((row) => row.x1, false)}] ` +
+          `y=[${extreme((row) => row.y0, true)}, ${extreme((row) => row.y1, false)}] ` +
+          `maxWidth=${Math.round(maxWidth * 1000) / 1000} families=${families.join("|")}`,
+      );
+
+      // 根因防线：渲染器文本必须钉在站点自托管字族上，而不是 mono / 系统 sans。
+      expect(families).toEqual(["Roboto"]);
+      expect(measured.robotoLoaded, `${key}: 自托管 Roboto 没有加载`).toBe(true);
+      expect(offenders).toEqual([]);
+    });
+  }
 });
 
 test.describe("字体（自托管 + CJK 子集，技术方案 §9/§11）", () => {

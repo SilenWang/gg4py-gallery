@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["stat-density", "shade-fill", "geom-linerange", "theme-bw", "guide-none"]
+ci = false
+title = "密度图：蛋白强度分布（核密度估计）"
+source = "local:srplot/036-kernel-density-estimation"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_kernel_density_estimation_plot_036_en）；页面不公开源码，按 demo 数据（579 个蛋白强度值，页面内嵌）与表单默认值还原：8 × 6 in、linewidth 2.0、NPG 第一色 #E64B35、shade = show / alpha 0.3、show_vertical_line = ADD（单序列时在密度最大处画虚线，本例 4.375）。y 轴标题保留上游 label_size = 24，但补了 margin(r = 20)：钉住的内核（53fe6b8）把左侧标题锚点放在「刻度列左缘 − margin(r)」（ggcore/axis.py 的 x = box.x_cm - labels_extent_cm - mr），24pt 行高的一半会压进刻度列；补足右外边距后标题墨迹与 1.00 标签之间留约 3pt 空隙，与上游参考图一致。plot.margin 左边距相应收到 0，面板左缘仍在 85pt。expected.svg 无独立 R/svglite 参考：由站点渲染器对同一份 IR 现场渲染得到（自产基线 ci = false），当前产物 58,574 B。"

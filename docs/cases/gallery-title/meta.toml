@@ -1,0 +1,6 @@
+family = "theme"
+features = ["theme-title", "plot-title", "element-text", "fontface-bold"]
+ci = false
+title = "标题定制：ggplot2 直方图的标题外观（plot.title）"
+source = "local:r-graph-gallery/289-control-ggplot2-title"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/289-control-ggplot2-title.html）；复刻「Title appearance and position」一节的第一张（thecode3a-1.png）：plot.title 同时设 face = 'bold'、colour = 'purple'、size = 26，family = '' 即默认字族（内核默认无衬线栈与之一致，故省略），主题 theme_minimal()、填充 skyblue、alpha = 0.5 均照原文；ggtitle('A blue Histogram') 用等价的内核 labs(title = ...)。原文 data.frame(x = rnorm(100)) 没有固定种子，示例用固定种子 289 现场生成 100 个标准正态样本（浏览器编辑器不读磁盘）。原页默认标题、多行标题、右对齐标题（hjust = 1）与 expression() 局部斜体四张不在本例重复，最后一张依赖 R plotmath，当前 IR 文本模型不含表达式。"
