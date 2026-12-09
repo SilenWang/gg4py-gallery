@@ -202,6 +202,8 @@ def build():
                 "panel.grid.major.y": element_blank(),
                 "panel.grid.minor.y": element_blank(),
                 # 次网格保留（theme_bw 默认 = 主网格半线宽），主网格仍是 20。
+                # 图例白底会压住 CC 块 strip 的右 4.5 pt，去掉它（图例内容本身在界内）。
+                "legend.background": element_blank(),
                 "axis.text": element_text(size=8.0, colour="#4D4D4D"),
                 "axis.title": element_text(size=10.2),
                 "plot.margin": margin(t=2, r=22, b=9, l=16),
