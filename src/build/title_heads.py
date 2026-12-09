@@ -95,6 +95,7 @@ TITLE_HEADS: dict[str, str] = {
     'GO、通路富集气泡图': 'GO / pathway enrichment bubble',
     '双 Y 轴柱线图': 'Dual Y axis bar-line',
     '小多图': 'Small multiples',
+    '标题定制': 'Title customization',
     '密度图': 'Density',
     '子弹图': 'Bullet chart',
     '堆叠柱状图': 'Stacked bar',
