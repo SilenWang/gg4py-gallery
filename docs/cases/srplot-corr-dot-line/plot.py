@@ -184,9 +184,17 @@ def build():
                 "axis.text": element_text(size=12),
                 "axis.title.x": element_text(size=20),
                 "legend.position": "right",
+                # 两个图例的标题 11 pt 会把 legend 列撑宽，白色底板（画在
+                # p 值文本之后）压住 p 列末位数字；示例 PNG 的图例标题实测
+                # 约 9 pt（"Correlation" 宽 50 px），降到 9 pt 后底板左缘回到
+                # 525.5 pt，p 列右缘 513.5 之外留出空白。
+                "legend.title": element_text(size=9),
                 # p 值列占的是面板右侧那条缝，图例要再往右让开（R 的
                 # legend.box.spacing 同一入口）。
-                "legend.box.spacing": unit(1.62, "cm"),
+                "legend.box.spacing": unit(2.13, "cm"),
+                # 图例盒左内边距归零（其余保留默认 5.5pt）：列左缘再右移
+                # 5.5pt，把 p 值列（右缘 513.5）与底板之间的空白拉到约 12pt。
+                "legend.margin": margin(5.5, 5.5, 5.5, 0),
                 # 示例 PNG 里 pvalue 色条在 y 74–166、Correlation 尺寸图例的
                 # 键在 y 255–311：两块之间隔约 74 px。legend.spacing.y 拉开
                 # 两块的距离，legend.justification 的 y 把整组定位到参考位置
