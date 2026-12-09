@@ -387,6 +387,109 @@ test.describe("图库", () => {
   });
 });
 
+test.describe("详情视图：图表文本不越界（SIL-1178）", () => {
+  // 覆盖审计点名的 5 个案例。`srplot-enrich-hbar` 随 SIL-1176（PR #60）并入
+  // `docs/cases/`，在本单合并前的主干上还不存在——缺案例时 skip，并入后自动生效。
+  const CASES = [
+    "srplot-enrich-hbar",
+    "gallery-scatterplot-labels",
+    "gallery-density-basic",
+    "srplot-dumbbell-chart",
+    "gallery-circular-barplot",
+  ] as const;
+  const ids = new Set((GALLERY_DATA.cases as { id: string }[]).map((item) => item.id));
+
+  // 参考图里就在画布外的文字，只能按「不比参考更宽」验收，不能要求进画布：
+  // `gallery-scatterplot-labels` 的 expected.svg 把这两个车名居中在 x=527.0、
+  // IR 声明宽度 72.1 / 64.5 pt，右缘 563.1 / 569.9 > viewBox 547.2。这是案例
+  // 几何（面板外的 `geom_text`）本身如此，改它要动几何或重出参考，超出本单范围。
+  // 站点 CSS 的旧规则（全量 mono）会把右缘再推 10 pt，这里只留字体度量差 2 pt。
+  const REFERENCE_OUTSIDE: Record<string, { text: string; right: number }[]> = {
+    "gallery-scatterplot-labels": [
+      { text: "Cadillac Fleetwood", right: 565.1 },
+      { text: "Chrysler Imperial", right: 571.9 },
+    ],
+  };
+
+  for (const key of CASES) {
+    test(`${key}：每个 <text> 的 bbox 落在 viewBox 内`, async ({ page }) => {
+      test.skip(!ids.has(key), `${key} 不在 docs/cases/（随 SIL-1176 并入后自动覆盖）`);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/?case=${key}`, { waitUntil: "networkidle" });
+      await page.waitForFunction(
+        () => document.querySelector("#d-chart")?.getAttribute("data-render") === "ok",
+      );
+      await page.evaluate(() => document.fonts.ready);
+
+      // 逐 `<text>` 量页面 bbox，再按详情视图的显示缩放折回 viewBox 的 pt。
+      const measured = await page.evaluate(() => {
+        const svg = document.querySelector("#d-chart svg.gg-svg") as SVGSVGElement;
+        const vb = svg.viewBox.baseVal;
+        const rect = svg.getBoundingClientRect();
+        const sx = rect.width / vb.width;
+        const sy = rect.height / vb.height;
+        const rows = Array.from(svg.querySelectorAll("text")).map((node) => {
+          const box = node.getBoundingClientRect();
+          return {
+            text: (node.textContent ?? "").trim(),
+            family: getComputedStyle(node).fontFamily.split(",")[0]!.replace(/"/g, ""),
+            x0: vb.x + (box.left - rect.left) / sx,
+            x1: vb.x + (box.right - rect.left) / sx,
+            y0: vb.y + (box.top - rect.top) / sy,
+            y1: vb.y + (box.bottom - rect.top) / sy,
+          };
+        });
+        return { width: vb.width, height: vb.height, rows };
+      });
+
+      const eps = 0.5;
+      const overflow = measured.rows.filter(
+        (row) =>
+          row.text !== "" &&
+          (row.x0 < -eps ||
+            row.x1 > measured.width + eps ||
+            row.y0 < -eps ||
+            row.y1 > measured.height + eps),
+      );
+      // 审计要的逐案例数字：总 text 数 / 越界数 / 四个极值 / 实际落到的字族。
+      const round = (value: number) => Math.round(value * 10) / 10;
+      const extreme = (pick: (row: (typeof measured.rows)[number]) => number, low: boolean) =>
+        round(
+          measured.rows.reduce(
+            (best, row) => (low ? Math.min(best, pick(row)) : Math.max(best, pick(row))),
+            low ? Infinity : -Infinity,
+          ),
+        );
+      console.log(
+        `TEXTFIT ${key} total=${measured.rows.length} over=${overflow.length} ` +
+          `viewBox=${round(measured.width)}x${round(measured.height)} ` +
+          `x=[${extreme((row) => row.x0, true)}, ${extreme((row) => row.x1, false)}] ` +
+          `y=[${extreme((row) => row.y0, true)}, ${extreme((row) => row.y1, false)}] ` +
+          `families=${[...new Set(measured.rows.map((row) => row.family))].join("|")}`,
+      );
+
+      // 回归防线：渲染器文本不许再被站点 mono 栈接走（SIL-1178 的根因）。
+      const mono = measured.rows.filter((row) => /Roboto Mono|monospace/i.test(row.family));
+      expect(mono.map((row) => row.text)).toEqual([]);
+
+      const allowed = REFERENCE_OUTSIDE[key] ?? [];
+      const unexpected = overflow.filter(
+        (row) => !allowed.some((item) => item.text === row.text),
+      );
+      expect(unexpected.map((row) => `${row.text} x=[${row.x0}, ${row.x1}]`)).toEqual([]);
+
+      // 参考图本身就越界的文字：只允许字体度量差（旧 mono 会再宽 10 pt 以上）。
+      for (const item of allowed) {
+        const row = measured.rows.find((candidate) => candidate.text === item.text);
+        expect(row, `${key}: 找不到 ${item.text}`).toBeTruthy();
+        expect(row!.x1).toBeLessThanOrEqual(item.right);
+        expect(row!.x0).toBeGreaterThanOrEqual(-eps);
+        expect(row!.y1).toBeLessThanOrEqual(measured.height + eps);
+      }
+    });
+  }
+});
+
 test.describe("字体（自托管 + CJK 子集，技术方案 §9/§11）", () => {
   test("三条 UI 栈都落到同一份自托管 CJK 子集，中文不出豆腐块", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

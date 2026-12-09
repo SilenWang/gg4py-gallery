@@ -1216,7 +1216,11 @@ section { scroll-margin-top: 88px; }
   font-family: var(--font-body);
   overflow: visible;
 }
-.chart-svg text { font-family: var(--font-mono); }
+/* 渲染器输出的 `<text>` 自带 IR 的字族（`font-family` 呈现属性是跨端对账字段），
+ * 这里只给原型手写的 SVG 补 mono。带 `data-kind` 的是 `src/site/render` 的 IR
+ * 叶子，动它的字族会把行标签撑宽后被根 clipPath 裁掉（SIL-1178：等宽 8 pt 下
+ * `srplot-enrich-hbar` 的最长行标签从 178.9 pt 涨到 246.3 pt，从 x=-60 起画）。 */
+.chart-svg text:not([data-kind]) { font-family: var(--font-mono); }
 .chart-svg .grid { stroke: var(--border-soft); stroke-width: 1; }
 .chart-svg .axis { stroke: var(--border); stroke-width: 1; }
 .chart-svg .tick { font-size: 10.5px; fill: var(--muted); }
