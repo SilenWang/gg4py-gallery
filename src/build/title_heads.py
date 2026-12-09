@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 TITLE_HEADS: dict[str, str] = {
+    '富集横向条形图': 'Enriched horizontal bars',
     '上游快照': 'Upstream snapshot',
     '横向 histogram': 'Horizontal histogram',
     'Date 列不写 scale_x_date()': 'Date column without scale_x_date()',
