@@ -192,6 +192,53 @@ test.describe("图库", () => {
     await expect(page.locator(".card:not([hidden])")).toHaveCount(1);
   });
 
+  // 首屏筛选栏还没吸顶时，面板向下展开会跑出视口（SIL-1185 实测 1920×1080
+  // 只有 124/420 px 可见）。面板要么向下、要么向上，但必须整块落在视口内；
+  // 页内滚动后锚点位置变了，同样要重新贴合。
+  for (const viewport of [
+    { name: "wide-1920", width: 1920, height: 1080 },
+    { name: "desktop-1680x1050", width: 1680, height: 1050 },
+  ] as const) {
+    test(`标签更多面板：${viewport.name} 首屏与滚动后都不跑出视口`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await openGallery(page);
+
+      const expectInside = async (minHeight: number): Promise<void> => {
+        await page.waitForFunction(
+          ({ height, min }) => {
+            const panel = document.querySelector("#tag-panel");
+            if (!panel) return false;
+            const rect = panel.getBoundingClientRect();
+            return (
+              rect.top >= -0.5 &&
+              rect.bottom <= height + 0.5 &&
+              rect.height >= min
+            );
+          },
+          { height: viewport.height, min: minHeight },
+        );
+      };
+
+      await page.locator("#tag-more-btn").click();
+      await expect(page.locator("#tag-panel")).toBeVisible();
+      // 首屏：筛选栏还压在下半屏，下方只剩一百多像素；面板要整块落在视口内，
+      // 且高度接近它自己的 420px 上限（不是被裁到只剩搜索框）。
+      await expectInside(380);
+
+      // 滚到筛选栏吸顶：锚点换位置，面板必须仍然完整可见。
+      await page.evaluate(() => window.scrollBy(0, 1400));
+      await expectInside(380);
+
+      // 面板没被遮死：搜索框和第一行标签都拿到了布局高度。
+      await expect(page.locator("#tag-search")).toBeVisible();
+      const options = page.locator(".tag-option");
+      expect(await options.count()).toBeGreaterThan(0);
+      await expect(options.first()).toBeVisible();
+    });
+  }
+
   test("精选示例：换一张", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page, "?featured=gallery-scatterplot-basic");
