@@ -193,43 +193,73 @@ test.describe("图库", () => {
   });
 
   // 首屏筛选栏还没吸顶时，面板向下展开会跑出视口（SIL-1185 实测 1920×1080
-  // 只有 124/420 px 可见）。面板要么向下、要么向上，但必须整块落在视口内；
-  // 页内滚动后锚点位置变了，同样要重新贴合。
+  // 只有 124/420 px 可见、1680×1050 只有 94 px）。面板要么向下、要么翻到上方，
+  // 但必须整块落在视口内；页内滚动后锚点位置变了，同样要重新贴合。
+  // 三个视口都断言 `boundingBox()` 完全在 `viewportSize()` 内 —— `toBeVisible()`
+  // 对「露出 124 px」也算通过，钉不住这条回归。
   for (const viewport of [
     { name: "wide-1920", width: 1920, height: 1080 },
     { name: "desktop-1680x1050", width: 1680, height: 1050 },
+    { name: "desktop-1440x900", width: 1440, height: 900 },
   ] as const) {
-    test(`标签更多面板：${viewport.name} 首屏与滚动后都不跑出视口`, async ({
+    test(`标签更多面板：${viewport.name} 首屏整块落在视口内、且不拽走页面`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await openGallery(page);
+      const vp = page.viewportSize();
+      expect(vp).not.toBeNull();
+      // 原型的 `scroll-behavior: smooth` 会让 scrollTo / scrollBy 动画几十毫秒，
+      // 断言量到的会是途中位置：测试内关掉，滚动即时生效。
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        document.documentElement.style.setProperty("scroll-behavior", "auto", "important");
+        window.scrollTo(0, 0);
+      });
+      // 1440×900 首屏里筛选栏贴着视口下沿，按钮整颗在折线以下；像用户那样
+      // 先把它滚进视口再点。
+      await page.locator("#tag-more-btn").scrollIntoViewIfNeeded();
+      const scrollBefore = await page.evaluate(() => window.scrollY);
 
-      const expectInside = async (minHeight: number): Promise<void> => {
-        await page.waitForFunction(
-          ({ height, min }) => {
-            const panel = document.querySelector("#tag-panel");
-            if (!panel) return false;
-            const rect = panel.getBoundingClientRect();
-            return (
-              rect.top >= -0.5 &&
-              rect.bottom <= height + 0.5 &&
-              rect.height >= min
-            );
-          },
-          { height: viewport.height, min: minHeight },
-        );
-      };
+      // 用页面内的 click()，免得 Playwright 的 scrollIntoView 干扰「打开面板
+      // 自身是否改变滚动位置」这条断言。
+      await page.evaluate(() => document.querySelector<HTMLElement>("#tag-more-btn")?.click());
+      const panel = page.locator("#tag-panel");
+      await expect(panel).toBeVisible();
+      // 入场动画带 4px 位移，等它跑完再量。
+      await page.waitForFunction(() => {
+        const node = document.querySelector("#tag-panel");
+        return !!node && node.getAnimations().every((a) => a.playState !== "running");
+      });
 
-      await page.locator("#tag-more-btn").click();
-      await expect(page.locator("#tag-panel")).toBeVisible();
-      // 首屏：筛选栏还压在下半屏，下方只剩一百多像素；面板要整块落在视口内，
-      // 且高度接近它自己的 420px 上限（不是被裁到只剩搜索框）。
-      await expectInside(380);
+      const first = await panel.boundingBox();
+      expect(first).not.toBeNull();
+      expect(first!.y).toBeGreaterThanOrEqual(0);
+      expect(first!.y + first!.height).toBeLessThanOrEqual(vp!.height);
+      expect(first!.x).toBeGreaterThanOrEqual(0);
+      expect(first!.x + first!.width).toBeLessThanOrEqual(vp!.width);
+      // 高度接近它自己的上限（420px），不是被裁成一条。
+      expect(first!.height).toBeGreaterThanOrEqual(380);
 
-      // 滚到筛选栏吸顶：锚点换位置，面板必须仍然完整可见。
+      // 打开面板不改变滚动位置：`tagSearch.focus()` 曾把页面拽走 486 px。
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+
+      // 滚到筛选栏吸顶：锚点换位置，面板必须重新贴合，仍然整块可见。
       await page.evaluate(() => window.scrollBy(0, 1400));
-      await expectInside(380);
+      await expect
+        .poll(async () => {
+          const box = await panel.boundingBox();
+          return box ? Math.round(box.y + box.height) : Number.POSITIVE_INFINITY;
+        })
+        .toBeLessThanOrEqual(vp!.height);
+      await expect
+        .poll(async () => {
+          const box = await panel.boundingBox();
+          return box ? Math.round(box.y) : Number.NEGATIVE_INFINITY;
+        })
+        .toBeGreaterThanOrEqual(0);
+      expect((await panel.boundingBox())!.height).toBeGreaterThanOrEqual(300);
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollBefore);
 
       // 面板没被遮死：搜索框和第一行标签都拿到了布局高度。
       await expect(page.locator("#tag-search")).toBeVisible();
