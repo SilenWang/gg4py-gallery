@@ -210,14 +210,15 @@ def build():
                 "axis.title": element_text(colour="black", size=24),
                 # 钉住的内核把左侧 y 标题的锚点放在「刻度列左缘 − margin(r)」
                 # （ggcore/axis.py 的 `x = box.x_cm - labels_extent_cm - mr`），
-                # 24pt 行高的一半会侵入刻度列。补 `margin(r = 17)` 把标题推回
-                # 刻度列左侧，留出与上游参考图一致的空隙（见 meta.toml 的 notes）。
+                # 24pt 行高的一半会压进刻度列。补 `margin(r = 20)` 把标题推回
+                # 刻度列左侧：Chromium 1:1 实测标题墨迹 cols 12–38、`1.00` 从
+                # col 42 起，留 3pt 空隙（上游 8–31 / 39 起，量级一致）。
                 "axis.title.y": element_text(
                     colour="black", size=24, angle=90, margin=margin(r=20)
                 ),
-                # 参考图的四周留白（按 8 × 6 in 折算）：上 12、右 7.5、下 16.5、左 2.8。
-                # 左边距跟着 y 标题一起收：`margin(r = 17)` 把面板右移了 26pt，
-                # 把这段还给左边距后面板左缘回到参考图的 85pt（标题仍留 15pt 不被裁）。
+                # 参考图的四周留白（按 8 × 6 in 折算）：上 12、右 7.5、下 16.5。
+                # 左边距为 0：`margin(r = 20)` 会把面板整体右推，收掉这段左边距后
+                # 面板左缘仍在 85pt（与参考图一致），标题墨迹左缘 13pt 未被裁。
                 "plot.margin": margin(12, 7.5, 16.5, 0),
             }
         )
