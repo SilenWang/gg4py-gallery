@@ -60,8 +60,8 @@ function referenceTextWidths(caseId: string): number[] {
   return widths;
 }
 
-async function openGallery(page: Page): Promise<void> {
-  await page.goto("/", { waitUntil: "networkidle" });
+async function openGallery(page: Page, query = ""): Promise<void> {
+  await page.goto(`/${query}`, { waitUntil: "networkidle" });
   // 79 张卡片在数据加载后一次性建好；等第一张卡的封面可点即视为就绪。
   await expect(page.locator(".card").first()).toBeVisible();
 }
@@ -126,7 +126,12 @@ test.describe("图库", () => {
 
     await expect(page.locator(".card")).toHaveCount(TOTAL_CASES);
     await expect(page.locator(".card:not([hidden])")).toHaveCount(TOTAL_CASES);
-    await expect(page.locator(".chip")).toHaveCount(TOTAL_TAGS + 1);
+    await expect(page.locator(".chip").first()).toBeVisible();
+    await expect(page.locator("#tag-more-btn")).toBeVisible();
+    await page.locator("#tag-more-btn").click();
+    await expect(page.locator(".tag-option")).toHaveCount(TOTAL_TAGS + 1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#tag-panel")).toBeHidden();
     await expect(page.locator(".card .card-tags .tag-pill").first()).toBeVisible();
     await expect(page.locator("#count")).toContainText(String(TOTAL_CASES));
     await expect(page.locator('[data-stat="examples"]')).toHaveText(String(TOTAL_CASES));
@@ -160,6 +165,47 @@ test.describe("图库", () => {
       "aria-pressed",
       "true",
     );
+  });
+
+  test("标签更多面板：搜索并选择折叠的标签", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openGallery(page);
+
+    const hiddenChip = page.locator('.chip[data-cat="geom-dotplot"]');
+    await expect(hiddenChip).toHaveCount(0);
+
+    await page.locator("#tag-more-btn").click();
+    await expect(page.locator("#tag-panel")).toBeVisible();
+    await page.locator("#tag-search").fill("dotplot");
+    await expect(page.locator(".tag-option")).toHaveCount(1);
+    await page.locator("#tag-search").fill("没有这个标签 zzz");
+    await expect(page.locator(".tag-option")).toHaveCount(0);
+    await expect(page.locator("#tag-panel-empty")).toBeVisible();
+    await page.locator("#tag-search").fill("dotplot");
+    await page.locator('.tag-option[data-cat="geom-dotplot"]').click();
+
+    await expect(page.locator("#tag-panel")).toBeHidden();
+    await expect(page.locator('.chip[data-cat="geom-dotplot"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(".card:not([hidden])")).toHaveCount(1);
+  });
+
+  test("精选示例：换一张", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGallery(page, "?featured=gallery-scatterplot-basic");
+
+    const title = page.locator('[data-feature-field="title"]');
+    const cover = page.locator(".feature [data-open]");
+    const beforeTitle = await title.textContent();
+    const beforeCover = await cover.getAttribute("data-open");
+    expect(beforeTitle).toBeTruthy();
+    expect(beforeCover).toBe("gallery-scatterplot-basic");
+
+    await page.locator("#feature-shuffle").click();
+    await expect.poll(async () => title.textContent()).not.toBe(beforeTitle);
+    expect(await cover.getAttribute("data-open")).not.toBe(beforeCover);
   });
 
   test("中文与英文搜索", async ({ page }) => {
@@ -280,9 +326,27 @@ test.describe("图库", () => {
     await expect(page).not.toHaveURL(/case=/);
   });
 
+  test("详情：放大 / 收起", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/?case=srplot-gene-fold-change-bar", { waitUntil: "networkidle" });
+
+    const dialog = page.locator("#detail");
+    const expand = page.locator("#d-expand");
+    await expect(page.locator("#d-chart svg.gg-svg")).toBeVisible();
+    await expect(expand).toHaveAttribute("aria-pressed", "false");
+
+    await expand.click();
+    await expect(dialog).toHaveClass(/is-expanded/);
+    await expect(expand).toHaveAttribute("aria-pressed", "true");
+
+    await expand.click();
+    await expect(dialog).not.toHaveClass(/is-expanded/);
+    await expect(expand).toHaveAttribute("aria-pressed", "false");
+  });
+
   test("1 px/pt：图库卡 / 精选 / 详情占位 / 现场 SVG 同一内在尺寸", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openGallery(page);
+    await openGallery(page, "?featured=gallery-scatterplot-basic");
 
     // 1) 图库卡：缩略图的内在尺寸 = case 的 px 尺寸（288×216），不是 96dpi 的 384×288。
     const card = page.locator('.card[data-id="srplot-gene-fold-change-bar"] img.chart-img');
@@ -664,7 +728,7 @@ test.describe("截图基线（与 design/prototype 同一视觉系统）", () =>
   ] as const) {
     test(`${viewport.name} 首屏`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await openGallery(page);
+      await openGallery(page, "?featured=gallery-scatterplot-basic");
       await page.evaluate(() => document.fonts.ready);
       await expect(page).toHaveScreenshot(`home-${viewport.name}.png`, {
         animations: "disabled",

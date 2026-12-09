@@ -470,3 +470,275 @@
 .run-stream {
   padding: 0 var(--space-5) var(--space-3);
 }
+
+/* ---------- 精选示例：右侧微标签 + 换一张 --------------------------------- */
+
+.feature-top-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.feature-top-end .micro {
+  max-width: 22ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.feature-shuffle {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+.feature-shuffle:hover {
+  border-color: color-mix(in oklab, var(--accent), transparent 60%);
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.feature-shuffle:active { color: var(--accent-active); }
+.feature-shuffle .od-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.feature.is-swapping .feature-chart {
+  animation: feature-swap var(--motion-base) var(--ease-standard);
+}
+@keyframes feature-swap {
+  from { opacity: 0.2; transform: translateY(4px) scale(0.995); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 标签筛选：前几个 + 「更多」面板 ------------------------------- */
+
+.tag-more-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.tag-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+.tag-more-btn[hidden] { display: none; }
+.tag-more-btn:hover,
+.tag-more-btn[aria-expanded="true"] {
+  border-color: color-mix(in oklab, var(--accent), transparent 60%);
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.tag-more-count {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-more-btn[aria-expanded="true"] .tag-more-count { color: inherit; }
+.tag-more-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.tag-more-btn[aria-expanded="true"] .tag-more-chevron { transform: rotate(180deg); }
+
+.tag-panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - var(--space-8)));
+  max-height: min(60vh, 420px);
+  padding: var(--space-3);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 16px 40px color-mix(in oklab, var(--fg), transparent 84%);
+  outline: none;
+}
+.tag-panel[hidden] { display: none !important; }
+.tag-panel:not([hidden]) {
+  animation: tag-panel-in var(--motion-fast) var(--ease-standard);
+}
+@keyframes tag-panel-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.tag-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--muted);
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              box-shadow var(--motion-fast) var(--ease-standard);
+}
+.tag-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.tag-search .od-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.tag-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+.tag-search input::placeholder { color: var(--muted); }
+.tag-search input::-webkit-search-cancel-button { cursor: pointer; }
+.tag-panel-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.tag-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+.tag-option:hover {
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.tag-option[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--accent), transparent 60%);
+  background: color-mix(in oklab, var(--accent), transparent 90%);
+  color: var(--accent-active);
+}
+.tag-option-n {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tag-option[aria-pressed="true"] .tag-option-n { color: inherit; }
+.tag-panel-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.tag-panel-empty[hidden] { display: none !important; }
+
+@media (max-width: 1199px) {
+  .filter-tags { position: relative; }
+  .tag-more-wrap { position: static; }
+  .tag-panel {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: min(56vh, 380px);
+  }
+}
+
+/* ---------- 详情：放大 / 全屏 -------------------------------------------- */
+
+.detail-expand .icon-collapse { display: none; }
+.detail-expand.is-expanded .icon-expand { display: none; }
+.detail-expand.is-expanded .icon-collapse { display: block; }
+
+.detail:fullscreen,
+.detail.is-expanded {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  border-radius: 0;
+}
+.detail:fullscreen .detail-inner,
+.detail.is-expanded .detail-inner {
+  height: 100vh;
+  max-height: 100vh;
+}
+.detail:fullscreen .detail-grid,
+.detail.is-expanded .detail-grid {
+  overscroll-behavior: contain;
+}
+@media (min-width: 821px) {
+  .detail:fullscreen .detail-grid,
+  .detail.is-expanded .detail-grid {
+    grid-template-columns: 1.22fr 0.78fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature.is-swapping .feature-chart,
+  .tag-panel:not([hidden]) { animation: none; }
+}
+
+/* 触屏：与新控件对齐原型的 44px 最小点按高度。 */
+@media (max-width: 720px) {
+  .feature-shuffle,
+  .tag-more-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .tag-search,
+  .tag-option {
+    min-height: 44px;
+  }
+}

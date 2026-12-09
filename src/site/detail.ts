@@ -48,6 +48,7 @@ export class Detail {
   private readonly dPrev = document.getElementById("d-prev") as HTMLButtonElement;
   private readonly dNext = document.getElementById("d-next") as HTMLButtonElement;
   private readonly dClose = document.getElementById("d-close") as HTMLButtonElement;
+  private readonly dExpand = document.getElementById("d-expand") as HTMLButtonElement;
   private readonly dEdit = document.getElementById("d-edit") as HTMLButtonElement;
   private readonly dCodeView = document.getElementById("d-code-view") as HTMLElement;
   private readonly dCodeEditor = document.getElementById("d-code-editor") as HTMLElement;
@@ -67,6 +68,7 @@ export class Detail {
   private currentId: string | null = null;
   private trigger: HTMLElement | null = null;
   private editingId: string | null = null;
+  private expanded = false;
   /** IR 字节缓存：在「上一个 / 下一个」之间来回切时不重复下载。 */
   private readonly irCache = new Map<string, Promise<Uint8Array>>();
   /** 编辑器源码按 case 缓存：详情打开时才 fetch，不进首屏 gallery.json。 */
@@ -115,6 +117,7 @@ export class Detail {
     }
     this.resetScroll();
     this.dClose.focus();
+    this.syncExpandButton();
     this.options.onNavigate(id);
   }
 
@@ -122,11 +125,40 @@ export class Detail {
     if (this.dialog.open) this.dialog.close();
   }
 
+  private syncExpandButton(): void {
+    const label = t(this.expanded ? "detail.collapse" : "detail.expand");
+    this.dExpand.classList.toggle("is-expanded", this.expanded);
+    this.dExpand.setAttribute("aria-pressed", this.expanded ? "true" : "false");
+    this.dExpand.setAttribute("aria-label", label);
+    this.dExpand.setAttribute("title", label);
+  }
+
+  /** 优先用原生全屏；不可用时退回 `.is-expanded` 铺满窗口。 */
+  private setExpanded(next: boolean): void {
+    if (next === this.expanded) {
+      this.syncExpandButton();
+      return;
+    }
+    this.expanded = next;
+    this.dialog.classList.toggle("is-expanded", next);
+    if (next) {
+      if (document.fullscreenEnabled && typeof this.dialog.requestFullscreen === "function") {
+        this.dialog.requestFullscreen().catch(() => {
+          /* 全屏被拒绝时保留 `.is-expanded` 回退布局。 */
+        });
+      }
+    } else if (document.fullscreenElement === this.dialog) {
+      document.exitFullscreen().catch(() => {});
+    }
+    this.syncExpandButton();
+  }
+
   /** 语言切换后重绘当前详情（不动编辑状态）。 */
   relocalize(): void {
     if (!this.dialog.open || !this.currentId) return;
     const item = this.options.get(this.currentId);
     if (!item) return;
+    this.syncExpandButton();
     if (this.editingId) {
       this.renderIntro(item);
       this.dHint.textContent = t("code.hint");
@@ -574,6 +606,14 @@ export class Detail {
     this.dPrev.addEventListener("click", () => this.navigate(-1));
     this.dNext.addEventListener("click", () => this.navigate(1));
     this.dClose.addEventListener("click", () => this.dialog.close());
+    this.dExpand.addEventListener("click", () => this.setExpanded(!this.expanded));
+    document.addEventListener("fullscreenchange", () => {
+      if (!this.expanded) return;
+      if (document.fullscreenElement === this.dialog) return;
+      this.expanded = false;
+      this.dialog.classList.remove("is-expanded");
+      this.syncExpandButton();
+    });
     this.dialog.addEventListener("click", (event) => {
       if (event.target === this.dialog) this.dialog.close();
     });
@@ -583,6 +623,7 @@ export class Detail {
       this.editingId = null;
       this.chartToken += 1;
       this.chartSvg = null;
+      this.setExpanded(false);
       this.setExportReady(false);
       this.options.onNavigate(null);
       const trigger = this.trigger;

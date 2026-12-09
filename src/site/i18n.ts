@@ -52,6 +52,8 @@ const ZH: Dict = {
   "feature.tag": "精选示例",
   "feature.micro": "散点图 / SCATTER",
   "feature.desc": "基础散点图：两列数值 + 一列分组。",
+  "feature.shuffle": "换一张",
+  "feature.shuffleAria": "随机换一张精选示例",
 
   "gallery.eyebrow": "图表图库",
   "gallery.title": "{n} 张图，一套语法",
@@ -60,6 +62,11 @@ const ZH: Dict = {
   "gallery.error": "图库数据加载失败，请刷新页面。",
   "filter.label": "标签",
   "filter.aria": "按标签筛选",
+  "filter.more": "更多",
+  "filter.moreAria": "展开全部标签",
+  "filter.panelAria": "全部标签",
+  "filter.search": "搜索标签",
+  "filter.noTags": "没有匹配的标签",
   "search.label": "搜索示例",
   "chips.all": "全部",
 
@@ -97,6 +104,8 @@ const ZH: Dict = {
   "footer.note": "© 2026 gg4py · 示例代码为演示用途",
 
   "detail.close": "关闭详情",
+  "detail.expand": "全屏查看",
+  "detail.collapse": "退出全屏",
   "detail.dataset": "数据集",
   "detail.geom": "几何对象",
   "detail.copy": "复制代码",
@@ -198,6 +207,8 @@ const EN: Dict = {
   "feature.tag": "Featured",
   "feature.micro": "Scatter / SCATTER",
   "feature.desc": "A basic scatter: two numeric columns plus a grouping column.",
+  "feature.shuffle": "Shuffle",
+  "feature.shuffleAria": "Show another random featured example",
 
   "gallery.eyebrow": "Chart gallery",
   "gallery.title": "{n} charts, one grammar",
@@ -207,6 +218,11 @@ const EN: Dict = {
   "gallery.error": "Gallery data failed to load — reload the page.",
   "filter.label": "Tags",
   "filter.aria": "Filter by tag",
+  "filter.more": "More",
+  "filter.moreAria": "Show all tags",
+  "filter.panelAria": "All tags",
+  "filter.search": "Search tags",
+  "filter.noTags": "No matching tags",
   "search.label": "Search examples",
   "chips.all": "All",
 
@@ -244,6 +260,8 @@ const EN: Dict = {
   "footer.note": "© 2026 gg4py · Sample code for demonstration",
 
   "detail.close": "Close details",
+  "detail.expand": "View full screen",
+  "detail.collapse": "Exit full screen",
   "detail.dataset": "Dataset",
   "detail.geom": "Geoms",
   "detail.copy": "Copy code",
@@ -374,6 +392,9 @@ function applyText(root: ParentNode = document): void {
   });
   root.querySelectorAll<HTMLElement>("[data-i18n-aria]").forEach((node) => {
     node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria") ?? ""));
+  });
+  root.querySelectorAll<HTMLElement>("[data-i18n-placeholder]").forEach((node) => {
+    node.setAttribute("placeholder", t(node.getAttribute("data-i18n-placeholder") ?? ""));
   });
 }
 
