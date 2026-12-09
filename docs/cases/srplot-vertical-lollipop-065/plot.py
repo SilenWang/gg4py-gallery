@@ -3,7 +3,7 @@
 数据是页面 demo（30 条 GO × −log10(p) × count × 亚类）。每条从 0 拉一根
 竖线到 −log10(p)，点按 BP/CC/MF 着色，count 写在点上（随 x 轴转 90°）。
 
-竖线用 `geom_linerange(ymin = 0, ymax = y)`：内核 53fe6b85 的 `geom_segment`
+竖线用 `geom_linerange(ymin = 0, ymax = y)`：内核 v0.1.1 的 `geom_segment`
 画 `x == xend` 的零宽竖线会全部错位（实测塌在左下角），linerange 是同一几何的
 正确入口（横向棒棒糖 066 的 `geom_segment` 则正常）。
 """

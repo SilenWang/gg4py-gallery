@@ -9,8 +9,9 @@ x 轴为样本、y 轴为基因（gene1 在最上面，与页面示例图一致�
 纯绿；面板是黑边框 + 无网格线，x 轴每个样本一根短刻度——与示例图的方框面板一致。
 
 轴顺序用 `Column` 的 categorical 水平声明（不是 `scale_*_discrete(limits=)`）：
-内核的离散轴标签按 `scale.levels` 取号，`limits=` 只移动点、不重排标签。水平
-自底向上写成 gene5…gene1，标签与点的 `codes()` 因此同源、逐行对齐。
+v0.1.1 起（SIL-1100）`limits=` 也会接管轴标签、与几何位置同源；本案例仍用
+categorical 水平，让点的 `codes()` 与标签直接同源于 `Column.levels`。水平
+自底向上写成 gene5…gene1，逐行对齐。
 """
 
 from ggcore.data import Column, ColumnTable

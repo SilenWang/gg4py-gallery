@@ -360,7 +360,7 @@ TICKS = list(range(-8, 9, 2))
 #: 94.8%（693 px 里 657 px），首尾刻度标签落在轴外、面板内，不会被裁。
 AXIS = 8.0
 LIMIT = 8.45
-#: 刻度线走 `geom_linerange`：内核 53fe6b8 的 segment 坐标会做两次标度变换，
+#: 刻度线走 `geom_linerange`：内核 v0.1.1 的 segment 坐标会做两次标度变换，
 #: `annotate("segment")` 的刻度会缩成原点旁的 0.37 px（见 audit 2026-12-09）。
 XTICKS = to_column_table(
     {"x": TICKS, "ymin": [0.0] * len(TICKS), "ymax": [-0.22] * len(TICKS)}

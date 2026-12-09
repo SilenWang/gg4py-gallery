@@ -3,7 +3,8 @@
     pixi run parity                 # 79 条全量（合入前一次）
     pixi run parity:ci              # 28 条固定抽样（挂进 check）
     pixi run parity -- --case gallery-scatterplot-basic
-    pixi run parity -- --report .cache/parity/report.json
+
+每次运行都把报告写到 `.cache/parity/report.json`（没有 `--report` 开关）。
 
 一条 case 的链路：
 

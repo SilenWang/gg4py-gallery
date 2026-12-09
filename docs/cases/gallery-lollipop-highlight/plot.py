@@ -21,7 +21,7 @@
 
 口径说明：
 
-- 杆用等价的 `geom_linerange()` 绘制——内核 53fe6b8 的 `geom_segment()` 会在
+- 杆用等价的 `geom_linerange()` 绘制——内核 v0.1.1 的 `geom_segment()` 会在
   线性坐标下对端点做两次标度变换（杆被压到面板一侧），见 PR #11 说明。
 - 原图用 `coord_flip()`；这里直接按横版映射（类别在 y、值在 x），出图一致。
 - `theme_ipsum()` 用本体 `theme_minimal()` 近似；数据固定为种子 20261124 抽出
