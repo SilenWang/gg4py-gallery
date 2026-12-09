@@ -13,7 +13,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 | 代码执行 | Pyodide 314 + `ggcore.script.run_script` | 与 CPython 逐字节一致（532/532，4,746,134 B） |
 | 编辑器 | CodeMirror 6（单文件 bundle） | gg4py `editor:build` 已有产线，gzip 151 KB |
 | 页面框架 | 原型的 HTML/CSS/信息架构，**不引入前端框架** | 原型是单页 vanilla 实现，保持像素契约的成本最低 |
-| 内核依赖 | 钉住 gg4py 的一个 commit，构建期同步 | 内核无需改动；钉版本可复现，避免两套几何 |
+| 内核依赖 | 钉住 gg4py 的一个 release tag，构建期同步 | 内核无需改动；钉版本可复现，避免两套几何 |
 | 部署 | 任意静态托管（首选 Cloudflare Pages） | `dist/` 即产物，不绑定平台；public 仓库免授权直连 |
 
 一句话：**图库页不加载 Pyodide；点「运行」时才付 6.5 MB 的运行时成本。**
@@ -154,13 +154,15 @@ gg4py-gallery/
 
 ## 7. 内核依赖策略
 
-- `pixi.toml` 记录 `GG4PY_REV`（完整 SHA），构建脚本只接受这个版本。
+- `pixi.toml` 记录 `GG4PY_REV`（gg4py 的 release tag，形如 `v0.1.1`），构建脚本只接受
+  tag，**不再接受裸 commit**；tag 指向的 commit 由 `sync:gg4py` 每次解析，用于校验
+  检出一致性，并可在注释里留作溯源，但不作为钉值。
 - 构建期 `sync:gg4py` 把 `SilenWang/gg4py` 拉到 `.cache/gg4py`（gitignored）；
   本地可用 `GG4PY_SRC=../gg4py` 直接指定已检出的仓库。
 - `gg4py` 是 public 仓库：CI 与本地都走匿名 HTTPS 克隆，不需要 token；只有在
   内核转私仓时才加只读 `GG4PY_READ_TOKEN`（当前 workflow 不预置）。
 - 不在仓库里提交内核副本。
-- 升级内核 = 改一行 SHA + 重跑 `parity` 全量；不一致就停在 PR 上。
+- 升级内核 = 改一行 tag + 重跑 `parity` 全量；不一致就停在 PR 上。
 
 ## 8. 数据产线
 

@@ -49,7 +49,8 @@ pixi run dev          # 构建并起本地静态服务
 GG4PY_SRC=../gg4py pixi run build:data
 ```
 
-检出的 commit 必须等于 `pixi.toml` 里的 `GG4PY_REV`，否则任务直接失败。开发期
+检出的 HEAD 必须等于 `pixi.toml` 里 `GG4PY_REV` 这个 release tag 指向的 commit，
+否则任务直接失败。开发期
 确实要跑别的版本时显式加 `GG4PY_ALLOW_DRIFT=1`，脚本会打印警告后继续。
 
 ## 常见问题

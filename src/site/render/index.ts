@@ -1,7 +1,7 @@
 /** IR → DOM SVG 的站点入口（技术方案 §9）。
  *
  * 同目录的 `ir.ts` / `render.ts` / `curves.ts` / `interact.ts` 是内核
- * `gg4py@53fe6b85` 的 `web/viewer/src/` 逐行移植（`GG4PY_REV` 钉在 pixi.toml），
+ * `gg4py@v0.1.1` 的 `web/viewer/src/` 逐行移植（`GG4PY_REV` 钉在 pixi.toml），
  * 只改了三处：`width`/`height` 写 px（1 pt = 1 px）、根节点带上站点 CSS 的
  * `gg-svg chart-svg` 类名与 `data-size` / `data-plot-scale`、`scale` 参与线宽与
  * 字号换算。改动请先对回上游，避免两套实现分叉。

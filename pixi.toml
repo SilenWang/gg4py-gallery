@@ -35,7 +35,7 @@ fonttools = ">=4.50,<5"
 
 [pypi-dependencies]
 # 内核 gg4py 的运行期依赖（ggcore 只用 numpy；IR 是规范 CBOR；contour 族按需）。
-# **精确**钉到内核 pixi.lock 的版本（53fe6b85）：numpy 的 float32 结果与 cbor2 的
+# **精确**钉到内核 pixi.lock 的版本（v0.1.1）：numpy 的 float32 结果与 cbor2 的
 # 浮点编码都会影响 IR 字节，浮动区间会让「同一份 IR」在两端不同。升级内核时一起改。
 numpy = "==2.5.4"
 cbor2 = "==6.1.5"
@@ -59,8 +59,10 @@ test-py = "python -m pytest -q tests"
 default = { features = ["dev"], solve-group = "default" }
 
 [activation.env]
-# 内核钉版本：构建脚本只接受这个 commit（docs/technical-plan.md §7）。
-GG4PY_REV = "53fe6b850b9213ea4459d9ba28a5cafdb14f18ff"
+# 内核钉版本：只钉 gg4py 的 release tag（形如 `v0.x.x`），构建脚本拒绝裸 commit。
+# v0.1.1 是包含离散轴 limits 修复（06672f6，SIL-1100）的最新 release；
+# 它对应的 commit 仅作溯源、不作钉值：b810cb6edb112489bab25f9a92c32d46758dae5d。
+GG4PY_REV = "v0.1.1"
 GG4PY_REPO = "https://github.com/SilenWang/gg4py"
 # 站点产物根；脚本与测试都读它，避免各处硬编码。
 GALLERY_DIST = "dist"

@@ -105,7 +105,7 @@ FEATURE_ALIASES: dict[str, str] = {
 # 2D 统计词（`stat-bin-2d` / `stat-density-2d`）**明确不登记**（SIL-1175），原因三条：
 #
 # 1. 它们已经是能力词，不是这里要折的 R 函数 / 参数名（R 侧叫 `geom_bin2d`）；
-# 2. 钉住的内核 taxonomy（`GG4PY_REV` 53fe6b85）没有 2D stat 词，登记就得自造一套
+# 2. 钉住的内核 taxonomy（`GG4PY_REV` v0.1.1）没有 2D stat 词，登记就得自造一套
 #    词汇；折成 1D 的 `stat-bin` / `stat-density` 又会把二维分箱误标成「直方图 /
 #    密度」，让 `tags_for` 挂上错的能力标签；
 # 3. 族标签 `geom-bin2d`（二维分箱）已经说明这张图画的是什么，卡片 pill 有中文。
