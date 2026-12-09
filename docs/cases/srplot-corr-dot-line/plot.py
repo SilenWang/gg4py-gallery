@@ -6,17 +6,28 @@ demo 数据：细胞名 / 相关系数 r / p 值（054_corrlation_dot_line_en.xl
 
 口径（照页面表单默认值 + 示例图实测）：
 
-- 图幅 8 × 6 in；点线图：每条记录一根从 0 拉到 r 的黑线（实测线宽约 2 px），
-  末端一个点；
-  r > 0 向右、r < 0 向左（「left is for negative, right is for positive」）。
+- 图幅 8 × 6 in；标题取 demo 表头第一列 `GRB11`（表单 `title fontsize = 20`），
+  居中于面板上方。
+- 点线图：每条记录一根从 0 拉到 r 的黑线（示例 PNG 实测线宽 2 px：
+  x=330 处只有 y=51–52 两行暗像素），末端一个点；r > 0 向右、r < 0 向左
+  （「left is for negative, right is for positive」）。
 - 点大小映射 |r|（「the larger, the bigger absolute value」），`scale_size_area`
-  面积映射，最大 4.6 mm（示例图实测最大点直径约 13 px）。
+  面积映射，最大 4.6 mm（示例图实测最大点直径约 13 px），图例 4 档
+  0.2 / 0.4 / 0.6 / 0.8（示例图尺寸图例 4 个点）。
 - 点颜色映射 p 值：表单三色 lower #00FF00 / middle #000000 / higher #FF0000，
-  midpoint 0.5 —— p 越小越绿、p 越大越红（示例图 p=0.002 纯绿、p=0.826 偏红）。
-- p 值文本（`p text fontsize = 8`）在面板右侧一列，逐行标出，左对齐；x 轴
-  上限之外，用 `coord_cartesian(clip = "off")` 画到面板外（R 的同一做法）。
-- x 轴范围照示例图实测：min(r) 外扩 15%（−0.5 → −0.575）、上限 1.0（给 p 值
-  文本留位置），刻度 0.2 一格；x 轴标题 "Correlation coefficient (r)"。
+  midpoint 0.5 —— p 越小越绿、p 越大越红（示例图 p=0.002 纯绿、p=0.826 偏红）；
+  色条 8 档 0.1…0.8、8 × 88 px（示例 PNG 的色条 y 77–165）。
+- p 值文本与 x 轴刻度同字号（12 pt；示例图 `0.002` 与 `0.2` 的字形带同为
+  14 px 高），在面板右侧一列逐行标出、左对齐，起点 x = 1.03（面板右界
+  464 px 外 6 px，给图例留出起点）；用 `coord_cartesian(clip = "off")`
+  画到面板外（R 的同一做法）。
+- x 轴范围按示例 PNG 的刻度反推（不是表单默认的 −1…1）：
+  8 个刻度 −0.4 / −0.2 / 0 / 0.2 / … / 1.0 的中心落在 x = 197 / 235.5 / 273.5 /
+  311.5 / 349.5 / 387.5 / 425.5 / 464（间距 38.14 px），
+  即 190.7 px/单位、0 在 x = 273.3；面板左界 164 px → (164 − 273.3) / 190.7
+  = −0.573，右界 464 px → 1.0。若按表单默认 −1…1 铺满 300 px 面板，
+  0.2 的间距会是 30 px（与实测 38.14 px 不符），r = −0.5 的点也会落在
+  x = 189 而非实测 178。故取 xlim = (−0.575, 1.0)。
 - 连线用 `geom_linerange(xmin = 0, xmax = r)`：内核 53fe6b85 的 `geom_segment`
   在多行时会把端点二次变换（见 srplot-horizontal-lollipop-066 的实测），
   linerange 是横向区间的正确入口。
@@ -26,11 +37,13 @@ demo 数据：细胞名 / 相关系数 r / p 值（054_corrlation_dot_line_en.xl
 
 from ggcore.plot import (
     aes,
+    annotate,
     coord_cartesian,
     geom_linerange,
     geom_point,
     geom_text,
     ggplot,
+    guide_colourbar,
     labs,
     scale_colour_gradient2,
     scale_size_area,
@@ -38,7 +51,7 @@ from ggcore.plot import (
     scale_y_continuous,
     theme_bw,
 )
-from ggcore.theme import element_blank, element_text, theme
+from ggcore.theme import element_blank, element_text, margin, theme
 from ggcore.units import unit
 from ggio.frame import to_column_table
 
@@ -109,23 +122,30 @@ def build():
         + geom_linerange(
             mapping=aes(xmin="zero", xmax="r"),
             colour="black",
-            linewidth=1.5,
+            linewidth=0.94,
         )
         + geom_point(aes(size="abs_r", colour="pvalue"))
         + geom_text(
             data=labels(),
             mapping=aes(x="x_text", y="pos", label="label"),
             hjust=0.0,
-            size=2.8,
+            size=4.22,
             colour="black",
         )
-        + scale_size_area(max_size=4.6, breaks=[0.2, 0.4, 0.6], name="Correlation")
+        + scale_size_area(max_size=4.6, breaks=[0.2, 0.4, 0.6, 0.8], name="Correlation")
         + scale_colour_gradient2(
             low="#00FF00",
             mid="#000000",
             high="#FF0000",
             midpoint=0.5,
+            breaks=[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
             name="pvalue",
+            guide=guide_colourbar(
+                nbin=8,
+                barwidth=unit(8, "pt"),
+                barheight=unit(88, "pt"),
+                frame_colour=None,
+            ),
         )
         + scale_x_continuous(
             breaks=[-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
@@ -134,20 +154,37 @@ def build():
         + scale_y_continuous(
             breaks=POSITIONS,
             labels=TYPES,
+            limits=(0.4, 22.8),
             expand=(0, 0),
         )
-        + coord_cartesian(xlim=(-0.575, 1.0), ylim=(0.4, COUNT + 0.6), clip="off")
+        + coord_cartesian(xlim=(-0.575, 1.0), ylim=(0.4, COUNT + 0.6), expand=False, clip="off")
+        # 标题：内核的 plot.title 把锚点钉在 box 左边界（hjust=0.5 只偏移
+        # 半个文本宽），无法居中于面板；改用 annotate 放在面板上方，
+        # x 取面板中心（xlim 中点 0.2125）、y 在数据上限之上。
+        + annotate(
+            "text",
+            x=0.2125,
+            y=22.4,
+            label="GRB11",
+            size=7.03,
+            colour="black",
+        )
         + labs(x="Correlation coefficient (r)", y=None)
         + theme_bw()
         + theme(
             **{
                 "panel.grid.major.y": element_blank(),
+                # 示例图只有 0.2 的主网格（7 条竖线），没有 0.1 次网格。
+                "panel.grid.minor.x": element_blank(),
                 "axis.text": element_text(size=12),
                 "axis.title.x": element_text(size=20),
                 "legend.position": "right",
                 # p 值列占的是面板右侧那条缝，图例要再往右让开（R 的
                 # legend.box.spacing 同一入口）。
                 "legend.box.spacing": unit(1.2, "cm"),
+                # 面板位置对齐示例 PNG：左界 164 px、右界 464 px（宽 300 px）、
+                # 顶边 30 px（上方留出 20 pt 标题行）。
+                "plot.margin": margin(t=30, r=13, b=5.5, l=11.5),
             }
         )
     )
