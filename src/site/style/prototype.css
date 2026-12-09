@@ -1216,10 +1216,16 @@ section { scroll-margin-top: 88px; }
   font-family: var(--font-body);
   overflow: visible;
 }
-/* 渲染器输出的 `<text>` 自带 IR 的字族（`font-family` 呈现属性是跨端对账字段），
- * 这里只给原型手写的 SVG 补 mono。带 `data-kind` 的是 `src/site/render` 的 IR
- * 叶子，动它的字族会把行标签撑宽后被根 clipPath 裁掉（SIL-1178：等宽 8 pt 下
- * `srplot-enrich-hbar` 的最长行标签从 178.9 pt 涨到 246.3 pt，从 x=-60 起画）。 */
+/* 图表文字的字族由站点定，不由 IR 的 `font-family` 呈现属性定（SIL-1178）。
+ *
+ * IR 的 `font` 是内核字族 key，全部案例只有 `sans` / `sans:bold`；浏览器端把
+ * 通用族 `sans` 交给系统字体（站点不自托管 Arimo），同一行标签在本机 / GitHub
+ * runner 上差 2–4 pt，度量随机器漂。这里把渲染器的 IR 叶子钉到站点自托管的
+ * `--font-body`（Roboto 变量字重 + Noto CJK 子集，字重/斜体仍由 `<text>` 的
+ * 呈现属性保留），原型手写的 SVG 仍按视觉契约吃 mono。
+ *
+ * 只改字族：几何、字号、锚点都还是 IR 的。 */
+.chart-svg text[data-kind] { font-family: var(--font-body); }
 .chart-svg text:not([data-kind]) { font-family: var(--font-mono); }
 .chart-svg .grid { stroke: var(--border-soft); stroke-width: 1; }
 .chart-svg .axis { stroke: var(--border); stroke-width: 1; }
