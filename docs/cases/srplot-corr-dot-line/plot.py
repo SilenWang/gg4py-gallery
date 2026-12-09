@@ -18,8 +18,8 @@ demo 数据：细胞名 / 相关系数 r / p 值（054_corrlation_dot_line_en.xl
   midpoint 0.5 —— p 越小越绿、p 越大越红（示例图 p=0.002 纯绿、p=0.826 偏红）；
   色条 8 档 0.1…0.8、8 × 88 px（示例 PNG 的色条 y 77–165）。
 - p 值文本与 x 轴刻度同字号（12 pt；示例图 `0.002` 与 `0.2` 的字形带同为
-  14 px 高），在面板右侧一列逐行标出、左对齐，起点 x = 1.03（面板右界
-  464 px 外 6 px，给图例留出起点）；用 `coord_cartesian(clip = "off")`
+  14 px 高），在面板右侧一列逐行标出、左对齐，起点 x = 1.105（面板右界
+  464 pt 外 20 pt，对齐示例 PNG 的 484 − 464）；用 `coord_cartesian(clip = "off")`
   画到面板外（R 的同一做法）。
 - x 轴范围按示例 PNG 的刻度反推（不是表单默认的 −1…1）：
   8 个刻度 −0.4 / −0.2 / 0 / 0.2 / … / 1.0 的中心落在 x = 197 / 235.5 / 273.5 /
@@ -91,7 +91,7 @@ COUNT = len(ROWS)
 POSITIONS = [float(COUNT - index) for index in range(COUNT)]
 
 #: p 值文本列（面板右侧、x 轴上限之外），`clip = "off"` 画到面板外。
-LABEL_X = 1.03
+LABEL_X = 1.105
 
 
 def data():
@@ -132,7 +132,12 @@ def build():
             size=4.22,
             colour="black",
         )
-        + scale_size_area(max_size=4.6, breaks=[0.2, 0.4, 0.6, 0.8], name="Correlation")
+        + scale_size_area(
+            max_size=4.92,
+            limits=(0.0, 0.8),
+            breaks=[0.2, 0.4, 0.6, 0.8],
+            name="Correlation",
+        )
         + scale_colour_gradient2(
             low="#00FF00",
             mid="#000000",
@@ -181,10 +186,16 @@ def build():
                 "legend.position": "right",
                 # p 值列占的是面板右侧那条缝，图例要再往右让开（R 的
                 # legend.box.spacing 同一入口）。
-                "legend.box.spacing": unit(1.2, "cm"),
+                "legend.box.spacing": unit(1.62, "cm"),
+                # 示例 PNG 里 pvalue 色条在 y 74–166、Correlation 尺寸图例的
+                # 键在 y 255–311：两块之间隔约 74 px。legend.spacing.y 拉开
+                # 两块的距离，legend.justification 的 y 把整组定位到参考位置
+                # （实测色条 74–162、尺寸图例键 252–313）。
+                "legend.spacing.y": unit(59, "pt"),
+                "legend.justification": (0.5, 0.74),
                 # 面板位置对齐示例 PNG：左界 164 px、右界 464 px（宽 300 px）、
                 # 顶边 30 px（上方留出 20 pt 标题行）。
-                "plot.margin": margin(t=30, r=13, b=5.5, l=11.5),
+                "plot.margin": margin(t=30, r=1, b=5.5, l=11.5),
             }
         )
     )
