@@ -29,6 +29,7 @@ export class Gallery {
   private featureId: string | null = null;
   private featurePool: string[] = [];
   private resizeTimer: number | null = null;
+  private placeFrame: number | null = null;
   private readonly reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -61,6 +62,7 @@ export class Gallery {
     }
     window.addEventListener("resize", () => {
       this.syncRailFade();
+      if (this.tagPanel && !this.tagPanel.hidden) this.placeTagPanel();
       if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
       this.resizeTimer = window.setTimeout(() => this.renderChips(), 150);
     });
@@ -333,14 +335,46 @@ export class Gallery {
     this.closeTagPanel(false);
   };
 
+  /** 面板在视口里的可用高度：优先向下展开；下方放不下而上方更宽裕时向上翻转，
+   * 并把 `max-height` 收到这一侧剩余的高度。首屏筛选栏还没吸顶时，向下展开会
+   * 直接跑出视口（1920×1080 只有 124/420 px 可见）。 */
+  private placeTagPanel(): void {
+    const panel = this.tagPanel;
+    const anchor = this.tagMoreBtn;
+    if (!panel || !anchor || panel.hidden) return;
+    const gap = 8; // --space-2
+    const edge = 16;
+    panel.classList.remove("is-up");
+    panel.style.removeProperty("--tag-panel-room");
+    const natural = panel.getBoundingClientRect().height;
+    const rect = anchor.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom - gap - edge;
+    const above = rect.top - gap - edge;
+    const up = below < natural && above > below;
+    const room = Math.max(120, up ? above : below);
+    panel.classList.toggle("is-up", up);
+    panel.style.setProperty("--tag-panel-room", `${Math.round(room)}px`);
+  }
+
+  /** 面板开着时页面滚动/改尺寸会改变锚点位置：按帧重算，避免展开途中跑出视口。 */
+  private readonly onPanelViewportChange = (): void => {
+    if (this.placeFrame !== null) return;
+    this.placeFrame = window.requestAnimationFrame(() => {
+      this.placeFrame = null;
+      this.placeTagPanel();
+    });
+  };
+
   private openTagPanel(): void {
     if (!this.tagPanel || !this.tagMoreBtn || this.tagMoreBtn.hidden) return;
     if (this.tagSearch) this.tagSearch.value = "";
     this.renderTagPanel();
     this.tagPanel.hidden = false;
+    this.placeTagPanel();
     this.tagMoreBtn.setAttribute("aria-expanded", "true");
     this.tagMoreBtn.classList.add("is-open");
     document.addEventListener("pointerdown", this.onDocPointerDown, true);
+    document.addEventListener("scroll", this.onPanelViewportChange, { passive: true });
     if (this.tagSearch && window.innerWidth > 720) this.tagSearch.focus();
     else this.tagPanel.focus();
   }
@@ -353,6 +387,11 @@ export class Gallery {
       this.tagMoreBtn.classList.remove("is-open");
     }
     document.removeEventListener("pointerdown", this.onDocPointerDown, true);
+    document.removeEventListener("scroll", this.onPanelViewportChange);
+    if (this.placeFrame !== null) {
+      window.cancelAnimationFrame(this.placeFrame);
+      this.placeFrame = null;
+    }
     if (refocus) this.tagMoreBtn?.focus();
   }
 
