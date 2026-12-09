@@ -1,0 +1,7 @@
+family = "geom-col"
+features = ["geom-col", "scale-fill-gradient", "guide-colourbar", "annotate"]
+ci = false
+title = "富集横向条形图：p 值渐变的横向富集条"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_hbar_with_pvalue_color_plot_105_en（页面无源码，按 demo 数据与页面输出图复刻）"
+data = "页面 demo 数据 12 行 × 4 列（term / count / pvalue / group），内联在 plot.py"
+notes = "上游参考是页面内嵌 demo 的输出图（105 的 xlsx 内嵌图片，725×441：左 demo1 无分组、右 demo2 带 group 分三块）：条长 = count，横向；x 轴 Counts 固定 0–80、刻度 0/20/40/60/80、两端不留白；颜色 = -log10(pvalue) 的连续色阶（Lab 插值 #0000FF → #FF0000，小 p 偏红），右侧竖直色条标题 -log10(pvalue)、三档刻度 2.6/2.8/3.0（数据范围 2.5848–3.1985 的默认 breaks）；BP/CC/MF 三块各 4 条、各一圈 1.2 pt 黑框、strip 在右侧竖排；y 轴按 P/FDR 小→大从上往下，同值并列项反转（taxis 在 chemotaxis 之上、embryonic 在 regulation 之上），图内无标题。内核分面 free_y 在离散 y 上不裁剪水平、连续 y 上不裁剪 breaks，块内条会被压到面板一隅，因此用单面板 + 数值位置手工分块（三块独立外框、strip 手绘）。expected.svg 由站点渲染器从同一份 IR 生成（白底快照，ci = false）。"
