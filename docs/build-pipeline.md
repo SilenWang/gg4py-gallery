@@ -47,6 +47,9 @@ geoms / needs / codePath / ir / thumb / size / ci`。代码不内联，是因为
 用登记的说法；未登记且含中文时退回家族的英文标签；`tail` 含中文时用 case id 的语义
 部分。`build_data` 断言每条结果的英文标题不含 CJK。
 
+回退规则对全部案例同一条口径（例如 `gallery-2d-density` → `Density: gallery 2d density`），
+不给个别案例加英文特例；要改就整体改，全量断言仍是门禁（SIL-1175）。
+
 `pixi run examples:build` 是批次用的轻量任务：只把 `docs/cases/*/` 转成
 `dist/examples/{ir,thumb}`，不碰共享 `gallery.json`，避免并行批次互相覆盖。
 

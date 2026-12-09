@@ -102,6 +102,11 @@ def _titles(
     2. 否则 head 含中文就退回家族的英文标签（`family_en`），纯 ASCII 原样保留；
     3. tail 含中文就用 case id 的语义部分（去掉 `upstream-`、连字符换空格）。
 
+    第 3 条是**全量同一条规则**：`gallery-2d-density` 因此得到
+    "Density: gallery 2d density"，与其余案例同口径。不为个别案例加英文特例——
+    单点覆盖会让标题出现两套写法；真要改就整个回退规则一起改，全量断言
+    （`tests/test_case_source.py::test_every_english_title_has_no_cjk`）仍是门禁。
+
     结果保证不含 CJK —— `build_data` 生成每条 entry 时还会再断言一次。
     """
     raw = meta_title.strip()
@@ -142,8 +147,9 @@ def _insight(meta: dict, family_label: dict[str, str], geoms: list[str]) -> dict
     notes = str(meta.get("notes", "")).strip()
     features = normalize_features(list(meta.get("features", [])))
     zh = notes or f"{family_label['zh']}：{meta.get('title', '')}"
-    if features:
-        zh = f"{zh}（特性：{', '.join(features)}）" if zh else "特性：" + ", ".join(features)
+    # 中文「解读」只写散文（SIL-1175）：特性词是内核 API 词表（`stat-*` / `scale-*` /
+    # `theme-*`），放进中文句子里只能显示英文原词，而且详情顶部的标签 pill 已经用
+    # 中文表达了同样的能力。完整词表保留在英文 `Features:` 行，搜索仍按词命中。
     parts = [f"{family_label['en']} · {', '.join(geoms) or 'plot'}"]
     if features:
         parts.append("Features: " + ", ".join(features))

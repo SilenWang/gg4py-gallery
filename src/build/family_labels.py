@@ -102,6 +102,21 @@ FEATURE_ALIASES: dict[str, str] = {
 }
 
 
+# 2D 统计词（`stat-bin-2d` / `stat-density-2d`）**明确不登记**（SIL-1175），原因三条：
+#
+# 1. 它们已经是能力词，不是这里要折的 R 函数 / 参数名（R 侧叫 `geom_bin2d`）；
+# 2. 钉住的内核 taxonomy（`GG4PY_REV` 53fe6b85）没有 2D stat 词，登记就得自造一套
+#    词汇；折成 1D 的 `stat-bin` / `stat-density` 又会把二维分箱误标成「直方图 /
+#    密度」，让 `tags_for` 挂上错的能力标签；
+# 3. 族标签 `geom-bin2d`（二维分箱）已经说明这张图画的是什么，卡片 pill 有中文。
+#
+# 所以中文「解读」不罗列特性词（完整词表只留在英文 `Features:` 行，见
+# `build_data._insight`），`tags_for` 也不追加标签；决定由
+# `tests/test_case_source.py` 的 `test_2d_stat_features_are_not_folded` 与
+# `test_chinese_insight_has_no_raw_feature_tokens` 锁住，下一次审计不会再把
+# 「未登记」当成遗漏。
+
+
 def normalize_features(features: list[object]) -> list[str]:
     """把示例的 R 函数 / 参数词折成内核 taxonomy 词，保序去重。"""
     normalized: list[str] = []
