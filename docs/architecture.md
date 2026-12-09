@@ -24,8 +24,8 @@ flowchart LR
 ## 两条边界
 
 1. **构建期只读内核源码**：`src/build/` 通过 `GG4PY_SRC`（默认 `.cache/gg4py`）
-   导入 `ggcore`，不在仓库里存内核副本。内核 commit 由 `pixi.toml` 的 `GG4PY_REV`
-   钉死，构建脚本不接受别的版本。
+   导入 `ggcore`，不在仓库里存内核副本。内核由 `pixi.toml` 的 `GG4PY_REV` 钉住一个
+   release tag（tag 指向的 commit 由同步脚本解析并校验），构建脚本不接受别的版本。
 2. **运行期只交换 IR 字节**：`src/site/render/` 只接收 IR，不认识 Python；
    `src/site/editor/` 只产出 IR，不认识 DOM。图库缩略图、详情现场渲染、编辑器运行
    结果因此共用同一份几何，不存在第二套坐标。
