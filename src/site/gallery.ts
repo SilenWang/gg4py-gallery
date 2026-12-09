@@ -29,6 +29,7 @@ export class Gallery {
   private featureId: string | null = null;
   private featurePool: string[] = [];
   private resizeTimer: number | null = null;
+  private placeFrame: number | null = null;
   private readonly reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -61,6 +62,7 @@ export class Gallery {
     }
     window.addEventListener("resize", () => {
       this.syncRailFade();
+      if (this.tagPanel && !this.tagPanel.hidden) this.placeTagPanel();
       if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
       this.resizeTimer = window.setTimeout(() => this.renderChips(), 150);
     });
@@ -333,16 +335,55 @@ export class Gallery {
     this.closeTagPanel(false);
   };
 
+  /** 面板只按锚点这一侧剩余的可视高度落位：优先向下展开；下方不够高而上方更
+   * 宽裕时翻到上方（`bottom: 100%`），并把 `max-height` 夹到这一侧剩余高度减
+   * 8px。首屏筛选栏还没吸顶时，向下展开会直接跑出视口（1920×1080 只有
+   * 124/420 px 可见）。 */
+  private placeTagPanel(): void {
+    const panel = this.tagPanel;
+    const anchor = this.tagMoreBtn;
+    if (!panel || !anchor || panel.hidden) return;
+    const gap = 8; // --space-2：与锚点、与视口边缘各留这么多
+    panel.classList.remove("is-up");
+    panel.style.removeProperty("--tag-panel-room");
+    const natural = panel.getBoundingClientRect().height;
+    // 面板的定位基准是最近的定位祖先：宽屏是「更多」按钮的包裹层，窄屏
+    // （≤1199）是整条筛选栏，`top/bottom: 100%` 相对它算。量它才是面板真实
+    // 的边界——窄屏用按钮矩形会差 2px，面板正好探出视口底。
+    const parent = (panel.offsetParent as HTMLElement | null) ?? anchor;
+    const rect = parent.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom - gap;
+    const above = rect.top - gap;
+    const up = below < natural && above > below;
+    const room = Math.max(0, up ? above : below);
+    panel.classList.toggle("is-up", up);
+    panel.style.setProperty("--tag-panel-room", `${Math.round(room)}px`);
+  }
+
+  /** 面板开着时页面滚动/改尺寸会改变锚点位置：按帧重算，避免展开途中跑出视口。 */
+  private readonly onPanelViewportChange = (): void => {
+    if (this.placeFrame !== null) return;
+    this.placeFrame = window.requestAnimationFrame(() => {
+      this.placeFrame = null;
+      this.placeTagPanel();
+    });
+  };
+
   private openTagPanel(): void {
     if (!this.tagPanel || !this.tagMoreBtn || this.tagMoreBtn.hidden) return;
     if (this.tagSearch) this.tagSearch.value = "";
     this.renderTagPanel();
     this.tagPanel.hidden = false;
+    this.placeTagPanel();
     this.tagMoreBtn.setAttribute("aria-expanded", "true");
     this.tagMoreBtn.classList.add("is-open");
     document.addEventListener("pointerdown", this.onDocPointerDown, true);
-    if (this.tagSearch && window.innerWidth > 720) this.tagSearch.focus();
-    else this.tagPanel.focus();
+    document.addEventListener("scroll", this.onPanelViewportChange, { passive: true });
+    if (this.tagSearch && window.innerWidth > 720) {
+      // 面板已经整块落在视口内，不需要也不应该把页面滚过去：1440×900 打开
+      // 面板时 `focus()` 曾把页面拽下 486 px（e43dc10 实测 scrollY 48 → 534）。
+      this.tagSearch.focus({ preventScroll: true });
+    } else this.tagPanel?.focus({ preventScroll: true });
   }
 
   private closeTagPanel(refocus: boolean): void {
@@ -353,6 +394,11 @@ export class Gallery {
       this.tagMoreBtn.classList.remove("is-open");
     }
     document.removeEventListener("pointerdown", this.onDocPointerDown, true);
+    document.removeEventListener("scroll", this.onPanelViewportChange);
+    if (this.placeFrame !== null) {
+      window.cancelAnimationFrame(this.placeFrame);
+      this.placeFrame = null;
+    }
     if (refocus) this.tagMoreBtn?.focus();
   }
 

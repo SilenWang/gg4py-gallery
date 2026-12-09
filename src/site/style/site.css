@@ -582,7 +582,9 @@
   flex-direction: column;
   gap: var(--space-2);
   width: min(360px, calc(100vw - var(--space-8)));
-  max-height: min(60vh, 420px);
+  /* `--tag-panel-room` 由 gallery.ts 在打开时按锚点位置实测写入（这一侧剩下的
+   * 可视高度）；未写入时退回 100vh，纯 CSS 口径不变。 */
+  max-height: min(60vh, 420px, var(--tag-panel-room, 100vh));
   padding: var(--space-3);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
@@ -591,11 +593,24 @@
   outline: none;
 }
 .tag-panel[hidden] { display: none !important; }
+/* 上方空间更宽裕时向上展开：首屏筛选栏还没吸顶时，向下展开会直接跑出视口
+ * （1920×1080 只有 124px 可见）。 */
+.tag-panel.is-up {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
 .tag-panel:not([hidden]) {
   animation: tag-panel-in var(--motion-fast) var(--ease-standard);
 }
+.tag-panel.is-up:not([hidden]) {
+  animation-name: tag-panel-in-up;
+}
 @keyframes tag-panel-in {
   from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tag-panel-in-up {
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 .tag-search {
@@ -690,7 +705,7 @@
     left: 0;
     right: 0;
     width: auto;
-    max-height: min(56vh, 380px);
+    max-height: min(56vh, 380px, var(--tag-panel-room, 100vh));
   }
 }
 
@@ -699,6 +714,9 @@
 .detail-expand .icon-collapse { display: none; }
 .detail-expand.is-expanded .icon-expand { display: none; }
 .detail-expand.is-expanded .icon-collapse { display: block; }
+/* 与 `.detail-close` 同一条光学对齐：不带上这条 -6px，这一行就由 44px 按钮
+ * 撑高，标题与图表整体下移 6px（新详情基线里能直接量到）。 */
+.detail-expand { margin: -6px 0 0; }
 
 .detail:fullscreen,
 .detail.is-expanded {
@@ -723,6 +741,18 @@
   .detail.is-expanded .detail-grid {
     grid-template-columns: 1.22fr 0.78fr;
   }
+}
+
+/* 全屏时左栏变宽，`width:100%` 的图表会跟着长高，把 x 轴标签切在栏底外面
+ * （1440×900 实测切 50px、1920×1080 切 89px）。按可视高度收敛，宽度随比例回退，
+ * 水平居中：图表整个可见，只是两侧留白。内在尺寸（1 pt = 1 px 的 width/height
+ * 属性）不变，缩放仍只发生在显示层。 */
+.detail:fullscreen .detail-left .gg-svg,
+.detail.is-expanded .detail-left .gg-svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 380px);
+  margin-inline: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
