@@ -1,0 +1,7 @@
+family = "geom-qq"
+features = ["annotation-text", "geom-point", "geom-line", "theme-bw"]
+ci = false
+title = "QQ 图：表达量正态性检验"
+source = "local:srplot/042-basic-quantile-quantile-qqplot"
+data = "页面 demo 数据（100 个表达量，页面内嵌；同 042_basic_qqplot_sample_data.txt），内联在 plot.py"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_quantile_quantile_qqplot_042_en）；页面不公开源码，按 demo 数据与表单默认值还原：6 × 6 in、点 size 2.0 / 线宽 1.0、点色 #CC5B58、线色 #FF0000、pch = 1（空心圆）、grid = show、Arial。页面示例图（static/img/onlineplots_img/042_basic_quantile_quantile_qqplot.png，1800 × 1800 @300 dpi）实测是 base R car::qqPlot() 的口径：x = qnorm(ppoints(100, a = 1/2))（端点 ±2.576、面板 ±2.78，即 4% 外扩）、y = 升序样本值、参考线过 Q1/Q3（不是最小二乘拟合：线上 5 个采样点与数据差 < 0.07）、右上两个离群点按原表行号标注（1 = 32.91、29 = 34.17）。尺寸按示例图实测折算：圆点直径 49 px = 4.15 mm、描边 0.25 mm、红线 6 px = 0.5 mm、网格 #D3D3D3、面板黑框 ink 4 px（theme linewidth 0.7 mm，有一半被面板 clip 裁掉）、刻度文字 12 pt、标题 14.4 pt 加粗；面板框（58.6–402.1 × 58.6–358.3 pt）与 4% 外扩后的刻度位置逐像素对齐。唯一未复刻的版式差异：上游 base R 的标题居中于面板，钉住的内核把 plot.title 画在单元格左缘（ggcore `_text_row_grobs`：`x = box.x_cm`），这里只能左对齐到面板左缘。expected.svg 无独立 R/svglite 参考：由站点渲染器对同一份 IR 现场渲染得到（自产基线 ci = false），当前产物 31,745 B。"
