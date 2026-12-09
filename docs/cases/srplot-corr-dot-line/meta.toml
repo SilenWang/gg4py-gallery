@@ -1,0 +1,15 @@
+family = "geom-linerange"
+features = [
+  "geom-linerange",
+  "geom-point",
+  "size-aes",
+  "scale-colour-gradient2",
+  "scale-size-area",
+  "coord-clip-off",
+  "text-labels",
+  "multi-layer",
+]
+ci = false
+title = "SRplot：相关性点线图（相关系数 × p 值）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_corrlation_dot_line_054_en"
+notes = "页面 demo 数据 21 行 × 3 列（细胞名 / 相关系数 r / p 值），内联在 plot.py。黑线用 geom_linerange(xmin = 0, xmax = r) 从 0 拉到相关系数（负值向左），点大小映射 |r|、颜色按 p 值（#00FF00 → #000000 → #FF0000，midpoint 0.5）；p 值文本在面板右侧一列（x = 1.11，coord_cartesian(clip = \"off\") 画到面板外）。参考图是站点渲染器自产基线（ci = false）：页面只给 PNG。"
