@@ -26,10 +26,9 @@ textarea 与 088_plot_basic_m6a_exp_scatter_plot_en.xlsx（同一份），内联
 from ggcore.plot import (
     aes,
     annotate,
-    geom_hline,
+    geom_linerange,
     geom_point,
     geom_smooth,
-    geom_vline,
     ggplot,
     scale_x_continuous,
     scale_y_continuous,
@@ -357,7 +356,22 @@ DATA = {
 
 #: 两轴都是 -8...8、每 2 一格；刻度朝外。
 TICKS = list(range(-8, 9, 2))
-#: 点大小与线宽按上游出图比例（8 in 方图）标定。
+#: 轴只画到 ±8，面板取 ±8.45：四周各留约 11.5 pt，上游坐标轴正好占画布
+#: 94.8%（693 px 里 657 px），首尾刻度标签落在轴外、面板内，不会被裁。
+AXIS = 8.0
+LIMIT = 8.45
+#: 刻度线走 `geom_linerange`：内核 53fe6b8 的 segment 坐标会做两次标度变换，
+#: `annotate("segment")` 的刻度会缩成原点旁的 0.37 px（见 audit 2026-12-09）。
+XTICKS = to_column_table(
+    {"x": TICKS, "ymin": [0.0] * len(TICKS), "ymax": [-0.22] * len(TICKS)}
+)
+YTICKS = to_column_table(
+    {"y": TICKS, "xmin": [0.0] * len(TICKS), "xmax": [-0.22] * len(TICKS)}
+)
+#: 轴本身同样走 `geom_linerange`（segment 有双变换问题），只画到 ±8。
+AXIS_X = to_column_table({"y": [0.0], "xmin": [-AXIS], "xmax": [AXIS]})
+AXIS_Y = to_column_table({"x": [0.0], "ymin": [-AXIS], "ymax": [AXIS]})
+#: 点大小与线宽按上游出图比例（6 in 方图）标定。
 TEXT_SIZE = 16 / 2.845276
 TICK_SIZE = 12 / 2.845276
 
@@ -365,10 +379,34 @@ TICK_SIZE = 12 / 2.845276
 def build():
     p = (
         ggplot(to_column_table(DATA), aes(x="expression", y="methylated"))
-        + geom_hline(yintercept=0.0, colour="black", linewidth=0.45)
-        + geom_vline(xintercept=0.0, colour="black", linewidth=0.45)
-        + annotate("segment", x=TICKS, xend=TICKS, y=0.0, yend=-0.22, colour="black", linewidth=0.4)
-        + annotate("segment", x=0.0, xend=-0.22, y=TICKS, yend=TICKS, colour="black", linewidth=0.4)
+        + geom_linerange(
+            data=AXIS_X,
+            mapping=aes(y="y", xmin="xmin", xmax="xmax"),
+            inherit_aes=False,
+            colour="black",
+            linewidth=0.45,
+        )
+        + geom_linerange(
+            data=AXIS_Y,
+            mapping=aes(x="x", ymin="ymin", ymax="ymax"),
+            inherit_aes=False,
+            colour="black",
+            linewidth=0.45,
+        )
+        + geom_linerange(
+            data=XTICKS,
+            mapping=aes(x="x", ymin="ymin", ymax="ymax"),
+            inherit_aes=False,
+            colour="black",
+            linewidth=0.4,
+        )
+        + geom_linerange(
+            data=YTICKS,
+            mapping=aes(y="y", xmin="xmin", xmax="xmax"),
+            inherit_aes=False,
+            colour="black",
+            linewidth=0.4,
+        )
         + annotate("text", x=TICKS, y=-0.45, label=[str(v) for v in TICKS], size=TICK_SIZE, colour="black")
         + annotate(
             "text",
@@ -393,8 +431,8 @@ def build():
         + annotate("text", x=-6.35, y=5.0, label="p < 1e-10", size=TEXT_SIZE, hjust=0)
         + annotate("text", x=-7.15, y=0.95, label="expression log2fc", size=TEXT_SIZE, hjust=0)
         + annotate("text", x=-7.15, y=-7.1, label="methylated log2fc", size=TEXT_SIZE, hjust=0)
-        + scale_x_continuous(limits=(-8, 8), expand=(0, 0))
-        + scale_y_continuous(limits=(-8, 8), expand=(0, 0))
+        + scale_x_continuous(limits=(-LIMIT, LIMIT), expand=(0, 0))
+        + scale_y_continuous(limits=(-LIMIT, LIMIT), expand=(0, 0))
         + theme_void()
     )
     return {"plot": p, "size": SIZE}
