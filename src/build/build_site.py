@@ -10,10 +10,19 @@
     assets/fonts/*.woff2
     data/              # 由 build:data 产出，这里不碰
     runtime/           # 由 build:runtime 产出，这里不碰
+
+`/assets/*` 是 7 天强缓存，文件名又没有内容哈希：如果 `index.html` 原样引用
+`assets/app.js`，浏览器会拿旧 bundle 配新 HTML，新控件全部没有处理器（SIL-1188）。
+所以构建期算出全部资产的 sha256，把 `?v=<12 位>` 写进 `index.html` 的每个
+`assets/*` 引用，`app.css` 里的字体 URL 同样带上；入口 bundle 的 `?v=` 再由
+`src/site/asset.ts` 传给按需加载的 `editor.js` / `worker.js`。URL 一变，旧缓存
+就不命中，下一次打开页面必然拿到同一个版本的整套资产。
 """
 
 from __future__ import annotations
 
+import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -24,9 +33,34 @@ DIST = ROOT / "dist"
 WEB = ROOT / "web"
 SITE = ROOT / "src" / "site"
 
+#: `index.html` 里的站点资产引用（href/src 都是相对 `assets/` 的写法）。
+HTML_ASSET = re.compile(r"(?P<path>assets/[A-Za-z0-9._/-]+\.(?:js|css|woff2))")
+#: `app.css` 里的自托管字体；esbuild 会把原样的 `url("fonts/…")` 留在产物里。
+CSS_FONT = re.compile(r"url\((?P<q>[\"']?)(?P<path>fonts/[A-Za-z0-9._-]+\.woff2)(?P=q)\)")
+
 
 def run(*args: str) -> None:
     subprocess.run(args, cwd=ROOT, check=True)
+
+
+def asset_version(paths: list[Path]) -> str:
+    """全部资产内容 + 文件名的摘要；任一资产变了版本就变。"""
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.name.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def stamp_html(html: str, version: str) -> str:
+    return HTML_ASSET.sub(lambda match: f"{match.group('path')}?v={version}", html)
+
+
+def stamp_css(css: str, version: str) -> str:
+    return CSS_FONT.sub(
+        lambda match: f"url({match.group('q')}{match.group('path')}?v={version}{match.group('q')})",
+        css,
+    )
 
 
 def main() -> int:
@@ -34,7 +68,6 @@ def main() -> int:
     fonts = assets / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
 
-    shutil.copyfile(WEB / "index.html", DIST / "index.html")
     # 静态托管的响应头配置（COOP/COEP、缓存）：与 dist/ 一起发布，任意支持
     # `_headers` 的托管（Cloudflare Pages / Netlify）直接生效。
     shutil.copyfile(WEB / "_headers", DIST / "_headers")
@@ -86,12 +119,29 @@ def main() -> int:
         "--log-level=warning",
     )
 
+    # 版本号取打包后的字节：内容变了 URL 就变，7 天强缓存不会把老客户端钉住。
+    version = asset_version(
+        [
+            assets / "app.js",
+            assets / "editor.js",
+            assets / "worker.js",
+            assets / "app.css",
+            *sorted(fonts.glob("*.woff2")),
+        ]
+    )
+    css_path = assets / "app.css"
+    css_path.write_text(stamp_css(css_path.read_text(encoding="utf-8"), version), encoding="utf-8")
+    (DIST / "index.html").write_text(
+        stamp_html((WEB / "index.html").read_text(encoding="utf-8"), version),
+        encoding="utf-8",
+    )
+
     js = (assets / "app.js").stat().st_size
     editor = (assets / "editor.js").stat().st_size
     css = (assets / "app.css").stat().st_size
     font_bytes = sum(item.stat().st_size for item in fonts.glob("*.woff2"))
     print(
-        f"site: app.js {js / 1024:.1f} KB · editor.js {editor / 1024:.1f} KB · "
+        f"site: v{version} · app.js {js / 1024:.1f} KB · editor.js {editor / 1024:.1f} KB · "
         f"app.css {css / 1024:.1f} KB · fonts {font_bytes / 1024:.1f} KB"
     )
     return 0

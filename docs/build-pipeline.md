@@ -76,6 +76,11 @@ esbuild 打两个入口：
 
 同时复制 `index.html`、`worker.js`、`_headers` 与自托管字体，并生成 `app.css`。
 
+打包完再算一次资产摘要：`index.html` 里每个 `assets/*` 引用写成
+`assets/app.js?v=<摘要>`，`app.css` 里的字体 URL 和 bundle 内按需加载的
+`editor.js` / `worker.js` 用同一个版本号。`/assets/*` 是 7 天强缓存，URL 不带版本
+就会出现「新 HTML + 旧 bundle」——SIL-1188 的三个新控件失效就是这个原因。
+
 ## build:runtime
 
 产物落 `dist/runtime/`：

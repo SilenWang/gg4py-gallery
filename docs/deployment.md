@@ -34,7 +34,11 @@ Netlify 都认这个语法）：
 - **COOP/COEP**：Pyodide 的 SharedArrayBuffer 中断要求 `crossOriginIsolated`。缺这两个
   头时站点自动退化为 `worker.terminate()` 恢复（8 s watchdog），功能不缺失。
 - **缓存不设 `immutable`**：产物文件名没有内容哈希，换内核 commit 时同名文件内容会变；
-  用 0 / 604800 秒 + ETag/304。
+  用 0 / 604800 秒 + ETag/304。`/assets/*` 能放心用 7 天强缓存，是因为 `build:site`
+  给 `index.html` 的每个 `assets/*` 引用加了 `?v=<资产内容摘要>`（`app.css` 的字体
+  URL 与入口 bundle 里的 `editor.js` / `worker.js` 同版本），版本一变就是新 URL。
+  没有这层版本号时，老客户端会用缓存的旧 `app.js` 配新的 `index.html`，新控件全部
+  没有处理器（SIL-1188）。
 - **Content-Encoding**：Cloudflare 在边缘重新压缩，**不读** `.br` 旁路文件；
   `/*.br` 规则把它按二进制附件下发，避免压缩字节被当正文。自托管时（nginx
   `brotli_static on;` / Caddy `precompressed br` / 本仓库 `serve.py`）直接回放这些
