@@ -12,6 +12,8 @@
  * 这里不认识 DOM，也不认识 CodeMirror；详情弹窗的 UI 在 `panel.ts`。
  */
 
+import { assetUrl } from "../asset";
+
 export type RunState = "idle" | "booting" | "running" | "ok" | "error" | "timeout";
 
 export interface RunSuccess {
@@ -210,7 +212,7 @@ export class RuntimeClient {
 
   private ensureWorker(): Worker {
     if (this.worker !== null) return this.worker;
-    const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    const worker = new Worker(assetUrl("./worker.js"), { type: "module" });
     worker.onmessage = (event: MessageEvent) => this.handle(event.data ?? {});
     worker.onerror = (event) => {
       this.failAll({ kind: "fatal", message: event.message || "worker error", elapsedMs: 0 });

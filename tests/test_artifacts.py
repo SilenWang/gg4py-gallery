@@ -7,11 +7,14 @@
 3. `serve.py`（本地与对拍用的静态服务）在 `Accept-Encoding: br` 时回放 `.br`
    并声明 `Content-Encoding: br`，不带该头时回原文件——这就是 README「部署」
    一节写的预压缩规则。
+4. `index.html` 与 `app.css` 引用的每个资产都带同一个 `?v=<内容摘要>`：
+   否则 7 天强缓存会拿旧 bundle 配新 HTML（SIL-1188）。
 """
 
 from __future__ import annotations
 
 import http.client
+import re
 import sys
 import threading
 from http.server import ThreadingHTTPServer
@@ -27,6 +30,8 @@ sys.path.insert(0, str(ROOT / "src" / "build"))
 import serve  # noqa: E402
 
 HEADERS = DIST / "_headers"
+ASSET_REF = re.compile(r"(?:src|href)=\"(assets/[^\"?]+)(\?v=([A-Za-z0-9]+))?\"")
+CSS_FONT_REF = re.compile(r"url\(\"?fonts/[^\"?)]+\?v=([A-Za-z0-9]+)\"?\)")
 
 
 def _skip_without_dist() -> None:
@@ -54,6 +59,21 @@ def test_precompressed_assets_are_valid_brotli() -> None:
         br = path.with_name(path.name + ".br")
         assert br.is_file(), f"缺少 {br.relative_to(ROOT)}（先跑 `pixi run build:br`）"
         assert brotli.decompress(br.read_bytes()) == path.read_bytes(), f"{name}.br 与原文不一致"
+
+
+def test_assets_carry_one_content_version() -> None:
+    """`/assets/*` 是 7 天强缓存：引用的 URL 必须随内容换版（SIL-1188）。"""
+    _skip_without_dist()
+    html = (DIST / "index.html").read_text(encoding="utf-8")
+    refs = ASSET_REF.findall(html)
+    assert refs, "index.html 没有 assets/ 引用"
+    unversioned = [path for path, query, _ in refs if not query]
+    versions = {version for _, _, version in refs}
+    assert not unversioned, f"index.html 里有不带 ?v= 的资产：{unversioned}"
+    assert len(versions) == 1, f"index.html 的资产版本不一致：{sorted(versions)}"
+
+    css_versions = set(CSS_FONT_REF.findall((DIST / "assets" / "app.css").read_text(encoding="utf-8")))
+    assert css_versions == versions, f"app.css 字体版本 {sorted(css_versions)} ≠ HTML {sorted(versions)}"
 
 
 class _Server:

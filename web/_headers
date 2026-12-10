@@ -4,9 +4,11 @@
 # 内返回）只在 COOP/COEP 下可用；缺这两个头时站点自动退化为 terminate 恢复
 # （技术方案 §10.2 / §14），功能不缺失。
 #
-# 缓存口径：产物文件名没有内容哈希（index.html 引的是 assets/app.js），所以
-# **不设 immutable**，只用短 TTL + ETag/304。换内核 commit 时同名文件内容会变，
-# long-lived immutable 会把老客户端钉在旧 bundle 上。
+# 缓存口径：产物文件名没有内容哈希，所以**不设 immutable**；`index.html` 的每个
+# `assets/*` 引用由 `build:site` 带上 `?v=<资产内容摘要>`，入口 bundle 再把这个
+# `?v=` 传给按需加载的 `editor.js` / `worker.js`。换版本时 URL 跟着变，7 天强
+# 缓存因此不会把老客户端钉在旧 bundle 上（SIL-1188：旧 app.js 配新 index.html，
+# 新控件全部没有处理器）。
 
 /*
   Cross-Origin-Opener-Policy: same-origin

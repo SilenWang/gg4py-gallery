@@ -12,11 +12,12 @@
  * `import()`；加载失败时退回 Stage 1 的 textarea（渐进增强，不白屏）。
  */
 
+import { assetUrl } from "../asset";
 import { t } from "../i18n";
 import type { RunFailure, RunSuccess, RunState } from "./runtime";
 import { runtime } from "./runtime";
 
-const EDITOR_MODULE = new URL("./editor.js", import.meta.url).href;
+const EDITOR_MODULE = assetUrl("./editor.js");
 
 interface EditorModule {
   mount: (

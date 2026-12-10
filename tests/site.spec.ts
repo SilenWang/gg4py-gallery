@@ -772,8 +772,9 @@ test.describe("字体（自托管 + CJK 子集，技术方案 §9/§11）", () =
     await page.setViewportSize({ width: 1440, height: 900 });
     const requested: string[] = [];
     page.on("request", (request) => {
-      const url = request.url();
-      if (url.endsWith(".woff2")) requested.push(url.split("/").pop() ?? url);
+      // 字体 URL 带 `?v=`（`build:site` 的缓存版本号），按 pathname 判后缀。
+      const url = new URL(request.url());
+      if (url.pathname.endsWith(".woff2")) requested.push(url.pathname.split("/").pop() ?? url.pathname);
     });
     await openGallery(page);
     await page.evaluate(() => document.fonts.ready);
@@ -799,6 +800,26 @@ test.describe("字体（自托管 + CJK 子集，技术方案 §9/§11）", () =
     }
     expect(stacks.cjk).toBe(true);
     expect(stacks.roboto).toBe(true);
+  });
+});
+
+test.describe("缓存（/assets/* 7 天强缓存，SIL-1188）", () => {
+  test("入口资产 URL 带同一个内容版本号，新 HTML 不会配旧 bundle", async ({ page }) => {
+    const urls: string[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith("/assets/") && /\.(js|css|woff2)$/.test(url.pathname)) {
+        urls.push(request.url());
+      }
+    });
+    await openGallery(page);
+    await page.evaluate(() => document.fonts.ready);
+
+    expect(urls.some((url) => url.includes("/assets/app.js?v="))).toBe(true);
+    expect(urls.some((url) => url.includes("/assets/app.css?v="))).toBe(true);
+    const versions = new Set(urls.map((url) => new URL(url).searchParams.get("v")));
+    expect([...versions]).toHaveLength(1);
+    expect([...versions][0]).toBeTruthy();
   });
 });
 
