@@ -336,14 +336,15 @@ export class Gallery {
   };
 
   /** 面板只按锚点这一侧剩余的可视高度落位：优先向下展开；下方不够高而上方更
-   * 宽裕时翻到上方（`bottom: 100%`），并把 `max-height` 夹到这一侧剩余高度减
-   * 8px。首屏筛选栏还没吸顶时，向下展开会直接跑出视口（1920×1080 只有
-   * 124/420 px 可见）。 */
+   * 宽裕时翻到上方（`bottom: 100%`），并把 `max-height` 夹到这一侧剩余高度。
+   * 首屏筛选栏还没吸顶时，向下展开会直接跑出视口（1920×1080 只有 124/420 px
+   * 可见）。 */
   private placeTagPanel(): void {
     const panel = this.tagPanel;
     const anchor = this.tagMoreBtn;
     if (!panel || !anchor || panel.hidden) return;
-    const gap = 8; // --space-2：与锚点、与视口边缘各留这么多
+    // --space-2：锚点与面板之间留一次，面板与视口上/下边缘再留一次。
+    const gap = 8;
     panel.classList.remove("is-up");
     panel.style.removeProperty("--tag-panel-room");
     const natural = panel.getBoundingClientRect().height;
@@ -352,8 +353,10 @@ export class Gallery {
     // 的边界——窄屏用按钮矩形会差 2px，面板正好探出视口底。
     const parent = (panel.offsetParent as HTMLElement | null) ?? anchor;
     const rect = parent.getBoundingClientRect();
-    const below = window.innerHeight - rect.bottom - gap;
-    const above = rect.top - gap;
+    // 面板贴着锚点那一侧、再往外 gap 才是视口边缘，所以这一侧要扣两次 gap：
+    // 只扣一次时 1366×768 面板底落在 767.7/768，贴边只剩 0.3 px（SIL-1186）。
+    const below = window.innerHeight - rect.bottom - gap * 2;
+    const above = rect.top - gap * 2;
     const up = below < natural && above > below;
     const room = Math.max(0, up ? above : below);
     panel.classList.toggle("is-up", up);

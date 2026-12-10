@@ -201,6 +201,8 @@ test.describe("图库", () => {
     { name: "wide-1920", width: 1920, height: 1080 },
     { name: "desktop-1680x1050", width: 1680, height: 1050 },
     { name: "desktop-1440x900", width: 1440, height: 900 },
+    // SIL-1186 实测面板底 767.7/768（贴边 0.3 px）；这条视口钉住 8px 边缘留白。
+    { name: "laptop-1366x768", width: 1366, height: 768 },
   ] as const) {
     test(`标签更多面板：${viewport.name} 首屏整块落在视口内、且不拽走页面`, async ({
       page,
@@ -234,30 +236,33 @@ test.describe("图库", () => {
 
       const first = await panel.boundingBox();
       expect(first).not.toBeNull();
-      expect(first!.y).toBeGreaterThanOrEqual(0);
-      expect(first!.y + first!.height).toBeLessThanOrEqual(vp!.height);
+      // 与锚点、与视口上/下边缘各留 --space-2 = 8px；向下展开时上面只受锚点
+      // 约束，向上展开时 y 正好是 8。
+      expect(first!.y).toBeGreaterThanOrEqual(8);
+      expect(first!.y + first!.height).toBeLessThanOrEqual(vp!.height - 8);
       expect(first!.x).toBeGreaterThanOrEqual(0);
       expect(first!.x + first!.width).toBeLessThanOrEqual(vp!.width);
-      // 高度接近它自己的上限（420px），不是被裁成一条。
-      expect(first!.height).toBeGreaterThanOrEqual(380);
+      // 高度接近它自己的上限（420px），不是被裁成一条。1366×768 首屏里筛选栏
+      // 还在折线附近，面板翻到上方后由「上方剩余高度」夹到约 351px，属正常上限。
+      expect(first!.height).toBeGreaterThanOrEqual(vp!.height >= 900 ? 380 : 300);
 
       // 打开面板不改变滚动位置：`tagSearch.focus()` 曾把页面拽走 486 px。
       expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
 
-      // 滚到筛选栏吸顶：锚点换位置，面板必须重新贴合，仍然整块可见。
+      // 滚到筛选栏吸顶：锚点换位置，面板必须重新贴合，仍然整块可见且留 8px。
       await page.evaluate(() => window.scrollBy(0, 1400));
       await expect
         .poll(async () => {
           const box = await panel.boundingBox();
           return box ? Math.round(box.y + box.height) : Number.POSITIVE_INFINITY;
         })
-        .toBeLessThanOrEqual(vp!.height);
+        .toBeLessThanOrEqual(vp!.height - 8);
       await expect
         .poll(async () => {
           const box = await panel.boundingBox();
           return box ? Math.round(box.y) : Number.NEGATIVE_INFINITY;
         })
-        .toBeGreaterThanOrEqual(0);
+        .toBeGreaterThanOrEqual(8);
       expect((await panel.boundingBox())!.height).toBeGreaterThanOrEqual(300);
       expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollBefore);
 
