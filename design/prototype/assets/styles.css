@@ -496,6 +496,62 @@ section { scroll-margin-top: 88px; }
   font-size: 11px;
 }
 
+/* ----- 精选示例：右上「换一张」----- */
+.feature-top-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.feature-top-end .micro {
+  max-width: 22ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 32px 是桌面密度：与 `.micro` 同一行、不抢卡片的视觉重心；触屏断点抬到 44px。
+ * 层级压在 `.card-cover`（z-index: 3）之上，否则整卡热点会吃掉这次点击。 */
+.feature-shuffle {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+.feature-shuffle:hover {
+  border-color: color-mix(in oklab, var(--accent), transparent 60%);
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.feature-shuffle:active { color: var(--accent-active); }
+.feature-shuffle .od-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+/* 换图时只淡入图表本身：卡片、标题与按钮都不动，避免整块重排。 */
+.feature.is-swapping .feature-chart {
+  animation: feature-swap var(--motion-base) var(--ease-standard);
+}
+@keyframes feature-swap {
+  from { opacity: 0.2; transform: translateY(4px) scale(0.995); }
+  to { opacity: 1; transform: none; }
+}
+
 .card-cover {
   position: absolute;
   inset: 0;
@@ -553,10 +609,63 @@ section { scroll-margin-top: 88px; }
   flex-wrap: wrap;
 }
 
+.filter-tags {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* flex-basis 0：chips 的 max-content 宽不能当作基准宽，否则 sticky filter
+   * bar 会把页面撑出横向滚动。 */
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.filter-tags-label {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chips-wrap {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.chips-wrap::before,
+.chips-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+  z-index: 1;
+}
+.chips-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--surface), transparent);
+}
+.chips-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--surface), transparent);
+}
+.chips-wrap.can-left::before,
+.chips-wrap.can-right::after {
+  opacity: 1;
+}
+
 .chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  padding: 2px;
 }
 .chip {
   display: inline-flex;
@@ -593,6 +702,179 @@ section { scroll-margin-top: 88px; }
   color: var(--muted);
 }
 .chip[aria-pressed="true"] .chip-n { color: inherit; }
+
+/* ----- 标签「更多」与展开面板 -----
+ * 收起态：34px 胶囊按钮，只显示「更多 +N ˅」；`[aria-expanded="true"]` 时底色
+ * 与箭头一起翻转。展开态：360px 宽的浮层，锚在按钮右侧、间距 --space-2(8px)，
+ * 优先向下，下方不够高时加 `.is-up` 翻到上方（`top: auto; bottom: 100%`）。
+ * 高度上限是 `min(60vh, 420px)`，再由站点按锚点实测的 `--tag-panel-room`
+ * 往下夹，保证整块落在视口内且与视口上下边缘各留 8px。 */
+.tag-more-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.tag-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+.tag-more-btn[hidden] { display: none; }
+.tag-more-btn:hover,
+.tag-more-btn[aria-expanded="true"] {
+  border-color: color-mix(in oklab, var(--accent), transparent 60%);
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.tag-more-count {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-more-btn[aria-expanded="true"] .tag-more-count { color: inherit; }
+.tag-more-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.tag-more-btn[aria-expanded="true"] .tag-more-chevron { transform: rotate(180deg); }
+
+.tag-panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - var(--space-8)));
+  max-height: min(60vh, 420px, var(--tag-panel-room, 100vh));
+  padding: var(--space-3);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 16px 40px color-mix(in oklab, var(--fg), transparent 84%);
+  outline: none;
+}
+.tag-panel[hidden] { display: none !important; }
+.tag-panel.is-up {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+.tag-panel:not([hidden]) {
+  animation: tag-panel-in var(--motion-fast) var(--ease-standard);
+}
+.tag-panel.is-up:not([hidden]) {
+  animation-name: tag-panel-in-up;
+}
+@keyframes tag-panel-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tag-panel-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.tag-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--muted);
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              box-shadow var(--motion-fast) var(--ease-standard);
+}
+.tag-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.tag-search .od-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.tag-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+.tag-search input::placeholder { color: var(--muted); }
+.tag-search input::-webkit-search-cancel-button { cursor: pointer; }
+.tag-panel-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.tag-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+.tag-option:hover {
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.tag-option[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--accent), transparent 60%);
+  background: color-mix(in oklab, var(--accent), transparent 90%);
+  color: var(--accent-active);
+}
+.tag-option-n {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tag-option[aria-pressed="true"] .tag-option-n { color: inherit; }
+.tag-panel-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.tag-panel-empty[hidden] { display: none !important; }
 
 .filter-right {
   display: flex;
@@ -1047,6 +1329,52 @@ section { scroll-margin-top: 88px; }
 }
 .detail-close { margin: -6px -8px 0 0; }
 
+/* ----- 详情「全屏」----- */
+.detail-expand .icon-collapse { display: none; }
+.detail-expand.is-expanded .icon-expand { display: none; }
+.detail-expand.is-expanded .icon-collapse { display: block; }
+/* 与 `.detail-close` 同一条光学对齐：不带上这条 -6px，这一行就由 44px 按钮
+ * 撑高，标题与图表整体下移 6px。 */
+.detail-expand { margin: -6px 0 0; }
+
+/* 展开态：`:fullscreen` 是原生全屏（production 用），`.is-expanded` 是同一
+ * 版式的降级（不支持 Fullscreen API 时），二者共用一套尺寸。 */
+.detail:fullscreen,
+.detail.is-expanded {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  border-radius: 0;
+}
+.detail:fullscreen .detail-inner,
+.detail.is-expanded .detail-inner {
+  height: 100vh;
+  max-height: 100vh;
+}
+.detail:fullscreen .detail-grid,
+.detail.is-expanded .detail-grid {
+  overscroll-behavior: contain;
+}
+@media (min-width: 821px) {
+  .detail:fullscreen .detail-grid,
+  .detail.is-expanded .detail-grid {
+    grid-template-columns: 1.22fr 0.78fr;
+  }
+}
+/* 全屏时左栏变宽，`width:100%` 的图表会跟着长高，把 x 轴标签切在栏底外面
+ * （1440×900 实测切 50px、1920×1080 切 89px）。按可视高度收敛，宽度随比例
+ * 回退并水平居中：图表整个可见，只是两侧留白。内在尺寸（1 pt = 1 px 的
+ * width/height 属性）不变，缩放仍只发生在显示层。 */
+.detail:fullscreen .detail-left .chart-svg,
+.detail.is-expanded .detail-left .chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 380px);
+  margin-inline: auto;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -1395,6 +1723,19 @@ section { scroll-margin-top: 88px; }
 
 /* ---------- responsive ---------- */
 
+/* 面板在宽屏锚在「更多」右侧；窄到一屏放不下 360px 浮层时改为整条筛选栏宽，
+ * 左右贴齐 `.filter-tags`，所以它和 `--tag-panel-room` 都按筛选栏量。 */
+@media (max-width: 1199px) {
+  .filter-tags { position: relative; }
+  .tag-more-wrap { position: static; }
+  .tag-panel {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: min(56vh, 380px, var(--tag-panel-room, 100vh));
+  }
+}
+
 @media (max-width: 1024px) {
   .wrap { padding-inline: var(--container-gutter-tablet); }
 
@@ -1438,13 +1779,19 @@ section { scroll-margin-top: 88px; }
   .gallery-grid { grid-template-columns: minmax(0, 1fr); }
 
   .filter-inner { flex-direction: column; align-items: stretch; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .filter-tags { width: 100%; flex: none; }
+  .chips { scrollbar-width: none; padding-bottom: 2px; }
   .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: none; min-height: 44px; }
+  .chip { flex: none; min-height: 44px; padding: 0 14px; }
   .filter-right { justify-content: space-between; }
   .search-field { flex: 1; width: auto; }
   .copy-btn,
   .code-copy { min-height: 44px; }
+  /* 触屏按 44px 最小点按高度。 */
+  .feature-shuffle,
+  .tag-more-btn { min-height: 44px; padding: 0 14px; }
+  .tag-search,
+  .tag-option { min-height: 44px; }
 
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile { padding: 12px var(--space-3); }
@@ -1483,6 +1830,9 @@ section { scroll-margin-top: 88px; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  /* 换图淡入与面板入场都是 150–250ms 的位移，减弱动效时直接给终态。 */
+  .feature.is-swapping .feature-chart,
+  .tag-panel:not([hidden]) { animation: none; }
   *,
   *::before,
   *::after {
