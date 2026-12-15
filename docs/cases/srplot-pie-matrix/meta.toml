@@ -1,0 +1,6 @@
+family = "geom-pie"
+features = ["geom-pie", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Pie matrix：饼图矩阵（SRplot 033 复刻，2×3 网格 geom_pie）"
+source = "SRplot: plot_basic_pie_matrix_plot_033_en（页面无源码，按内核已验证示例 geom_1221.py plot_128 复刻）"
+notes = "SRplot「pie matrix」复刻（https://www.bioinformatics.com.cn/plot_basic_pie_matrix_plot_033_en）；页面不公开源码，按内核 examples/sil1209/geom_1221.py 的 plot_128（SIL-1221 B2-GEOM；SIL-1248 seq 128 / P1-19 证据：geom_1221.py 实跑 render+check 通过）还原：2 行 × 3 列共 6 张饼，每饼 4 扇区（North/South/East/West，权重逐值内联），geom_pie(radius=0.42) + 白色细描边，coord_fixed 保证正圆，scale_fill_manual 共享 4 键图例。T3 降级：scatterpie 不在 refs-ext 参考清单，不与 R 包逐点数值对拍，以内核几何夹具（24 个扇区 polygon + 4 个图例键）+ 双渲染器门槛 + 人工视觉签收为准（SIL-1248 report §4.1）。"
