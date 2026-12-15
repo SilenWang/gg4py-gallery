@@ -1,0 +1,6 @@
+family = "coord-break"
+features = ["geom-col", "coord-break", "fill-aes", "scale-fill-manual", "theme-minimal"]
+ci = false
+title = "Bar plot with truncation：单面板纵向断轴（挖掉 y 轴区间 (300, 900)）"
+source = "SRplot: plot_basic_group_vertical_barplots_with_truncation_117_en（页面无源码，复刻口径以内核官方示例为准）"
+notes = "SRplot「bar plot with truncation」复刻（https://www.bioinformatics.com.cn/plot_basic_group_vertical_barplots_with_truncation_117_en）；SRplot 页面不公开源码，复刻口径以内核官方示例 examples/sil1209/coord_break.py 为准（SIL-1213 coord_break 单面板纵向断轴，opt-in；SIL-1248 seq 152 / P0-11 证据：coord_break.py 实跑，coord-break.svg/png 落盘）。6 个处理组 A–F，值跨两个量级（低量级 120/165/240、高量级 980/1040/1120，与内核示例同一份数据，逐值内联）；coord_break(y = [(300, 900)]) 挖掉中间区间：段内线性、断口内不画数据，刻度与网格线在断口里自动消失，断口画在 y 轴外沿（两条平行斜线）；低/高量级着色 #4C78A8 / #F58518，theme_minimal。SRplot 页面自带的 demo 数据（person × 一周日期）不采用；断轴是 opt-in 能力，不写 coord_break() 的图走原来的 coord_cartesian 路径。"

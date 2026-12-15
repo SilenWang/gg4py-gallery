@@ -1,0 +1,6 @@
+family = "geom-image"
+features = ["annotation-raster", "geom-line", "geom-point", "scale-limits", "theme-void", "image-bg"]
+ci = false
+title = "Plot with an image as background：annotation_raster 位图铺底 + 连线散点"
+source = "local:r-graph-gallery/120-plot-with-an-image-as-background"
+notes = "R Graph Gallery「Plot with an image as background」复刻（https://r-graph-gallery.com/120-plot-with-an-image-as-background.html）；原页是 base R 演示（png::readPNG() 读图、rasterImage() 铺底、lines(type = \"b\") 叠连线），内核等价写法是 ggplot2 语法（SIL-1214 ggio 读图 + annotation_raster 位图背景；SIL-1248 seq 6 / P0-12 证据：image_bg.py 实跑 + docs/cases/sil1209-image-bg 渲染通过，IR 含 raster+blob，gallery viewer 已支持）。16×12 的 137 B 背景 PNG 以 base64 内联进 plot.py（解码后与 data/bg.png 逐字节相同；浏览器编辑器没有磁盘，同一条 case 在 CPython 与 Pyodide 上给出同一份 IR），annotation_raster 把它铺到数据坐标 0..4 × 0..3 上；图片范围参与标度训练、自己就把坐标轴撑开，scale_*_continuous(limits, expand = (0, 0)) 钉住面板；趋势线 + 空心散点叠在上面（theme_void）。数据点沿用内核已验证复刻（6 点）；原页 base R 坐标不采用。expected.svg 为站点渲染器自产基线（ci = false）。"
