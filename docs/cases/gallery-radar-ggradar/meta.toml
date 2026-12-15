@@ -1,0 +1,6 @@
+family = "geom-radar"
+features = ["geom-radar", "aes-grouping", "colour-aes", "scale-x-discrete", "theme-void"]
+ci = false
+title = "Radar chart：ggradar 企鹅雷达（4 轴 × 3 组，按物种 min-max 归一）"
+source = "local:r-graph-gallery/web-radar-chart-with-R"
+notes = "R Graph Gallery「Radar chart with ggradar」复刻（https://r-graph-gallery.com/web-radar-chart-with-R.html）；原页是 ggradar 包教学页（palmerpenguins，4 个数值轴 × 3 个物种，叠加自定义字体与注释），内核复刻只保留雷达本体：4 轴是 palmerpenguins 4 个数值变量的按物种均值（逐值内联，浏览器不跑 RNG），值按物种 min-max rescale 到 0..1（ggradar 读数口径），geom_radar(point_size = 2.4, grid_levels = (0.5, 1.0)) 画顶点与网格，scale_x_discrete 固定轴序，theme_void。与内核 examples/sil1209/geom_1234.py 的 plot_118 同一口径（SIL-1234 B3-GEOM；SIL-1248 seq 118 / P0-10 证据：geom_1234.py 实跑 render+check 通过）。T3 降级：与 ggradar 包不逐点数值对拍，内核几何断言保证角度误差 ≤ 0.05°（实测 0.000000°）、顶点 ≤ 0.1 pt，另加双渲染器门槛与人工视觉签收（SIL-1248 report §4.1）。"
