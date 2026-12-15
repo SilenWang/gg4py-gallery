@@ -1,0 +1,6 @@
+family = "layout-edge"
+features = ["geom-segment", "geom-point", "geom-text", "geom-path", "coord-fixed", "theme-void"]
+ci = false
+title = "edge bundling：层次边捆绑图入门（圆形树 + 捆绑边）"
+source = "local:r-graph-gallery/309-intro-to-hierarchical-edge-bundling"
+notes = "R Graph Gallery #309 复刻（https://r-graph-gallery.com/309-intro-to-hierarchical-edge-bundling.html，页面标题「Introduction to Hierarchical Edge Bundling with R」）；原页是 ggraph / igraph 教学页（层次网络 + 叶间连接邻接，捆绑曲线检查叶子间连接），教学点是「树 + 邻接矩阵」这一种输入。复刻沿用同一种输入：24 个叶分 4 簇（A1–A6 … D1–D6，手工 balanced linkage、固定高度），簇内全连接（权重 1..4 轮转）、簇间每个首叶两两相连；数据无随机、确定性合成，边表与树结构逐值内联（见 data/edges.csv / data/tree_linkage.csv）。布局全部走内核 ggcore.layout.edge.edge_bundle_layout（捆绑强度默认 0.85 = D3 curveBundle 的 beta 默认）与 ggcore.layout.tree 的 circular 投影，与内核 examples/sil1209/layout_edge.py 的 plot_37() 同一条；画图只走现有 geom_segment / geom_point / geom_text / geom_path。叶标签在圆周外 6 pt、按切线方向旋转；图内标题去掉内核证据的行号前缀（「37 · 」）。T3 降级：捆绑曲线形状与 ggraph / igraph 不逐像素对拍，端点 / 控制点 / 弦高几何断言 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 37。"
