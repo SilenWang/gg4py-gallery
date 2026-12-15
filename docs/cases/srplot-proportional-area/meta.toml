@@ -1,0 +1,6 @@
+family = "geom-circle"
+features = ["geom-circle", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Proportional circle area：比例圆面积图（SRplot 021 复刻，geom_circle）"
+source = "SRplot: plot_basic_proportional_circle_squre_area_chart_021_en（页面无源码，按内核已验证示例 geom_1221.py plot_122 复刻）"
+notes = "SRplot「proportional square/circle area chart」复刻（https://www.bioinformatics.com.cn/plot_basic_proportional_circle_squre_area_chart_021_en）；页面不公开源码，按内核 examples/sil1209/geom_1221.py 的 plot_122（SIL-1221 B2-GEOM；SIL-1248 seq 122 / P1-20 证据：geom_1221.py 实跑 render+check 通过）还原：5 个类别一个圆，geom_circle 画圆，半径按 sqrt(value/max) 缩放使圆面积正比于数值（面积比 = 数值比），coord_fixed 保持正圆，圆内白字标数值。同页的方块版示例已由 docs/cases/srplot-x4-proportional-squares 覆盖，本例为圆版。T3 降级：ggforce 不在 refs-ext 参考清单，不与 R 包逐点数值对拍，以内核几何夹具（圆面积比 = 数值比）+ 双渲染器门槛 + 人工视觉签收为准（SIL-1248 report §4.1）。"

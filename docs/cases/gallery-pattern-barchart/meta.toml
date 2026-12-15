@@ -1,0 +1,6 @@
+family = "patterns"
+features = ["aes-mapping", "theme-bw"]
+ci = false
+title = "Black and white barchart with textures：黑白纹理条形图（ggpattern）"
+source = "local:r-graph-gallery/368-black-and-white-barchart"
+notes = "R Graph Gallery「Black and white barchart with textures, using ggpattern and ggplot2」复刻（https://r-graph-gallery.com/368-black-and-white-barchart.html）；原页用 ggpattern 给条形图上 stripe / crosshatch / circle 黑白纹理。按内核 examples/sil1209/geom_1234.py 的 plot_111（SIL-1234 B3-GEOM；SIL-1248 seq 111 / P1-21 证据：geom_1234.py 实跑 render+check 通过）还原：geom_bar_pattern 画 5 根柱，柱体白底黑边，pattern / pattern_angle / pattern_spacing 逐柱映射纹理种类、角度与疏密，theme_bw。源站 sample(seq(7, 15), 5) 无种子，取内核已核验的 5 个值内联。T3 降级：ggpattern 不在 refs-ext 参考清单，不与 R 包逐点数值对拍，以内核几何夹具（tile 尺寸 / 原点 / 内容 bbox ≤ 0.1 pt）+ 双渲染器门槛 + 人工视觉签收为准（SIL-1248 report §4.1）。"
