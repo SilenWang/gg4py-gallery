@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void", "gtable"]
+ci = false
+title = "Network graph layouts: 同一张网络的四种布局（2×2）"
+source = "local:r-graph-gallery/247-network-chart-layouts"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/247-network-chart-layouts.html，页面标题「Network graph layouts with R and igraph」）；原页用无种子的 20×20 随机邻接矩阵并排画 sphere / circle / random / fruchterman.reingold 四种布局，教学点是「换 layout 参数换布局」。复刻沿用「一张网络、2×2 四种布局」的版式：网络换成确定性的 16 节点人物网络（《悲惨世界》人物、边权是叙事强度、Seine / ABC 两个圈层上色），布局取内核已实现的 FR / KK / circle / layered（random / sphere 内核未实现，以 layered 顶替第 4 格；数据与内核 examples/sil1209/layout_network.py 的 plot_46 同一条）。半径口径：geom_point 的绘制直径（mm）先换算成布局单位半径再传给 network_layout(node_radius=...)，「中心距 ≥ 半径和」与「画出来两圆不重叠」同一件事。组合走 {\"gtable\": …} 契约（wrap_plots 的 Patchwork 没有 layers，出图前折成 gtable，与内核 sil1209 组合 case 同一路径）。T3 降级：力导向 / 应力解不唯一，节点位置不与 igraph 逐点对齐，几何不变量断言 + 人工视觉签收。"

@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Sankey diagram: 能源流向的三段流量带"
+source = "local:r-graph-gallery/321-introduction-to-interactive-sankey-diagram-2"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/321-introduction-to-interactive-sankey-diagram-2.html，页面标题「Most basic Sankey Diagram」）；原页是 networkD3 交互桑基，教学点是「source / target / value 三列连接数据框」这一种输入。复刻沿用同一种输入与「最基础」的三段版式：煤炭 / 天然气 / 石油 → 电力 / 热力 → 工业 / 家庭 / 交通，12 条连接逐值内联（三段各 150 单位，入出平衡；数据与内核 examples/sil1209/sankey.py 的 plot_40 同一条）。布局在 ggcore.layout.sankey（最长路径分层 + 重心排序 + 流量带贝塞尔离散），只走现有 geom_polygon / geom_rect / geom_text。标签排版：前两列节点中心内嵌白色粗体字；末列节点右缘贴着流量场右边界，白字会越到白页上，故末列标签放右侧标签槽（深色字左对齐），x 标度右界 1.07 = 布局右界 0.87 + 标签槽。原页的悬停高亮交互不实现（静态站）。T3 降级：节点 y 坐标与 R / networkD3 不逐点对齐（分层与排序算法不同），几何断言 + 人工视觉签收。"
