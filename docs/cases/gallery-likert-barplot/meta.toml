@@ -1,0 +1,6 @@
+family = "geom-likert"
+features = ["geom-likert", "scale-fill-manual", "sec-axis", "theme-minimal"]
+ci = false
+title = "Likert barplot: 6 items x 5 response levels"
+source = "local:r-graph-gallery/likert-barplot"
+notes = "R Graph Gallery「Likert barplot」复刻；`geom_likert` 以中性类别中点为 0 向两侧发散，x 轴标签用百分比格式（`likert_axis_labels`）。数据为固定计数（6 题 × 5 档），保证重跑一致。配色取 RdBu 发散色板（负端红、正端蓝、中性灰）。"

@@ -1,0 +1,6 @@
+family = "layout-pairs"
+features = ["geom-point", "layout-pairs", "align-scales", "wrap-plots", "theme-void"]
+ci = false
+title = "Correlogram: 6-variable scatter plot matrix"
+source = "local:r-graph-gallery/correlogram"
+notes = "R Graph Gallery「Correlogram with the car package」复刻；`car::scatterplotMatrix()` 的 n×n 散点矩阵，对角线标变量名（T3 降级：不画 car 默认的密度/平滑回归线）。外沿变量名用独立文本格（左侧竖排 + 顶部横排），格子严格等分。数据为合成数据（固定种子 1219），模拟 mtcars 的直觉相关结构。"
