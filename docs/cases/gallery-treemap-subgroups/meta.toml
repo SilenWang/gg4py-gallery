@@ -1,0 +1,6 @@
+family = "layout-treemap"
+features = ["geom-rect", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "treemap：按大洲分组的 G20 GDP 占比"
+source = "local:r-graph-gallery/235-treemap-with-subgroups"
+notes = "R Graph Gallery #235 复刻（https://r-graph-gallery.com/235-treemap-with-subgroups.html）；G20 迷你数据集（国家 / 大洲 / GDP，单位：万亿美元）逐值内联，见 data/g20.csv。布局用内核 ggcore.layout.treemap.treemapify（squarified，口径对齐 R treemapify）：原页 treemap 包的 index = c('continent', 'country') 两级嵌套以 subgroup='continent' 等价表达；tile 面积与 gdp 成正比（面积误差 ≤ 0.5%、无重叠），白色描边是大洲分组的包围盒；标签只写国家名，图例不画（同原页截图口径）。SIL-1248 seq 102，内核证据 examples/sil1209/layout_treemap.py 的 plot_102()。"
