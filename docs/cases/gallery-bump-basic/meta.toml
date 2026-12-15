@@ -1,0 +1,6 @@
+family = "geom-bump"
+features = ["geom-bump", "geom-point", "scale-colour-manual", "scale-y-reverse", "theme-minimal"]
+ci = false
+title = "bump：基础凹凸图（名次随时间变化）"
+source = "local:r-graph-gallery/408-basic-bump-plot"
+notes = "R Graph Gallery #408 复刻（https://r-graph-gallery.com/408-basic-bump-plot.html）；原页是 ggbump 的 3 门店 2019–2021 销量版，这里按内核证据脚本口径做名次版：6 支队伍 2019–2023 五个赛季的名次（1 = 第一），逐值内联，见 data/ranks.csv。geom 用内核 v0.1.2 新增的 geom_bump（SIL-1221，logistic 平滑连线）+ geom_point 名次节点；y 轴反转（名次越高越靠上），x 轴只在五个年份出刻度并留 0.3 年边距；图例保留队伍名。SIL-1248 seq 107，内核证据 examples/sil1209/geom_1221.py 的 plot_107()（render+check 通过，对拍 ggbump ≤ 0.15 pt）。"
