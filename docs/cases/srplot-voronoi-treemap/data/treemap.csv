@@ -1,0 +1,21 @@
+class,compound,count
+Amino acids,Ala,15.0
+Amino acids,Gly,14.0
+Amino acids,Ser,12.0
+Amino acids,Pro,10.0
+Amino acids,Leu,9.0
+Fatty acids,C16:0,14.0
+Fatty acids,C18:1,13.0
+Fatty acids,C18:2,11.0
+Fatty acids,C14:0,10.0
+Fatty acids,C20:4,8.0
+Carbohydrates,Glc,13.0
+Carbohydrates,Fru,12.0
+Carbohydrates,Suc,11.0
+Carbohydrates,Mal,9.0
+Carbohydrates,Lac,7.0
+Nucleotides,ATP,12.0
+Nucleotides,GTP,11.0
+Nucleotides,NAD,10.0
+Nucleotides,FAD,9.0
+Nucleotides,CoA,8.0

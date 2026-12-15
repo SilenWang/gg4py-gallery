@@ -1,0 +1,6 @@
+family = "layout-venn"
+features = ["geom-rect", "geom-segment", "geom-point", "geom-text", "theme-void"]
+ci = false
+title = "upset：4 个类型集合的交集频次"
+source = "local:r-graph-gallery/upset-plot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/upset-plot.html，页面标题「Upset plot」）；原页是 UpSetR 的 Banana genome 6 集合示例（fromExpression() + upset()），教学点是「交集表达式 → UpSet 矩阵：上方柱状是频次、下方点阵是集合归属、左侧是集合大小」。复刻沿用同一种输入形状，数据换成内核证据的 4 集合确定性数据（UpSetR 的 movies 风格类型集合 Action / Comedy / Drama / Romance，13 个非空交集）：交集频次逐值内联进 plot.py（掩码 bit0=Action … bit3=Romance，LSB 在前），见 data/regions.csv；布局用内核 ggcore.layout.venn.upset_layout（交集按频次降序，柱高与频次严格相等），与内核 examples/sil1209/layout_venn.py 的 plot_106() 同一条；画图只走现有 geom_rect / geom_segment / geom_point / geom_text。T3 降级：UpSetR 自己的柱位 / 主题不逐像素对拍，几何 / 计数断言 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 106。"

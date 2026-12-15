@@ -1,0 +1,6 @@
+family = "layout-voronoi"
+features = ["geom-polygon", "geom-path", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "voronoi treemap：两级嵌套的类别 Voronoi 矩形树图"
+source = "SRplot: plot_basic_voronoi_treemaps_plot_079_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot「Voronoi treemaps」复刻（https://www.bioinformatics.com.cn/plot_basic_voronoi_treemaps_plot_079_en，页面无源码，按 demo 数据与表单参数复刻）：两级数据（类别 → 条目 → 计数，4 类 × 5 条目：Amino acids / Fatty acids / Carbohydrates / Nucleotides），确定性合成值逐值内联进 plot.py（见 data/treemap.csv），用来核对层级与标签，不声称是真实统计。布局用内核 ggcore.layout.voronoi.voronoi_treemap（纯 numpy：Bowyer–Watson Delaunay + 半平面裁剪 + 固定轮数 Lloyd），与内核 examples/sil1209/layout_voronoi.py 的 plot_136() 同一条；画图只走现有 geom_polygon / geom_path / geom_text：白色描边是单元边界、深色轮廓是类别大洲边界，类别标签在父区域左上角内缩位置（白色粗体），条目名在单元中心。无权版口径（SIL-1226）：单元面积只由种子位置决定、近似相等，count 只用于标签，不驱动单元大小——源站用加性加权 Voronoi，加权版不在本次复刻范围（内核 docs/notes/layout.md §12.4）。T3 降级：单元面积不与 count 成比例，几何断言（面积和 / 凸性 / 种子包含）+ 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 136。"
