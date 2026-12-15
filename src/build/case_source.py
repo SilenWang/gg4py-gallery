@@ -8,15 +8,19 @@
 3. contour 类补 `needs = ["numpy", "contourpy"]`（静态扫描看不见懒加载）。
 
 转换只做文本级的最小替换：注释、空行、原有顺序全部保留，diff 能一眼看懂。
-结果必须能被 `ast.parse`，且不得再出现 `_fixtures` / `sys.path` / `__file__`。
+结果必须能被 `ast.parse`，且可执行代码里不得再出现 `_fixtures` / `sys.path` /
+`__file__`（兜底检查会剔除注释与 docstring 再查：内核回归语料 v0.1.2 起有 case
+的 docstring 以文字提及 `_fixtures.py`，文字不是磁盘依赖，SIL-1251）。
 """
 
 from __future__ import annotations
 
 import ast
 import importlib.util
+import io
 import pprint
 import re
+import tokenize
 from pathlib import Path
 
 __all__ = ["BASELINE_CASES", "needs_for", "editor_source", "load_fixtures"]
@@ -151,6 +155,48 @@ def _strip_module_docstring_noise(source: str) -> str:
     return re.sub(r'(?m)^("""|\'\'\')Scratch:\s*', r"\1", source, count=1)
 
 
+def _executable_only(source: str) -> str:
+    """把注释与 docstring 挖空，只留可执行代码；仅供兜底禁用词检查使用。
+
+    内核回归语料（v0.1.2 起）的 case docstring 会说明出处、以文字提到
+    `_fixtures.py`（如 sil1209-eq-beeswarm-basic）；文字不构成磁盘依赖，
+    子串检查不该把它算进去（SIL-1251）。返回的源码本身不受影响。
+    """
+    lines = source.splitlines(keepends=True)
+
+    def blank(r0: int, c0: int, r1: int, c1: int) -> None:
+        if r0 == r1:
+            line = lines[r0 - 1]
+            lines[r0 - 1] = line[:c0] + " " * (c1 - c0) + line[c1:]
+            return
+        lines[r0 - 1] = lines[r0 - 1][:c0] + " " * (len(lines[r0 - 1]) - c0)
+        for i in range(r0, r1 - 1):  # 0-based：行号 r0+1 .. r1-1 整行挖空
+            lines[i] = " " * len(lines[i])
+        lines[r1 - 1] = " " * c1 + lines[r1 - 1][c1:]
+
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT:
+            (r0, c0), (r1, c1) = tok.start, tok.end
+            blank(r0, c0, r1, c1)
+
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(
+            node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        ):
+            continue
+        body = node.body
+        if (
+            body
+            and isinstance(body[0], ast.Expr)
+            and isinstance(body[0].value, ast.Constant)
+            and isinstance(body[0].value.value, str)
+        ):
+            doc = body[0]
+            blank(doc.lineno, doc.col_offset, doc.end_lineno, doc.end_col_offset)
+
+    return "".join(lines)
+
+
 def editor_source(case_dir: Path, fixtures) -> tuple[str, list[str]]:
     """返回（编辑器源码, 被内联的夹具名）。"""
     source = (case_dir / "plot.py").read_text(encoding="utf-8")
@@ -158,9 +204,11 @@ def editor_source(case_dir: Path, fixtures) -> tuple[str, list[str]]:
     source, _ = _drops_path_bootstrap(source)
     source, fixtures_used = _inline_fixtures(source, fixtures)
 
-    # 兜底：三条规则的结果必须真的成立，且语法合法。
+    # 兜底：三条规则的结果必须真的成立，且语法合法。检查对象是可执行代码
+    # （注释与 docstring 先挖空，见 `_executable_only`）。
+    executable = _executable_only(source)
     for forbidden in ("_fixtures", "__file__", "sys.path"):
-        if forbidden in source:
+        if forbidden in executable:
             raise RuntimeError(f"{case_dir.name}: 转换后仍含 {forbidden!r}")
     ast.parse(source)
     return source, fixtures_used

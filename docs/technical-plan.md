@@ -154,7 +154,7 @@ gg4py-gallery/
 
 ## 7. 内核依赖策略
 
-- `pixi.toml` 记录 `GG4PY_REV`（gg4py 的 release tag，形如 `v0.1.1`），构建脚本只接受
+- `pixi.toml` 记录 `GG4PY_REV`（gg4py 的 release tag，形如 `v0.1.2`），构建脚本只接受
   tag，**不再接受裸 commit**；tag 指向的 commit 由 `sync:gg4py` 每次解析，用于校验
   检出一致性，并可在注释里留作溯源，但不作为钉值。
 - 构建期 `sync:gg4py` 把 `SilenWang/gg4py` 拉到 `.cache/gg4py`（gitignored）；

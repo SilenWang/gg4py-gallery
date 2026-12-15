@@ -35,8 +35,10 @@ fonttools = ">=4.50,<5"
 
 [pypi-dependencies]
 # 内核 gg4py 的运行期依赖（ggcore 只用 numpy；IR 是规范 CBOR；contour 族按需）。
-# **精确**钉到内核 pixi.lock 的版本（v0.1.1）：numpy 的 float32 结果与 cbor2 的
+# **精确**钉到内核 pixi.lock 的版本（v0.1.2）：numpy 的 float32 结果与 cbor2 的
 # 浮点编码都会影响 IR 字节，浮动区间会让「同一份 IR」在两端不同。升级内核时一起改。
+# （v0.1.2 的运行期环境 default/dev/prod 锁值与 v0.1.1 相同；内核 refs-ext-* 是
+# R 参考工具链的独立 solve-group，与本仓无关。）
 numpy = "==2.5.4"
 cbor2 = "==6.1.5"
 contourpy = "==1.3.3"
@@ -60,9 +62,11 @@ default = { features = ["dev"], solve-group = "default" }
 
 [activation.env]
 # 内核钉版本：只钉 gg4py 的 release tag（形如 `v0.x.x`），构建脚本拒绝裸 commit。
-# v0.1.1 是包含离散轴 limits 修复（06672f6，SIL-1100）的最新 release；
-# 它对应的 commit 仅作溯源、不作钉值：b810cb6edb112489bab25f9a92c32d46758dae5d。
-GG4PY_REV = "v0.1.1"
+# v0.1.2 是最新 release：SIL-1099 的 geom_segment / geom_curve 端点二次标度变换
+# 修复之上，新增 +11 geom、coord_break 与 layout 层等（SIL-1209 收口模块，
+# 核验见 SIL-1248）；
+# 它对应的 commit 仅作溯源、不作钉值：d7ebfdcbabb0439ea22b391e85431e89c0ece7f3。
+GG4PY_REV = "v0.1.2"
 GG4PY_REPO = "https://github.com/SilenWang/gg4py"
 # 站点产物根；脚本与测试都读它，避免各处硬编码。
 GALLERY_DIST = "dist"
