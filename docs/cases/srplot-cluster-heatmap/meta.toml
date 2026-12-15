@@ -1,0 +1,6 @@
+family = "layout-heatmap"
+features = ["geom-tile", "layout-heatmap", "cluster-dendrogram", "annotation-track", "coord-equal"]
+ci = false
+title = "Cluster heatmap: 36 genes x 10 samples"
+source = "local:srplot/063-cluster-heatmap"
+notes = "SRplot「Cluster, heatmap」复刻（pheatmap 风格）；行/列各一棵 complete linkage 树 + 切分留白 + 注释轨道（Gene class / Mean / Group）+ 色阶图例。配色照 pheatmap 默认 `rev(brewer.pal(7, 'RdYlBu'))` 线性插值。数据为合成数据（固定种子 1220），4 个基因块 × 2 个样本组的块状结构。"
