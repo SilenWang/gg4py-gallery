@@ -1,0 +1,6 @@
+family = "geom-area"
+features = ["geom-area-pattern", "gradient-fill", "theme-bw"]
+ci = false
+title = "Area chart with gradient: white to red vertical gradient fill"
+source = "local:r-graph-gallery/357-area-chart-with-gradient"
+notes = "R Graph Gallery「Area chart with gradient」复刻（https://r-graph-gallery.com/357-area-chart-with-gradient.html）；原页用 r-ggpattern 的 geom_area_pattern(pattern = \"gradient\")。降级口径（T3，SIL-1248 seq 23）：内核没有 R 的嵌套 gradient 图案，语义等价映射成白 → 红的 LinearGradient（自下而上），裁剪面相同；黑色描边 linewidth = 0.5。数据 10 个点按源站同一分布（x + rnorm(10, 100, 20)）重建，不逐值复刻 R 的 RNG。内核证据：examples/sil1209/geom_1234.py 的 plot_23()（render+check 通过，IR 中渐变起点 white / 终点 red）。"
