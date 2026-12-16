@@ -1,0 +1,6 @@
+family = "geom-violin"
+features = ["geom-violin", "geom-boxplot", "geom-point", "annotate-signif", "scale-limits", "theme-minimal"]
+ci = false
+title = "Violin plot with significance brackets: three pairwise comparisons"
+source = "local:r-graph-gallery/web-violinplot-with-ggstatsplot"
+notes = "R Graph Gallery「Violin plot with ggstatsplot」复刻（https://r-graph-gallery.com/web-violinplot-with-ggstatsplot.html）；原页用 ggstatsplot 的 ggbetweenstats() 画 palmerpenguins 三个企鹅物种的 bill_length_mm，自动标注 p 值 / 检验名 / 样本量等统计信息。降级口径（T1/T3，SIL-1248 seq 10，B3-SIGNIF）：本例只复刻图的形态——三组小提琴 + 箱线 + 抖动散点 + 显著性括号；不做统计检验、不做多重比较，p 值不参与文案，括号文案（*** / * / ns）由调用方给定；括号走内核 ggcore.geom.signif.annotate_signif()（3 段现有 segment + 1 个 text，不新增 IR 图元），参考是核心 geom_segment + annotate 手写的等价图（内核 tests/test_geom_signif.py 比 SVG / IR 逐字节）。数据：不复刻原页 palmerpenguins，改用三组 × 16 观测的确定性数据（Placebo / Low dose / High dose，全文见 data/values.csv，与内核证据逐值一致）；抖动用固定偏移 ((index % 5) - 2) × 0.06 代替随机数，同一条数据两次构建的 IR 逐字节相同。ggstatsplot 自己的字体 / 主题（Roboto / Lobster Two、统计副标题）不复刻，主题用 theme_minimal。内核证据：examples/sil1209/signif.py 的 plot_10()（render+check 通过，括号端点偏差 ≤ 0.1 pt）。"
