@@ -1,0 +1,6 @@
+family = "annotation"
+features = ["geom-point", "geom-rect", "geom-segment", "stat-bin", "coord-flip", "wrap-plots", "theme-minimal", "theme-void", "gtable"]
+ci = false
+title = "Scatter plot with marginal boxplot, density, histogram"
+source = "SRplot: plot_basic_scatter_with_marginal_histograms_plot_104_en"
+notes = "SRplot「Scatter plot with marginal boxplot, density, histogram」复刻（https://www.bioinformatics.com.cn/plot_basic_scatter_with_marginal_histograms_plot_104_en，ggscatterhist 三边际版式：顶部箱线 + 主散点 + 右侧直方图）；页面无公开源码，按版式语义复刻。⚠ 内核示例版 eq_anno.py plot_148() 走 align_scales()+纯 rect 子图会触发 0.1.2 内核缺陷 ScaleError 'xmin_continuous'（SIL-1248 report §5-1 缺陷 1），故以 case 版内核 docs/cases/sil1209-anno-marginal-boxplot（不走 align_scales，经安装的 0.1.2 渲染通过）为准实现。顶部箱线按四分位手搭 geom_rect + geom_segment（coord_flip 对 geom_boxplot 不可用，要求对侧位置列；手搭与 R 侧同一组图元，属等价写法）；分位按 quantile(type=7)/numpy 默认，须线 1.5×IQR。右侧直方图 geom_histogram + coord_flip 横排。数据为 40 个取模公式点（x=20+(i*7)%60、y=18+(i*13)%52，R/Python 逐元素相同）；T3 降级：SRplot 示例数据与配色无公开口径，颜色（#55A868/#E3F0E6）与点数取内核证据脚本口径，箱线只画 x 方向一条。组合槽位宽度比 5:1、高度比 1:4，全部面板 plot.margin 归零。"
