@@ -1,0 +1,7 @@
+family = "geom-line"
+features = ["geom-line", "geom-ribbon", "scale-continuous", "theme-minimal"]
+ci = false
+title = "Species accumulation curves with 95% CI (SRplot)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_species_accumulation_curves_plot_127_en"
+data = "页面 demo（127_sample_data_en.xlsx：50 样地 × 225 物种丰度矩阵）存 data/species-counts.csv；累积曲线与 95% CI 为数据侧预计算值，逐行内联在 plot.py"
+notes = "SRplot「Species accumulation curves」复刻（https://www.bioinformatics.com.cn/plot_basic_species_accumulation_curves_plot_127_en，页面无源码，按页面 demo 矩阵与说明复刻）：X = 样地序号（1–50，按 demo 顺序），Y = 累积去重物种数（曲线末端走平 → 采样足够）。observed 曲线与 95% CI 均数据侧预计算后内联（SIL-1248 seq 182「缺统计节点但数据侧可预计算」）：CI 为 999 次样地随机重排（numpy default_rng(42)，确定性）累积曲线的 2.5/97.5 分位，vegan specaccum 随机化口径；绘图走现有 geom_ribbon + geom_line，内核无需新能力。页面 box 颜色 / 宽度参数（每样地丰富度箱线）不复刻（T3 降级），线色 #E64B35、CI 带同色 alpha 0.15，theme_minimal；不与 R / 页面对拍，人工视觉签收。"

@@ -1,0 +1,7 @@
+family = "geom-bar"
+features = ["geom-bar", "position-stack", "scale-fill-manual", "theme-minimal"]
+ci = false
+title = "Mutation MAF summary plot (stacked by variant class, SRplot)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_maf_summary_plot_134_en"
+data = "确定性合成计数（8 癌种 × 9 类 Variant_Classification，numpy default_rng(42) 多项采样）内联在 plot.py；TCGA 内置 MAF 不公开，非真实统计"
+notes = "SRplot「Mutation MAF summary plot」复刻（https://www.bioinformatics.com.cn/plot_basic_maf_summary_plot_134_en，页面无源码）：maftools plotmafSummary 形态——x 为癌种、按 Variant_Classification 堆叠的突变计数柱。TCGA 内置 MAF（33 癌种 mutect/somatic maf.gz）不随页面公开，无法逐值复刻：计数为确定性合成数据（固定种子 42，癌种负担 × 类别份额多项采样，8 癌种 × 9 类），只还原图形态，不声称真实统计（SIL-1248 seq 183「缺统计节点但数据侧可预计算」）。绘图走现有 geom_bar(stat=identity, position=stack) + scale_fill_manual；配色近似 maftools 常用色板；页面基因过滤参数不复刻（汇总到癌种一级）；不与 R / 页面对拍，人工视觉签收（T3）。"
