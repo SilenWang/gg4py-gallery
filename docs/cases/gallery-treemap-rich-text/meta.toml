@@ -1,0 +1,6 @@
+family = "layout-treemap"
+features = ["geom-rect", "geom-text", "treemap-layout", "rich-text", "fit-labels", "annotation-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Treemap with annotations, labels and colors"
+source = "local:r-graph-gallery/web-treemap-with-annotations-labels-and-colors"
+notes = "R Graph Gallery「Treemap with annotations, labels and colors」复刻（https://r-graph-gallery.com/web-treemap-with-annotations-labels-and-colors.html）：10 国 GDP 矩形树图，按大洲配色（Asia / Europe / North America / South America，内核证据 PALETTE_105 同值），每块带「国名 GDP 值」标注。复刻走内核 SIL-1229（B3-RICH）收口模块：树图划分用 ggcore.layout.treemap.treemapify()（squarified），tile 内标签用 fit_labels() 自适应字号 + 省略号截断（4–10 pt、步长 0.25、内缩 0.05，度量按真实面板尺寸换算），标注文字走富文本 runs（annotate 的 rich=True：未截断的标签把国名加粗，截断的保持纯文本，省略号不被标记切断）。图例隐藏（沿用内核证据 plot_105 的口径，大洲配色由标注与色块直接呈现）。T3 降级口径（SIL-1248 seq 105）：不与 R 的 treemapify / r-ggrepel / ggtext 逐值对拍，布局不变量（矩形不重叠、面积比 = GDP 比）+ 人工视觉签收（SIL-1248 report §4.1）。数据为确定性内联值（与内核证据 examples/sil1209/rich.py 同值）。"

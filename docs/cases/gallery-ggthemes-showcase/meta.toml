@@ -1,0 +1,6 @@
+family = "theme"
+features = ["geom-line", "geom-point", "gtable", "theme-tufte", "theme-economist", "theme-fivethirtyeight", "theme-wsj", "theme-solarized", "theme-excel", "theme-stata", "theme-hc"]
+ci = false
+title = "Available theme for ggplot2: a ggthemes showcase (8 themes)"
+source = "local:r-graph-gallery/192-ggplot-themes"
+notes = "R Graph Gallery「Available theme for ggplot2」复刻（https://r-graph-gallery.com/192-ggplot-themes.html，原页把 ggplot2 内置与扩展包的几十张主题小图并排展示）。⚠ 部分覆盖：只复刻钉住的内核 gg4py v0.1.2 注册表里可用的 ggthemes 8 个主题（SIL-1233：tufte / economist / fivethirtyeight / wsj / solarized / excel / stata / hc），原页其余主题（其它扩展包主题等）内核注册表仍缺、不在本图范围。版式沿用原页「同一张图 × 换主题」的教学点：8 张相同确定性数据（与内核证据 examples/sil1209/theme_ggthemes.py 的 DATA 同值）的折线 + 散点小图各加一个主题，wrap_plots(ncol=4) 排成 4×2；组合走 {\"gtable\": …} 契约（Patchwork 没有 layers，出图前折成 gtable，与 gallery-network-layouts 同一路径）。字体口径：主题字族只是透传，统一钉到内核字体规则登记的 DejaVu Sans / DejaVu Serif（tufte 用 serif；wsj 的 title 默认 mono 不在登记族里，走渲染器回退栈），仓库不打包任意 serif / mono 字面。T3 降级口径（SIL-1248 seq 54）：对 R ggthemes 7.0.0 的 T2 像素对拍由内核 theme_ggthemes.py 负责，本图只做「8 主题各渲染一次 + 人工视觉签收」。"

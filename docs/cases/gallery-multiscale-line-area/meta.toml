@@ -1,0 +1,6 @@
+family = "scale"
+features = ["geom-area", "geom-line", "geom-point", "scale-fill-brewer", "new-scale-colour", "scale-colour-gradient", "position-stack", "guide-legend", "guide-colourbar", "theme-minimal"]
+ci = false
+title = "Lineplot and Stacked area chart: two colour scales in one figure"
+source = "local:r-graph-gallery/web-lineplots-and-area-chart-the-economist"
+notes = "R Graph Gallery「Lineplot and Stacked area chart with R and ggplot2」复刻（https://r-graph-gallery.com/web-lineplots-and-area-chart-the-economist.html，The Economist 风格的童工数据图）；原页用 ggnewscale 在一张图上叠两套色阶：堆叠面积按系列取 fill、折线按连续值（平均气温）取 colour。复刻走内核 new_scale_colour()（SIL-1232，B3-SCALES）：面积层走「一个美学一个标度」原路径（scale_fill_brewer，Brewer Set2），折线层属于第 1 代 colour 标度（scale_colour_gradient，#2C7BB6 → #D7191C），图例两代各一个（legend order=1 / colourbar order=2）。T3 降级口径（SIL-1248 seq 20）：原例的 shadowtext 描边文字按八向 halo 等价，本图不带文字标注、该部分不在复刻范围；原页的 patchwork 上下拼版不复刻，只取「双色阶同图」的教学点。数据为确定性内联值（与内核证据 examples/sil1209/new_scale.py 的 plot_20() 同值：三系列月度堆叠高度 + 月度平均气温），图例标题 Temperature 未带 (°C) 单位后缀。"
