@@ -1,0 +1,6 @@
+family = "geom-stream"
+features = ["geom-stream", "geom-text", "scale-fill-manual", "scale-y-continuous", "theme-minimal"]
+ci = false
+title = "stream：带内标签的河流图（堆叠面积图）"
+source = "local:r-graph-gallery/web-stacked-area-chart-inline-labels"
+notes = "R Graph Gallery「Stacked line chart with inline labels」复刻（https://r-graph-gallery.com/web-stacked-area-chart-inline-labels.html）；原页是 ggstream 平滑的发行渠道营收堆叠面积图（Excel 数据），这里用内核证据脚本的固定表做等价复刻：5 个渠道 2012–2022 的年度营收（亿美元），逐值内联，见 data/revenue.csv。geom 用内核 v0.1.2 新增的 geom_stream（SIL-1231，居中堆叠 + 核平滑基线）；y 轴范围由 stream_bands 的带子包络对称展开（镜像堆叠关于 0 对称，留 6% 余量）；带内标签放在每个渠道最厚的一点并夹在版心之内（沿曲线标签 → 文字锚点的 T3 降级口径，report §4.1），图例不画。SIL-1248 seq 25，内核证据 examples/sil1209/geom_stream.py 的 plot_25()（render+check 通过）。"
