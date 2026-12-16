@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["aes-mapping", "fill-aes", "scale-fill-manual", "scale-limits", "coord-fixed", "theme-void"]
+ci = false
+title = "华夫图：ggplot2 版（15×15、6 类）"
+source = "local:r-graph-gallery/406-geom-waffle-introduction"
+notes = "R Graph Gallery「Waffle chart with waffle and ggplot2」复刻（https://r-graph-gallery.com/406-geom-waffle-introduction.html，geom_waffle() 教学页：3 组 13 / 5 / 22 起步，再演示白描边、自定义颜色与图例标签）。按 SIL-1248 seq 82 与内核 B1-EQ-GEOM 等价 geom 写法（SIL-1211），只用核心 geom_tile，不新增 geom；与内核 docs/cases/sil1209-eq-waffle-ggplot2 同源：tile 中心是计数的最大余数展开（sil1209_waffle：先 floor、余数降序补齐；按行从上到下、每行从左到右填格；本例合计恰为 side²，逐类精确），逐值内联进 plot.py（全文见 data/counts.csv）。原页数据（13 / 5 / 22）不在本次复刻范围；沿用同一种输入形状（计数 → 网格），数据换成内核证据的确定性计数（Alpha 60 / Beta 50 / Gamma 40 / Delta 35 / Epsilon 25 / Zeta 15，合计 225 格正好铺满 15×15），不声称是真实统计。tile 1 × 1、白描边 0.4（照内核 ggplot2 版）；颜色取内核证据调色板前六色；coord_fixed() 保证格子是正方形；图幅 4 × 3 in，theme_void() 无图例，轴限 0–15（expand = 0）。内核侧为 T1（SVG 参考，图差 0.000%，见内核 docs/notes/sil1209-examples.md）；gallery 侧按批次口径用站点渲染器自产基线（ci = false）。"
