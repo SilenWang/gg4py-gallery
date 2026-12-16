@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Interactive chord diagram: static first frame of the chorddiag hair-colour example"
+source = "local:r-graph-gallery/chord-diagram-interactive"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/chord-diagram-interactive.html，页面标题「Interactive chord diagram with R」）；原页用 chorddiag htmlwidget 画可悬停高亮连线的交互弦图，输入是 4×4 发色偏好方阵（黑 / 金 / 棕 / 红 四组的「有」×「偏好」流量）。gallery 是静态站，按 T3 口径只画静态首帧，复刻与内核 examples/sil1209/layout_chord.py 的 plot_36() 同一条：输入矩阵逐值取自 chorddiag 文档（与原页 R 源码一致，内联为 HAIR_MATRIX）；布局走 ggcore.layout.chord_layout（start_degree = 90、gap_degree = 2、track_height = 0.08、label_pad = 0.07，方阵行列共用 black / blonde / brown / red 四个扇区）；ribbon 与扇区环只走现有 geom_polygon（alpha = 0.55），扇区底色用原页 groupColors 四色（#000000 / #FFDD89 / #957244 / #F26223），扇区标签是环外 geom_text。T3 降级口径：原页的悬停高亮交互不实现（静态首帧即全部）；ribbon 贝塞尔形状与 chorddiag / D3 不逐点数值对拍（几何断言 + 人工视觉签收，SIL-1248 report §4.1）。"
