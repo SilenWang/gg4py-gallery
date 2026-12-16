@@ -1,0 +1,6 @@
+family = "layout-treemap"
+features = ["geom-rect", "geom-text", "treemap-layout", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Interactive treemap in R"
+source = "local:r-graph-gallery/237-interactive-treemap"
+notes = "R Graph Gallery「Interactive Treemap in R」复刻（https://r-graph-gallery.com/237-interactive-treemap.html，#237）：原页用 treemap + d3treeR 画可点击缩放的两层矩形树图（group → subgroup，点击组放大看子组、点组名返回）。交互本身不在本次范围——本例取其数据、Set2 派生配色与两层嵌套，用同一套 treemapify() 布局画成静态首帧（SIL-1227 B3-INTERACTIVE 的静态首帧口径，SIL-1248 seq 104）。group → subgroup 两层 squarified 嵌套；组色是 Set2 三个基色派生的子树色，9 个值原样取自 d3tree2 导出的 JSON（与内核证据 plot_104 / DATA[104] / PALETTES[104] 同值，非重新插值）；源站最小的 subgroup-2 只有 1/97 面积、字放不下，treemap 也省略放不下的标签——这里把短边 < 0.12 npc 的 tile 从文字层剔掉（tile 本身照画）；组名标在父矩形左上角内缩位置，区域父矩形加白色粗边框。T3 降级口径（SIL-1248 report §4.1）：交互（点击缩放 / unzoom）不复刻，只做静态首帧 + 布局不变量（面积比 = value 比、无重叠、子 tile 落在父组内）+ 人工视觉签收。"

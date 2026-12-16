@@ -1,0 +1,6 @@
+family = "layout-treemap"
+features = ["geom-rect", "geom-text", "treemap-layout", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Customize your R treemap"
+source = "local:r-graph-gallery/236-custom-your-treemap"
+notes = "R Graph Gallery「Customize your R treemap」复刻（https://r-graph-gallery.com/236-custom-your-treemap.html，#236）：原页用 treemap 包画矩形树图并演示自定义配色、起始角、边框与按层级的标签外观（fontsize / fontcolor / align）。本例复刻其「自定义」主抓手——树图划分走内核 ggcore.layout.treemap.treemapify()（squarified 家族，SIL-1217 B2-TREEMAP 收口模块），自定义起始角 start=\"topright\"、切片布局 layout=\"scol\"，6 个部门（Energy / Industry / Transport / Buildings / Agriculture / Other）的 share 值驱动面积，每块标「部门名 + 数值」两行标签，白色描边分块。配色与数据为确定性内联值（与内核证据 examples/sil1209/layout_treemap.py 的 plot_103 / DATA[103] / PALETTES[103] 同值）。T3 降级口径（SIL-1248 report §4.1，seq 103）：不与 R 的 treemap 包逐值对拍，只做布局不变量（面积比 = share 比、矩形不重叠、不越 [0,1]）+ 人工视觉签收。"
