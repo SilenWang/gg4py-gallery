@@ -1,0 +1,6 @@
+family = "layout-treemap"
+features = ["geom-rect", "geom-text", "treemap-layout", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Two-level treemap by region and item"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_treemap_063_en"
+notes = "SRplot（微生信）「树图（treemap）」复刻（https://www.bioinformatics.com.cn/plot_basic_treemap_063_en，页面无源码，按 demo 数据与表单参数复刻）：用不同大小的矩形展示不同数值，大的数值占的空间大、小的占空间小，并按层级关系着色。本例复刻 SRplot 风格的两级结构——区域 → 条目，value 驱动面积，走内核 ggcore.layout.treemap.treemapify()（squarified，SIL-1217 B2-TREEMAP 收口模块，subgroup=\"region\"），区域配色（North / South / East / West，与内核证据 plot_134 / DATA[134] / PALETTES[134] 同值），每块标「条目名 + 数值」两行标签，区域父矩形加白色粗边框标嵌套。数据为确定性内联值（与内核证据 examples/sil1209/layout_treemap.py 的 DATA[134] 同值）。T3 降级口径（SIL-1248 report §4.1，seq 134）：不与 SRplot 的 R 实现逐值对拍，只做布局不变量（面积比 = value 比、无重叠、子 tile 落在区域内）+ 人工视觉签收。"
