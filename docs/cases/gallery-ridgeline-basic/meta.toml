@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["aes-mapping", "aes-grouping", "fill-aes", "stat-density", "theme-void", "scale-limits"]
+ci = false
+title = "Basic ridgeline plot: density polygons offset per group"
+source = "local:r-graph-gallery/294-basic-ridgeline-plot"
+notes = "R Graph Gallery「Basic ridgeline plot」复刻（https://r-graph-gallery.com/294-basic-ridgeline-plot.html）；原页用 ggridges 的 geom_density_ridges() 画 diamonds 按 cut 分组。降级口径（T3，SIL-1248 seq 11，B1-EQ-GEOM 等价 geom 写法）：不引入 ggridges，每组的密度曲线闭合到自己的基线，4 个 geom_polygon 叠成山脊；KDE 用固定带宽（0.9 × 组内标准差，下限 0.18）的高斯核，样本为确定性正态分位点（无随机数，跨平台一致）。内核证据：examples/sil1209/eq_geoms.py 的 plot_11()（check 通过 + 12 例经 ggsave 重绘 SVG/PNG）。"
