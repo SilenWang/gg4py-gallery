@@ -1,0 +1,6 @@
+family = "layout-pack"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Circle packing customization: value-quantile colors with thicker outlines"
+source = "local:r-graph-gallery/307-add-space-in-circle-packing"
+notes = "R Graph Gallery #307 复刻（https://r-graph-gallery.com/307-add-space-in-circle-packing.html，页面标题「Circle packing customization with R」）；原页口径是 radius × 0.95 留气泡间距 + scale_fill_viridis 连续色带，行 89/90 两例同名（SIL-1196 表里重名），内核证据按「按类别上色」口径做行 89（gallery-circlepack-custom-a）、按「按值分箱上色 + 粗描边」口径做行 90，本例取后者。原页 sample(seq(1,100),20) 无跨语言等价，改用内核证据脚本的固定 18 项 / 4 类数据（A1..D7，值 30.0..1.2，见 data/values.csv）；布局用内核 ggcore.layout.pack.pack_circles（front-chain 初排 + 排斥松弛，确定性），半径 ∝ √value、全部圆包含于半径 1 的根圆；每圆离散成 72 个顶点的 geom_polygon（内核证据口径，原页 npoints=50）；按 value 的 25% / 50% / 75% 分位切 4 档上色（#4C72B0 / #DD8452 / #55A868 / #C44E52，小值→大值）+ #555555 粗描边（linewidth 0.6），不画根圆；标签是项名（只画半径 ≥ 0.05 的圆，白色粗体，内核证据同门槛）；coord_fixed 锁比例、theme_void 无图例（原页口径）。SIL-1248 seq 90，内核证据 examples/sil1209/layout_pack.py 的 plot_90()（render+check 通过）。T3 口径：位置是迭代解、不唯一，与 packcircles 无共同像素基准；内核 check 的包含 / 不重叠 / 半径比 ∝ √value 三条断言全过（report §4.1）。"
