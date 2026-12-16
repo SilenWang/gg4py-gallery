@@ -1,0 +1,6 @@
+family = "geom-bump"
+features = ["geom-bump", "geom-point", "geom-text", "scale-colour-manual", "scale-x-continuous", "scale-y-reverse", "theme-minimal"]
+ci = false
+title = "bump：自定义凹凸图（线末队伍标签）"
+source = "local:r-graph-gallery/409-customize-bump-plot"
+notes = "R Graph Gallery #409 复刻（https://r-graph-gallery.com/409-customize-bump-plot.html）；原页是 ggbump 的 3 门店 2019–2021 销量版，教学点是「加节点、换配色、加标签与标题」的自定义路径。这里按内核证据脚本口径做名次版：6 支队伍 2019–2023 五个赛季的名次（1 = 第一），geom_bump（内核 v0.1.2 新增，SIL-1221，logistic 平滑连线，linewidth=1.7）+ geom_point 名次节点（size=3.0）+ geom_text 在线末（2023.12，hjust=0 向右）标队伍名；y 轴反转（名次越高越靠上），x 轴只在五个年份出刻度、右边界扩到 2024.3 给线末标签留位。数据逐值内联，见 data/ranks.csv。SIL-1248 seq 108，内核证据 examples/sil1209/geom_1221.py 的 plot_108()（render+check 通过，8 例：bump/circle/pie/likert）。"
