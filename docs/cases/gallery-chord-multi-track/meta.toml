@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-point", "geom-segment", "geom-text", "coord-fixed", "theme-void", "circular-axis", "multi-track"]
+ci = false
+title = "Circular chart with several tracks: three stacked tracks, axis on the first only"
+source = "local:r-graph-gallery/227-add-several-tracks"
+notes = "R Graph Gallery「Circular chart with several tracks」复刻（https://r-graph-gallery.com/227-add-several-tracks.html）；原页用 circlize 在同一张环状图上叠三条轨道（首轨小散点 + 刻度、第二轨大散点、第三轨竖线）。gallery 复刻沿用三条轨道版式，数据换成内核 examples/sil1209/layout_chord.py 的 plot_32 同一条确定性合成数据（default_rng(1232)，800 点、8 扇区），布局走 ggcore.layout.chord 的 circular_layout(tracks=(0.14, 0.14, 0.4), track_gap=0.02) / circular_points / circular_axis(track=0)，画图只走现有 geom_polygon / geom_point / geom_segment / geom_text。T3 降级：circlize 的轨道颜色 / 刻度密度不逐点数值对拍，只做布局断言 + 站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。"
