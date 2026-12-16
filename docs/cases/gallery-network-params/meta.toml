@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void", "scale-size-identity", "scale-linewidth-identity"]
+ci = false
+title = "Network chart parameters: 节点配色、大小与标签"
+source = "local:r-graph-gallery/248-igraph-plotting-parameters"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/248-igraph-plotting-parameters.html，页面标题「Network chart with R and igraph: chart parameters」）；原页用 igraph 的 vertex.color / vertex.size / vertex.label.* 等参数演示节点、标签外观怎么改，教学点是「换参数换外观」。复刻沿用「一张网络、一张 FR 布局图」的版式：网络换成确定性的 16 节点人物网络（《悲惨世界》人物、边权是叙事强度、Seine / ABC 两个圈层上色），数据与内核 examples/sil1209/layout_network.py 的 plot_47 同一条；igraph 的 vertex.* 参数折成 ggplot 映射：节点填色按圈层（scale_fill_manual）、节点大小走 size_mm 列 + scale_size_identity、边宽 identity 标度、白色内嵌标签 geom_text。半径口径与 gallery-network-layouts 一致：geom_point 的绘制直径（mm）先换算成布局单位半径再传给 network_layout(node_radius=...)。T3 降级：力导向解不唯一，节点位置不与 igraph 逐点对齐，几何不变量断言 + 人工视觉签收（SIL-1248 report §4.1）。"

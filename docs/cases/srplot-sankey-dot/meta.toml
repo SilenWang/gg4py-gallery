@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-point", "geom-text", "coord-fixed", "theme-void", "theme-minimal", "scale-colour-gradient", "scale-size-continuous"]
+ci = false
+title = "Sankey + dot plot: DEG 流向通路的富集组合图"
+source = "SRplot: plot_basic_go_pathway_sankey_dot_plot_121_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot「sankey + dot plot」复刻（https://www.bioinformatics.com.cn/plot_basic_go_pathway_sankey_dot_plot_121_en，页面标题「Free online Sankey dot plot for GO/pathway enrichment results」）；原页左侧桑基展示富集结果的从属结构、右侧点图（大小 = 基因数、颜色 = p/FDR），教学点是「一张富集结果表 → 桑基 + 点图并排」。复刻数据与版式取内核 examples/sil1209/sankey.py 的 plot_154 同一条：左冲积图 DEG 方向（Up/Down）→ 聚类（C1–C3）→ KEGG 通路（93 基因、12 条连接、入出平衡），右富集点图 9 条通路（x = GeneRatio、大小 = 基因数、颜色 = p.adjust）。布局走 ggcore.layout.sankey.alluvial_layout（order=\"input\" 锁定输入顺序），画法只走现有 geom_polygon / geom_rect / geom_point / geom_text；组合走 wrap_plots(widths=(2.35, 1.0)) 折成 gtable（与 gallery-network-layouts 同一条契约路径）。T3 降级：SRplot 页面无源码，在线工具的桑基分层 / 排序与本页不逐点对齐，只做几何断言 + 站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。"

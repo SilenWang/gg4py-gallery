@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void", "scale-size-identity", "scale-linewidth-identity"]
+ci = false
+title = "Node and link features: 变量映射到节点与边"
+source = "local:r-graph-gallery/249-igraph-network-map-a-color"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/249-igraph-network-map-a-color.html，页面标题「Map variable to node and links feature in R igraph network」）；原页把 adult / old / young 变量映射成节点颜色、把边上的量映射成连线外观，教学点是「变量 → 节点 / 边特征」。复刻沿用「一张网络、一张 FR 布局图」的版式：网络与 gallery-network-params 同一条（内核 examples/sil1209/layout_network.py 的 plot_48），节点按 Seine / ABC 圈层填色（scale_fill_manual，对应原页「变量 → 节点颜色」），边宽直接由边权映射 width = 0.25 + 0.5 × weight（scale_linewidth_identity，对应原页「变量 → 边特征」），白色内嵌标签。T3 降级：力导向解不唯一，节点位置不与 igraph 逐点对齐，几何不变量断言 + 人工视觉签收（SIL-1248 report §4.1）。"
