@@ -1,0 +1,6 @@
+family = "layout-venn"
+features = ["geom-polygon", "geom-segment", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "flower plot：8 个样本与核心共有元素的花瓣图"
+source = "SRplot: plot_basic_flower_plot_039_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot「flower plot」复刻（https://www.bioinformatics.com.cn/plot_basic_flower_plot_039_en，页面无源码，按 demo 数据与表单参数复刻）：原页教学点是「以核心样本为中心，用花瓣展示多个样本的交集」。复刻取内核证据脚本 plot_129() 的同一份确定性数据并逐值内联进 plot.py：8 个样本（S1–S8，大小 1300 → 410）共享 58 个核心元素。布局用内核 ggcore.layout.venn.flower_layout：花瓣（椭圆）绕中心圆环布，面积 ∝ 计数、相邻花瓣不重叠（内核断言 ≤0.5%），8 片会触发环放大（ring_scale > 1），花瓣与中心圆之间的缝用细线段（stems 层）连接；画图只走现有 geom_polygon / geom_segment / geom_text，样本名放在每片花瓣沿「圆心 → 外」方向的外侧，区域计数写在区域中心，coord_fixed 锁比例。T3 降级：SRplot 页面无源码、plotrix 的花瓣角度 / 配色不逐点对齐，几何 / 计数断言 + 站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 129，内核证据 examples/sil1209/layout_venn.py 的 plot_129()（render+check 通过，5 例）。"
