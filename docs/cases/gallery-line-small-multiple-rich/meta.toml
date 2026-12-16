@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "geom-point", "geom-text", "facet-wrap", "rich-text", "theme-void"]
+ci = false
+title = "Line chart with small multiple: rich text annotation in every panel"
+source = "local:r-graph-gallery/web-line-chart-small-multiple-all-group-greyed-out"
+notes = "R Graph Gallery「Line chart with small multiple」复刻（https://r-graph-gallery.com/web-line-chart-small-multiple-all-group-greyed-out.html）：原页用 patchwork + gghighlight + ggtext 做「每个面板高亮一组、其余灰化」的小多图，面板注解走富文本。复刻走内核证据 examples/sil1209/rich.py 的 plot_19()（SIL-1229 B3-RICH，render+check 通过）：三面板 facet_wrap(\"region\", ncol=3)，每面板一条富文本注解——geom_text 的 rich=True（粗体 / 上标 R² / 彩色 span），字号显式 size.unit = pt；数据为确定性内联值（2015–2024 三区域序列，与内核证据同值，全文见 data/series.csv）。T3 降级口径（SIL-1248 seq 19，report §4.1）：原页的 gghighlight「高亮一组、其余灰化」对比与 patchwork 拼版不逐值对拍；内核版用 facet 分面板，每面板只画本区域的折线与该面板的注解。富文本落字是一个 run 一个 text 节点，不扩 IR；未知标记按字面降级（内核 ggcore.rich 口径）。布局在 build() 里跑：浏览器与构建期用同一份度量表（ggcore.metrics.fallback.default_metrics()），IR 逐字节一致。"

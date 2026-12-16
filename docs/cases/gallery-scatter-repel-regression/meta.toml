@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "geom-point", "geom-line", "geom-text", "geom-segment", "coord-cartesian", "theme-void", "label-repel"]
+ci = false
+title = "Scatterplot with regression fit and automatic text repel: quadratic fit + 8 repelled labels"
+source = "local:r-graph-gallery/web-scatterplot-corruption-and-human-development"
+notes = "R Graph Gallery「Scatterplot with regression fit and automatic text repel」复刻（https://r-graph-gallery.com/web-scatterplot-corruption-and-human-development.html）：原页用 cowplot + ggrepel 在 corruption perception / human development 散点上叠回归拟合线，并用 geom_text_repel() 自动摆开标签。复刻走内核证据 examples/sil1209/layout_label.py 的 plot_3()（SIL-1228 B3-LABEL/TEXTPATH，render+check 通过，7 例之一；受管字体环境）。降级口径（T3，SIL-1248 seq 3，report §4.1）：不与 ggrepel 逐值对拍（ggrepel 位置随迭代 / 随机扰动变化），验收是「bbox 两两不重叠 + 1 pt 余量」（内核 tests/test_layout_label.py）。回归拟合不是估的：numpy.polyfit 二次拟合在 build() 里算（确定性），拟合线按 64 点网格画 geom_line；标签避让走内核 ggcore.layout.label.repel_labels()——只标残差绝对值最大的 8 个点（与原例「只标离群车」意图一致），障碍 = 全部 16 个数据点（半径 1.2 pt），8 方向 × 24 环贪心候选 + 成对排斥松弛，确定性；面板几何不是估的：先构建不含标签层的基础图，用 plot_layout() 拿面板的物理尺寸与含 expand 的范围，再在真实版面坐标里做避让，基础图用 coord_cartesian() 锁死范围，加标签不会改变面板几何；引线（geom_segment）只为真正移开的标签画。原页的 CPI / HDI 数据换成 1974 年 Motor Trend 车型的 16 个车名（mpg / wt，全文见 data/cars.csv，与内核证据逐值一致）。布局在 build() 里跑：浏览器与构建期用同一份度量表（ggcore.metrics.fallback.default_metrics()），IR 逐字节一致。"
