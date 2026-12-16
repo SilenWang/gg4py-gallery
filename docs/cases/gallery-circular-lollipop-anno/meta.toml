@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-segment", "geom-point", "geom-text", "coord-polar", "fontface-bold", "theme-minimal"]
+ci = false
+title = "Circular lollipop plot with labels around the circle"
+source = "local:r-graph-gallery/web-circular-lollipop-plot-with-ggplot2"
+notes = "R Graph Gallery「Circular lollipop plot with R and ggplot2」复刻（https://r-graph-gallery.com/web-circular-lollipop-plot-with-ggplot2.html）：原页用 coord_polar() 把密码强度榜（501 行）画成环形棒棒糖，端点标签走 ggtext 富文本（粗体密码 + 彩色 Rank 行），另有灰色底带（geom_rect）与 4 个定向标签。复刻要点与降级口径（SIL-1248 seq 117，内核证据 examples/sil1209/eq_anno.py 的 plot_117()，B1-EQ-ANNO 等价标注 SIL-1212，T3 档）：与证据脚本同构——12 个月合成值，geom_segment() 从圆心画杆（0 → value）、geom_point() 画端点、geom_text() 带 nudge_y 在杆外侧放数值标签，coord_polar(theta=\"x\") 绕成环形；数据沿用证据脚本的合成口径（固定 12 个月值，无外部数据，重跑逐字节一致），标签预格式化为整数（证据脚本 label=\"value\" 原样浮点，渲染语义不变）。coord_polar 下离散月份刻度标签内核不渲染（内核证据 plot_117() 的 IR 同样无月份标签，出图与证据一致）。T3 降级（SIL-1248 report §4.1，与行 85/112/114-117 同口径）：富文本标签压平为单一字重 / 单一颜色的 geom_text（粗体近黑数值标签）；密码榜数据、灰色底带与定向标签不复刻，不与 R 原页逐像素对拍，人工视觉签收。"

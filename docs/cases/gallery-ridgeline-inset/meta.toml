@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["aes-mapping", "aes-grouping", "fill-aes", "stat-density", "geom-polygon", "rich-text", "annotation-text", "scale-limits", "theme-void", "scale-fill-manual"]
+ci = false
+title = "Ridgeline plot with inside plot and annotations"
+source = "local:r-graph-gallery/web-ridgeline-plot-with-inside-plot-and-annotations"
+notes = "R Graph Gallery「Ridgeline plot with inside plot and annotations」复刻（https://r-graph-gallery.com/web-ridgeline-plot-with-inside-plot-and-annotations.html）：原页（Ansgar Wolsing / TidyTuesday）用 ggdist stat_halfeye() 画租金分布，图例是 patchwork inset_element() 嵌入的小图，标注走 ggtext 富文本 + geom_curve() 箭头。复刻要点（SIL-1248 seq 14，内核证据 examples/sil1209/rich.py 的 plot_14()，render+check 通过 4 例；B3-RICH 富文本 runs（SIL-1229））：与证据脚本同构——4 组合成样本（确定性正态分位点，无随机数）的高斯核 KDE（带宽 0.9 × 组内标准差，下限 0.18）闭合到各自基线，geom_polygon() 叠成山脊；μ 标注与 R² 标注走富文本 runs（annotate 的 rich=True、size.unit=\"pt\"：粗体年份 + 彩色 μ 值、上标 R<sup>2</sup>）。降级口径（T3，SIL-1248 report §4.1）：原页的 patchwork 内嵌图例降级为同一坐标系的手绘 inset——annotate(\"rect\") 灰底描边框 + 框内 2024 组迷你 KDE 多边形（per-layer data 的 geom_polygon）+ 富文本小标题；geom_curve() 箭头与 50%/95%/80% 区间说明不复刻；不与 R 的 ggdist / ggtext / patchwork 逐像素对拍，人工视觉签收。数据为确定性合成值（与内核证据 GROUPS_14 同构：均值 2.4/3.1/3.8/4.4）。"
