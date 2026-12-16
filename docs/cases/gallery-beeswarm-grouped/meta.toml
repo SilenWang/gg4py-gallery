@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "aes-grouping", "colour-aes", "scale-limits", "theme-void"]
+ci = false
+title = "Grouped beeswarm plot: deterministic columns within three groups"
+source = "local:r-graph-gallery/374-grouped-beeswarm-with-ggbeeswarm"
+notes = "R Graph Gallery「Grouped beeswarm plot with ggbeeswarm」复刻（https://r-graph-gallery.com/374-grouped-beeswarm-with-ggbeeswarm.html）；原页用 ggbeeswarm 的 geom_beeswarm() 画 iris 的 Sepal.Length 按 Species 分组、按组着色。降级口径（T3，SIL-1248 seq 16，B1-EQ-GEOM 等价 geom 写法，蜂群两例 T3 兜底之一）：仓库没有 r-ggbeeswarm 参考环境，按内核证据 examples/sil1209/eq_geoms.py 的 plot_16() 布局由显式贪心算法给出——3 组（A/B/C）× 2 子组（u/v），每个子组占一列（组中心 ±0.28），按值排序占位，保证任两点中心距 ≥ 2×点半径（点直径 1.6 mm，占位步长 3×半径），不与 ggbeeswarm 的列算法逐值对拍；点按子组着色（u = #4C78A8 / v = #F58518，内核 PALETTE 前两色，geom_point size = 1.6、shape = 19 实心圆）。样本为每子组 12 个确定性正态分位点（statistics.NormalDist.inv_cdf，无随机数，跨平台一致）。图幅 4 × 3 in，theme_void() 无图例，轴限 = 几何边界（expand = 0）。"

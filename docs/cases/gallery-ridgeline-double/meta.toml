@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["aes-mapping", "aes-grouping", "fill-aes", "stat-density", "theme-void", "scale-limits"]
+ci = false
+title = "Double ridgeline plot: paired yearly density ridges offset per group"
+source = "local:r-graph-gallery/web-double-ridgeline-plot"
+notes = "R Graph Gallery「Double ridgeline plot」复刻（https://r-graph-gallery.com/web-double-ridgeline-plot.html）；原页用 ggridges 的 geom_ridgeline() 画美国婴儿名字流行度演化（女/男两块山脊面板，cowplot 拼版）。降级口径（T3，SIL-1248 seq 12，B1-EQ-GEOM 等价 geom 写法）：不引入 ggridges / cowplot，按内核证据 examples/sil1209/eq_geoms.py 的 plot_12() 每组画两条（2023 / 2024）密度多边形——各自闭合到自己的基线，2023 / 2024 样本沿 x 轴平移 ∓0.25 / ±0.25，2024 基线比 2023 高 0.20，8 个 geom_polygon 拼成双峰山脊；KDE 为固定带宽（0.9 × 组内标准差，下限 0.18）高斯核，每个组-年用自己的 72 点网格；填充 2023 = #4C78A8 / 2024 = #F58518（内核 PALETTE 前两色）。样本为确定性正态分位点（statistics.NormalDist.inv_cdf，无随机数，跨平台一致），不与 ggridges 逐像素对拍。图幅 4 × 3 in，theme_void() 无图例，轴限 = 几何边界（expand = 0）。"
