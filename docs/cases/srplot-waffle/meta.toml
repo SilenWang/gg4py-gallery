@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["aes-mapping", "fill-aes", "scale-fill-manual", "scale-limits", "coord-fixed", "theme-void"]
+ci = false
+title = "Waffle chart (SRplot): 12×12 六类占比网格"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_waffle_chart_plot_050_en"
+notes = "SRplot「waffle chart」复刻（https://www.bioinformatics.com.cn/plot_basic_waffle_chart_plot_050_en，页面无公开源码）：按 SIL-1248 seq 132 与内核 B1-EQ-GEOM 等价 geom 写法（SIL-1211），原页的扩展 geom_waffle 换成核心 geom_tile 的 12×12 = 144 格最大余数展开。数据是内核证据的确定性计数（One 40 / Two 30 / Three 22 / Four 18 / Five 14 / Six 10，合计 134 → 归一 43/32/24/19/15/11 = 144 格），不声称是真实统计；144 个 tile 中心逐值内联（与内核 docs/cases/sil1209-eq-waffle-srplot 同源，填格按行从上到下、每行从左到右）。tile 1 × 1、深灰描边 #F2F2F2 / 0.6；颜色取内核证据调色板前六色；coord_fixed() 保证格子是正方形；图幅 4 × 3 in，theme_void() 无图例，轴限 0–12（expand = 0）。内核侧为 T1（svglite 参考像素对拍通过，见内核 docs/notes/sil1209-examples.md）；gallery 侧按批次口径用站点渲染器自产基线（ci = false）。"
