@@ -1,0 +1,6 @@
+family = "layout-venn"
+features = ["geom-rect", "geom-segment", "geom-point", "geom-text", "theme-void"]
+ci = false
+title = "upset：超过 6 个数据集的交集频次（7 个癌种集合）"
+source = "SRplot: plot_basic_upsetR_plot_009_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot「upset plot for more than 6 data sets」复刻（https://www.bioinformatics.com.cn/plot_basic_upsetR_plot_009_en，页面无源码，按 demo 数据与表单参数复刻）：原页教学点是「以线连接的点表示多个集合的交集关系：左下条形是各集合大小，右下点阵是集合归属，右上柱状是交集频次」。复刻沿用同一种输入形状，数据换成内核证据的 7 集合确定性数据（癌种 BRCA / LUAD / COAD / PRAD / HNSC / LIHC / KIRC，17 个非空交集，7 集合共享 11 个核心元素）：交集频次逐值内联进 plot.py（掩码 bit0=BRCA … bit6=KIRC，LSB 在前），布局计数与输入逐位可核对。布局用内核 ggcore.layout.venn.upset_layout（交集按频次降序，柱高与频次严格相等），与内核 examples/sil1209/layout_venn.py 的 plot_119() 同一条；画图只走现有 geom_rect / geom_segment / geom_point / geom_text，不新增 geom、不改 IR / 渲染器。T3 降级：UpSetR 自己的柱位 / 主题不逐像素对拍，几何 / 计数断言 + 站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 119，内核证据 examples/sil1209/layout_venn.py 的 plot_119()（render+check 通过，5 例）。"

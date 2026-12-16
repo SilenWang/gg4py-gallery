@@ -1,0 +1,6 @@
+family = "layout-pack"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "circle packing：SRplot 风格的 20 项单层圆形填充图"
+source = "SRplot: plot_basic_circle_packing_129_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot「circle packing」复刻（https://www.bioinformatics.com.cn/plot_basic_circle_packing_129_en，页面无源码，按 demo 数据与表单参数复刻）：原页教学点是「按值画圆，同一层级内圆的面积与值成正比」。复刻取内核证据脚本 plot_157() 的同一份确定性数据：20 个命名圆（A–T，值 28.0 → 1.5）单层装箱，浅色 5 色循环上色（#A6CEE3 / #FDBF6F / #B2DF8A / #FB9A99 / #CAB2D6），白色根圆兜底。布局用内核 ggcore.layout.pack.pack_circles（front-chain 初排 + 排斥松弛，确定性、无随机数）：叶子半径 ∝ √value；每个圆离散成 72 个顶点的 geom_polygon，父圆先画、子圆盖在上面；coord_fixed 锁比例，圆不会被拉成椭圆；标签只写半径 ≥ 0.05 的圆心（与内核证据同口径），图例不画。T3 降级：SRplot 页面无源码，在线工具的圆位置是迭代解、不唯一，不逐点对齐；几何断言（包含 / 不重叠 / 半径比 ∝ √value）由内核证据脚本 --check 承担，gallery 侧走站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 157，内核证据 examples/sil1209/layout_pack.py 的 plot_157()（render+check 通过，8 例）。"
