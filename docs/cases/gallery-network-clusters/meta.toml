@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Network clustering result: 四个社团着色的 16 节点网络图"
+source = "local:r-graph-gallery/250-correlation-network-with-igraph"
+notes = "R Graph Gallery「Clustering result visualization with network diagram」复刻（https://r-graph-gallery.com/250-correlation-network-with-igraph.html）；原页用 igraph 把 mtcars 相关矩阵（阈值 0.995）画成网络并按 cyl 着色，gallery 复刻沿用「网络图看聚类结构」的教学点，数据换成内核 examples/sil1209/layout_network.py 的 plot_49 同一条确定性 16 节点人物网络（《悲惨世界》人物、边权是叙事强度）。聚类用固定 4 社团划分（A–D）着色（不在示例里做社区发现），社团内边加宽（0.35 + 0.35 × 边权）、跨社团边收成细线（0.25），边色统一浅灰；只给度数最高的 6 个节点贴名字，其余不标注（社团图的重点在色块）。布局取 FR（Fruchterman–Reingold），半径口径：geom_point 的绘制直径（mm）先换算成布局单位半径再传给 network_layout(node_radius=...)。T3 降级（SIL-1248 report §4.1）：原页相关矩阵 + 阈值抽样无跨语言等价，力导向解不唯一，节点位置不与 igraph 逐点对齐，几何不变量断言 + 站点渲染器基线 + 人工视觉签收。"
