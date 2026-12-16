@@ -1,0 +1,6 @@
+family = "layout-tree"
+features = ["geom-segment", "geom-point", "geom-text", "theme-void"]
+ci = false
+title = "Interactive dendrogram: 交互树状图的静态首帧（高亮一个叶）"
+source = "local:r-graph-gallery/336-interactive-dendrogram-with-collapsibletree"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/336-interactive-dendrogram-with-collapsibletree.html，页面标题「Interactive dendrogram with R」）；原页用 collapsibleTree 包做可点击展开 / 收起分支的交互树（warpbreaks 数据集）。gallery 侧按 T3 口径把交互例收成静态首帧：树体与 gallery-tree-intro 同一条（4 个组各 6 个二维点，default_rng(1216)，numpy 内联现算 average linkage，ggcore.layout.tree 矩形投影，齐根切 4 簇给分支与叶标签上色），「被 hover 的叶」（叶序第 3 个）用红色大点标出，对应原页交互态的首帧视觉（与内核 examples/sil1209/layout_tree.py 的 plot_98 同一条复刻，SIL-1248 行 98 证据即该脚本实跑 render+check 通过）。只走现有 geom_segment / geom_text / geom_point，不新增 geom、不改 IR / 渲染器。T3 降级：点击展开 / 收起分支的交互行为不在本轮复刻范围（静态站无 JS 交互运行时）；collapsibleTree 主题与原页数据不复刻，树形只保证同一聚类结构，不与 R 逐点对拍。"
