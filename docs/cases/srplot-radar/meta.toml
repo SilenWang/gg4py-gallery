@@ -1,0 +1,6 @@
+family = "geom-radar"
+features = ["geom-radar", "aes-grouping", "fill-aes", "colour-aes", "scale-x-discrete", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Radar chart：SRplot 多组填充雷达（6 轴 × 3 组，0..1 归一读数）"
+source = "SRplot: plot_basic_radar_chart_plot_052_en（页面无源码，按内核已验证示例 geom_1234.py plot_133 复刻）"
+notes = "SRplot「radar chart」复刻（https://www.bioinformatics.com.cn/plot_basic_radar_chart_plot_052_en）；页面不公开源码，按内核 examples/sil1209/geom_1234.py 的 plot_133（SIL-1234 B3-GEOM；SIL-1248 seq 133 / 证据：geom_1234.py 实跑 render+check 通过）还原：6 个轴（A–F）× 3 组（control/treated/recovery），读数是 0..1 归一化后的值（逐值内联，浏览器不跑 RNG）。geom_radar(point_size=2.2, grid_levels=(0.25,0.5,0.75,1.0)) 画顶点 + 4 圈网格，background 不额外铺色；scale_x_discrete 固定轴序，scale_fill_manual 给三组上色并共享图例（图例放右侧），theme_void 关掉轴文字与边框。T3 降级：与 SRplot 页面不逐点数值对拍，内核几何断言保证角度 ≤ 0.05°、顶点 ≤ 0.1 pt，另加双渲染器门槛 + 人工视觉签收（SIL-1248 report §4.1）。"
