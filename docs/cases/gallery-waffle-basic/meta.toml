@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["aes-mapping", "fill-aes", "scale-fill-manual", "scale-limits", "coord-fixed", "theme-void"]
+ci = false
+title = "华夫图：五类占比的 10×10 网格"
+source = "local:r-graph-gallery/405-very-basic-waffle"
+notes = "R Graph Gallery「Basic waffle chart in R」复刻（https://r-graph-gallery.com/405-very-basic-waffle.html，waffle 包 waffle() 的最小示例）：按 SIL-1248 seq 81 与内核 B1-EQ-GEOM 等价 geom 写法（SIL-1211），只用核心 geom_tile，不新增 geom。原页数据是 3 组（13 / 5 / 22，默认 10 行网格）；复刻沿用同一种输入形状（计数 → 网格），数据换成内核证据的确定性计数（5 类 Alpha 30 / Beta 25 / Gamma 20 / Delta 15 / Epsilon 10，合计 100 格正好铺满 10×10），不声称是真实统计。100 个 tile 中心是计数的最大余数展开（内核 _largest_remainder：先 floor、余数降序补齐到 side²；按行从上到下、每行从左到右填格），逐值内联进 plot.py（全文见 data/counts.csv），与内核 docs/cases/sil1209-eq-waffle-basic 同源。tile 1 × 1、白描边 0.5；颜色取内核证据调色板前五色；coord_fixed() 保证格子是正方形；图幅 4 × 3 in，theme_void() 无图例，轴限 0–10（expand = 0）。内核侧为 T1（svglite 参考像素对拍 0.000%，见内核 docs/notes/sil1209-examples.md）；gallery 侧按批次口径用站点渲染器自产基线（ci = false）。"
