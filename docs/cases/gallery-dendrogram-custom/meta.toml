@@ -1,0 +1,6 @@
+family = "layout-tree"
+features = ["geom-segment", "geom-text", "theme-void"]
+ci = false
+title = "Dendrogram customization: 分支按簇着色的树状图（dendextend 风格）"
+source = "local:r-graph-gallery/335-custom-ggraph-dendrogram"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/335-custom-ggraph-dendrogram.html，页面标题「Dendrogram customization with R and ggraph」）；原页教 ggraph 树状图的 customization：layout 切换、edge style、节点与标签装饰、分支着色。gallery 侧取其中的「分支按簇着色」教学点（dendextend branches_k_color() 的 ggplot2 等价语义）：数据与 gallery-tree-intro 同一条（4 个组各 6 个二维点，default_rng(1216)，numpy 内联现算 average linkage），齐根切 4 簇，整棵子树同簇的分支继承簇色、混簇分支深灰；线宽加大到 0.8 做视觉强调，不画叶端散点（与内核 examples/sil1209/layout_tree.py 的 plot_97 同一条复刻，SIL-1248 行 97 证据即该脚本实跑 render+check 通过）。只走现有 geom_segment / geom_text，不新增 geom、不改 IR / 渲染器。T3 降级：原页的 circular / diagonal 布局切换与节点装饰不复刻（本例固定矩形投影、theme_void 白底）；合成数据不与 R 逐点对拍。"

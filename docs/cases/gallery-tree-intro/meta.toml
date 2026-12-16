@@ -1,0 +1,6 @@
+family = "layout-tree"
+features = ["geom-segment", "geom-point", "geom-text", "theme-void"]
+ci = false
+title = "Tree diagram: 聚类树状图入门（叶端散点 + 4 个切分簇着色）"
+source = "local:r-graph-gallery/334-basic-dendrogram-with-ggraph"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/334-basic-dendrogram-with-ggraph.html，页面标题「Introduction to tree diagram with R and ggraph」）；原页教从边表 / 嵌套数据帧建 ggraph 树，gallery 侧用合成聚类数据走等价入口：4 个组各 6 个二维点（default_rng(1216)，确定性、无并列），plot.py 内联 numpy 现算 average linkage（UPGMA），ggcore.layout.tree 出矩形投影坐标表，只走现有 geom_segment / geom_point / geom_text（与内核 examples/sil1209/layout_tree.py 的 plot_96 同一条复刻，SIL-1248 行 96 证据即该脚本实跑 render+check 通过）。教学点：齐根切 4 簇——整棵子树同簇的分支继承簇色、混簇分支深灰，叶端散点与叶标签按簇色；叶序与 R hclust$order 逐位一致（内核 tests/test_layout_tree.py 断言）。T3 降级：原页 ggraph 主题 / 节点装饰不复刻（theme_void 白底）；合成数据与原页示例数据不同，树形只保证同一聚类结构，不与 R 逐点对拍。"
