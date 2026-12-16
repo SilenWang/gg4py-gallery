@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Network node size by degree: 节点大小按连接数缩放"
+source = "local:r-graph-gallery/251-network-with-node-size-based-on-edges-number"
+notes = "R Graph Gallery「Network with node size based on edge number」复刻（https://r-graph-gallery.com/251-network-with-node-size-based-on-edges-number.html）；原页用 igraph 的 degree() 传给 vertex.size 让连接多的节点更大，gallery 复刻沿用「节点大小 ∝ 度数」的教学点，数据换成内核 examples/sil1209/layout_network.py 的 plot_50 同一条确定性 16 节点人物网络（《悲惨世界》人物、边权是叙事强度）。节点绘制直径 = 2.4 + 5.2 × √(度数 / 最大度数)（开方压住最大节点体量，小度数节点仍可见）；布局是 FR，且图的顶点权重（度数 + 1）参与布局斥力——大节点占据更多空间；各节点半径按各自绘制直径逐个换算后传给 network_layout(node_radius=...)，「中心距 ≥ 半径和」与「画出来两圆不重叠」同一件事。节点统一主色（本例信息层是大小不是颜色）、白描边、白色内嵌标签，边走 geom_segment（线宽 ∝ 边权，identity 标度）。T3 降级（SIL-1248 report §4.1）：原页无种子随机图无法复现，力导向解不唯一，节点位置不与 igraph 逐点对齐，几何不变量断言 + 站点渲染器基线 + 人工视觉签收。"

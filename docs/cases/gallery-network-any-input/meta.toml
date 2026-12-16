@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void", "gtable"]
+ci = false
+title = "Network input formats: 边表与邻接矩阵两种输入的同一张网络"
+source = "local:r-graph-gallery/257-input-formats-for-network-charts"
+notes = "R Graph Gallery「Network chart with R and igraph from any type of input」复刻（https://r-graph-gallery.com/257-input-formats-for-network-charts.html）；原页教从邻接矩阵 / 边表 / literal list 等任意输入建同一张图，gallery 复刻沿用「两种输入、同一布局、并排对照」的教学点，数据换成内核 examples/sil1209/layout_network.py 的 plot_51 同一条确定性 16 节点人物网络（《悲惨世界》人物、边权是叙事强度）。左面板输入是边表（source / target / weight 三列），右面板输入是同一张图的对称邻接矩阵（同一对节点取最大边权，与无向语义一致），两边建出的图逐边相同、FR 布局相同，对照的是输入形态而不是结果；原页的 literal list 等其余输入形态内核布局层不需要区分（network_graph 只吃边表 + 权重），以两个面板收口教学点。节点按 Seine / ABC 两个社会圈层上色、白色内嵌标签，半径口径：geom_point 的绘制直径（mm）先换算成布局单位半径再传给 network_layout(node_radius=...)。组合走 {\"gtable\": …} 契约（wrap_plots 的 Patchwork 折成 gtable，与 gallery-network-layouts 同一路径）。T3 降级（SIL-1248 report §4.1）：力导向解不唯一，节点位置不与 igraph 逐点对齐，几何不变量断言 + 站点渲染器基线 + 人工视觉签收。"
