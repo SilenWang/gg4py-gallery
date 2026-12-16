@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["aes-mapping", "aes-grouping", "stat-density", "geom-text", "coord-cartesian", "theme-void", "textpath"]
+ci = false
+title = "Density plot with labels on lines: group labels along each curve"
+source = "local:r-graph-gallery/361-density-plot-with-labels-on-lines"
+notes = "R Graph Gallery #361「Density plot with labels on lines」复刻（https://r-graph-gallery.com/361-density-plot-with-labels-on-lines.html）；原页用 geomtextpath 的 geom_textdensity() 把组名直接贴在密度线上（iris / mtcars 示例）。降级口径（T3，SIL-1248 seq 9，B3-LABEL/TEXTPATH）：沿路径文字走内核 ggcore.layout.textpath.textpath_layout()——数据坐标折线按 0.25 pt 加密，逐 glyph 按弧长排字，切线角写进 IR 的 text.angle；glyph 锚点的弧长反演误差 ~1e−14 pt（验收门槛 0.5 pt，内核 tests/test_layout_textpath.py）；geomtextpath 的观感不逐值对拍。密度用一维高斯核（固定带宽 0.45，无随机数、无统计库，numpy 即可），标签按弧长居中落在峰顶平段（取峰两侧 44 个网格点为路径，切线接近水平、读起来顺），沿路径垂直偏移 −0.6 × 字高（标签在线下方，让出峰顶）；三组样本为手写常量（月消费额，单位 100 元，全文见 data/density-samples.csv，与内核证据逐值一致）。图例在量面板几何之前关掉：留着图例会占走右侧宽度、面板变窄，布局坐标会落不到最终图上；基础图用 coord_cartesian() 锁死范围，加标签不会改变面板几何。布局在 build() 里跑：浏览器与构建期用同一份度量表（ggcore.metrics.fallback.default_metrics()），同一段文字在两端量出同一个数，IR 逐字节一致。内核证据：examples/sil1209/layout_label.py 的 plot_9()（受管字体环境 render+check 通过）。"

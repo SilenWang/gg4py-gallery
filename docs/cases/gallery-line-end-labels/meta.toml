@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["aes-mapping", "aes-grouping", "colour-aes", "geom-line", "geom-point", "geom-text", "geom-segment", "coord-cartesian", "theme-void", "label-repel"]
+ci = false
+title = "Line chart with labels at end of lines: repelled series labels"
+source = "local:r-graph-gallery/web-line-chart-with-labels-at-end-of-line"
+notes = "R Graph Gallery「Line chart with labels at end of lines」复刻（https://r-graph-gallery.com/web-line-chart-with-labels-at-end-of-line.html，Cédric Scherer 的 Big Mac Index 教学）：原页用 ggrepel 的 geom_text_repel() 把国名贴在每条折线的末端——线尾标签是折线图最易读的一种标注。降级口径（T3，SIL-1248 seq 17，B3-LABEL/TEXTPATH）：标签避让走内核 ggcore.layout.label.repel_labels()——8 方向 × 24 环贪心候选 + 成对排斥松弛，确定性（无随机扰动）；ggrepel 的位置本身随迭代 / 随机扰动变化，不逐值对拍，验收是「bbox 两两不重叠 + 1 pt 余量」（内核 tests/test_layout_label.py）；原页的 ggtext element_markdown() 富文本副标题压平为纯文本标题（report §4.1 富文本压平口径），线尾标签本身即纯文本。标签锚在每条线末端右侧 0.35 个数据单位处，末端点作为障碍物让标签让开；引线（geom_segment）只为真正移开的标签画；图例在量面板几何之前关掉（线尾标签已承担说明职责，留着图例会占走右侧宽度、面板变窄）；四条序列为手写常量（2018–2023，全文见 data/series.csv，与内核证据逐值一致）。面板几何不是估的：先构建不含标签层的基础图，用 plot_layout() 拿面板的物理尺寸与含 expand 的范围，再在真实版面坐标里做避让；基础图用 coord_cartesian() 锁死范围，加标签不会改变面板几何。布局在 build() 里跑：浏览器与构建期用同一份度量表（ggcore.metrics.fallback.default_metrics()），同一段文字在两端量出同一个数，IR 逐字节一致。内核证据：examples/sil1209/layout_label.py 的 plot_17()（受管字体环境 render+check 通过）。"
