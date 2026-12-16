@@ -1,0 +1,6 @@
+family = "layout-network"
+features = ["geom-segment", "geom-point", "geom-text", "coord-fixed", "theme-void", "scale-size-identity", "scale-linewidth-identity"]
+ci = false
+title = "interactive network：交互网络图的静态首帧（FR 布局）"
+source = "local:r-graph-gallery/network-interactive"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/network-interactive.html，页面标题「Interactive network chart with R」）；原页用 networkD3::simpleNetwork() 画**交互**网络图（悬停 / 拖动节点、滚轮缩放、htmlwidgets 运行时）。gallery 是纯静态 IR 站点，没有 D3 / htmlwidgets 运行时，交互不在可交付范围——T3 降级口径（SIL-1248 report §4.1）：交互例 → 静态首帧，即力导向（FR）布局的第一帧，拖动 / 悬停 / 缩放能力降级为静态图，已在 notes 说明。数据与内核 examples/sil1209/layout_network.py 的 plot_52() 同一条（gg4py v0.1.2 上 render+check 通过）：确定性的 16 节点人物网络（《悲惨世界》人物、边权是叙事强度、Seine / ABC 两个圈层上色），与 gallery-network-layouts 同一张网络。半径口径：geom_point 的绘制直径（mm）先换算成布局单位半径再传给 network_layout(node_radius=...)，「中心距 ≥ 半径和」与「画出来两圆不重叠」同一件事。边走 geom_segment（线宽 ∝ 边权，identity 标度）、节点走 geom_point（shape 21 填充圆 + 白描边、size 走 identity 标度）、标签 geom_text 白色内嵌。T3 降级：力导向 / 应力解不唯一，节点位置不与 networkD3 / igraph 逐点对齐，几何不变量断言（不重叠 / 边端点）+ 人工视觉签收。SIL-1248 seq 52。"

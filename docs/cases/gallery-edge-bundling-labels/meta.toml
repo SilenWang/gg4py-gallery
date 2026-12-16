@@ -1,0 +1,6 @@
+family = "layout-edge"
+features = ["geom-segment", "geom-point", "geom-text", "geom-path", "coord-fixed", "theme-void", "scale-colour-identity"]
+ci = false
+title = "edge bundling：给捆绑边加标签（中点锚点 + 切线角）"
+source = "local:r-graph-gallery/311-add-labels-to-hierarchical-edge-bundling"
+notes = "R Graph Gallery #311 复刻（https://r-graph-gallery.com/311-add-labels-to-hierarchical-edge-bundling.html，页面标题「Add labels to Hierarchical Edge Bundling」）；原页是 ggraph / igraph 教学页（309 入门、310 定制之后的续篇），教学点是「给边加标签」：先算叶标签的角度 / 翻转 / 对齐，再把边标签放到连接曲线上。复刻沿用同一种输入（树 + 叶间关系）与同一条内核布局：24 个叶分 4 簇（A1–A6 … D1–D6，手工 balanced linkage、固定高度），簇内全连接（权重 1..4 轮转）、簇间每个首叶两两相连；数据无随机、确定性合成，边表与树结构逐值内联（见 data/edges.csv / data/tree_linkage.csv），与内核 examples/sil1209/layout_edge.py 的 plot_39() 同一条。T3 降级口径（SIL-1248 report §4.1）：沿曲线标签 → 文字锚点——真正的逐 glyph 沿曲线排版（textpath）未接线，这里把整段标签放在内核 ggcore.layout.edge.edge_label_anchors 的弧长比例锚点上、按该处切线角旋转。只给跨簇的 6 条边贴标签（66 条全贴会糊成一片），6 条跨簇边都在圆心附近交汇，沿弧长错开 t = 0.20 + 0.025 × 序号；标签颜色跟来源簇一致（与 gallery-edge-bundling-custom 同一套配色）。布局全部走内核 ggcore.layout.edge.edge_bundle_layout（捆绑强度默认 0.85 = D3 curveBundle 的 beta 默认）与 ggcore.layout.tree 的 circular 投影；画图只走现有 geom_segment / geom_point / geom_text / geom_path。叶标签在圆周外 6 pt、按切线方向旋转；图内标题去掉内核证据的行号前缀（「39 · 」）与 TODO 字样。捆绑曲线形状与 ggraph / igraph 不逐像素对拍，端点 / 控制点 / 弦高几何断言 + 人工视觉签收。SIL-1248 seq 39。"
