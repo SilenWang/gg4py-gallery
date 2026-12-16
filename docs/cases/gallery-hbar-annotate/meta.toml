@@ -1,0 +1,6 @@
+family = "geom-col"
+features = ["geom-col", "geom-text", "coord-flip", "fontface-bold", "theme-minimal"]
+ci = false
+title = "Horizontal barplot with R and ggplot2"
+source = "local:r-graph-gallery/web-horizontal-barplot-with-labels-the-economist"
+notes = "R Graph Gallery「Horizontal barplot with R and ggplot2」复刻（https://r-graph-gallery.com/web-horizontal-barplot-with-labels-the-economist.html）：原页用 grid / shadowtext 库画带描边阴影文字标签的横向条形图。本例复刻其主抓手——geom_col() + coord_flip() 的横向条形，8 个国家的数值标签用八向 halo 近似描边文字：8 个白色偏移 geom_text 垫底 + 实心深色字（text 节点没有 stroke 参数，不新增 IR 参数；SIL-1248 report §4.1 的 T3 降级口径，行 113 已人工签收）。8 国数值为确定性内联值（与内核证据 examples/sil1209/eq_anno.py 的 plot_113 同一条，该脚本经安装的 gg4py v0.1.2 渲染通过）。expected.svg 为站点渲染器对同一份 IR 的自产基线（ci = false，根节点 pt 尺寸与 Scene.size 一致）。"
