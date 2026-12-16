@@ -1,0 +1,6 @@
+family = "layout-tree"
+features = ["geom-segment", "geom-text", "geom-rect", "scale-colour-identity", "scale-fill-identity", "theme-void"]
+ci = false
+title = "dendrogram：聚类树状图 + 叶端簇色条（SRplot 风格）"
+source = "SRplot: plot_basic_dendrogram_plot_018_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot（微生信）dendrogram 模块复刻（https://www.bioinformatics.com.cn/plot_basic_dendrogram_plot_018_en）：矩阵数据做距离矩阵与层次聚类，矩形树状图按大类数着色，叶端一列簇色条是聚类热图的前置形态。页面不公开源码，按 demo 数据与表单参数复刻；gallery 用 SIL-1216 核验夹具的固定种子合成数据（4 组 × 6 点、二维，种子 1216），点值内联进 plot.py（浏览器不跑 RNG），见 data/points.csv。average linkage（UPGMA，numpy 实现、无并列）→ 内核 ggcore.layout.tree 的 rectangular 投影；分支按 4 个切分簇着色（子树同簇给簇色、跨簇灰色），叶端簇色条用 geom_rect + scale_fill_identity。T3 降级口径（SIL-1248 report §4.1）：不与 SRplot 页面逐值对拍，布局不变量 + 人工视觉签收。SIL-1248 seq 121，内核证据 examples/sil1209/layout_tree.py 的 plot_121()。"
