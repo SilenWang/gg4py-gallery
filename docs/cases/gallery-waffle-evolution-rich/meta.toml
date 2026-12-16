@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["geom-tile", "geom-text", "rich-text", "scale-fill-manual", "coord-fixed", "theme-void"]
+ci = false
+title = "Waffle chart for evolution: energy mix with rich text labels"
+source = "local:r-graph-gallery/web-waffle-for-time-evolution"
+notes = "R Graph Gallery「Waffle chart for evolution」复刻（https://r-graph-gallery.com/web-waffle-for-time-evolution.html）：原页是随时间演进的华夫图（大西洋飓风计数，waffle 包 + ggtext）；本例按内核证据画同一形制的单幅 10×10 华夫图（2024 能源结构）。复刻走内核证据 examples/sil1209/rich.py 的 plot_87()（SIL-1229 B3-RICH，render+check 通过）：100 格 = 10×10 的 geom_tile（计数按 Coal → Gas → Solar → Wind 顺序铺格，38 / 27 / 22 / 13，合计 100，与内核证据同值，全文见 data/counts.csv），类别注解走富文本 runs（annotate 的 rich=True：粗体类别名 + 配色、总注解带彩色 span 年份与 CO2 下标），字号显式 size.unit = pt。T3 降级口径（SIL-1248 seq 87，report §4.1）：不与 R 的 waffle 包 / ggtext 逐值对拍；原页的「随时间演进」多联画不在此例。coord_fixed() 保证格子是正方形；图幅 4 × 3 in，theme_void() 无图例，轴限 x 0–10、y 0–12.5（上方留注解带，expand = 0），与内核证据一致。富文本落字是一个 run 一个 text 节点，不扩 IR。"
