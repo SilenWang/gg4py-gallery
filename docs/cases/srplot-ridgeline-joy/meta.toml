@@ -1,0 +1,6 @@
+family = "geom-density"
+features = ["aes-mapping", "aes-grouping", "fill-aes", "stat-density", "theme-void", "scale-limits"]
+ci = false
+title = "Joyplot: six overlapping density ridges with sequential blue fills"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_ridgeline_plot_045_en"
+notes = "SRplot「ridgeline plot, joyplot」复刻（https://www.bioinformatics.com.cn/plot_basic_ridgeline_plot_045_en，页面无源码、数据由使用者粘贴）：原页用两列数据（组名、数值）画彼此重叠的密度山脊，scale 参数控制重叠程度（调 ggridges）。降级口径（T3，SIL-1248 seq 131，B1-EQ-GEOM 等价 geom 写法）：不引入 ggridges，按内核证据 examples/sil1209/eq_geoms.py 的 plot_131() 用 6 组（g1–g6）各画一条闭合到自己基线的密度多边形，spacing = 0.72 让相邻山脊强重叠（joyplot 的层叠特征），peak = 1.10，每组自己的 80 点网格，带宽 0.8 × 组内标准差（下限 0.18）的高斯核；填充为内核顺序蓝 SEQ_BLUES（#08306B → #C6DBEF 共 6 色）。样本为确定性正态分位点（statistics.NormalDist.inv_cdf，无随机数，跨平台一致），不与 SRplot 页面逐像素对拍。图幅 4 × 3 in，theme_void() 无图例，轴限 = 几何边界（expand = 0）。"
