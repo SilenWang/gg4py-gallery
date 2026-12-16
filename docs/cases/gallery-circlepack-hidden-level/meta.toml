@@ -1,0 +1,6 @@
+family = "layout-pack"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "circle packing：隐去第一层级的圆形打包图"
+source = "local:r-graph-gallery/315-hide-first-level-in-circle-packing"
+notes = "R Graph Gallery #315「Circular packing with hidden first level of hierarchy」复刻（https://r-graph-gallery.com/315-hide-first-level-in-circle-packing.html）；原页是 ggraph + flare 数据集的 edge list 圆形打包，隐藏打包所有子节点的第一层主气泡、只留叶子圆与标签；flare 数据不内联，这里用内核证据脚本的固定三层小数据（3 组 / 7 子组 / 16 叶，与 gallery-circlepack-hierarchy 同一份）做等价复刻，逐值见 data/tree.csv（label / parent / value 扁平视图，内部节点的值由叶子求和得到）。隐藏层级圆：组圆（depth 0）与子组圆（depth 1）都不画，只画叶子圆（depth ≥ 2）+ 白色根圆兜底；标签 = 叶子名（白色粗体，半径 ≥ 0.02 才标）+ 一级组名（原页口径）。布局用内核 ggcore.layout.pack.pack_hierarchy（front-chain 初排 + 排斥松弛，确定性）：叶子半径 ∝ √value、内部节点圆 = 子圆包围半径 × 1.03（padding）；每个圆离散成 72 个顶点的 geom_polygon；叶子按一级组取色；coord_fixed 锁比例；图例不画。SIL-1248 seq 93，内核证据 examples/sil1209/layout_pack.py 的 plot_93()（render+check 通过）。expected.svg 为站点渲染器自产基线（ci = false）。"
