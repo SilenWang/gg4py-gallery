@@ -1,0 +1,6 @@
+family = "layout-treemap"
+features = ["geom-rect", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "treemap：最基础的单层矩形树图（G20 GDP）"
+source = "local:r-graph-gallery/234-a-very-basic-treemap"
+notes = "R Graph Gallery #234 复刻（https://r-graph-gallery.com/234-a-very-basic-treemap.html）：treemap 包的最基础单层树状图，tile 面积与数值成正比。原页是 3 组演示数据；gallery 用内核证据的 G20 迷你数据集（国家 / 大洲 / GDP，单位：万亿美元）逐值内联，见 data/g20.csv。布局用内核 ggcore.layout.treemap.treemapify（squarified，口径对齐 R treemapify）单层划分，面积误差 ≤ 0.5%、无重叠；按大洲配色（内核证据 PALETTES[101] 同值），标签只写国家名，图例不画。T3 降级口径（SIL-1248 report §4.1）：不与 R 的 treemap 逐值对拍，布局不变量（面积比 = 数值比、无重叠、tile 在 [0,1] 内）+ 人工视觉签收。SIL-1248 seq 101，内核证据 examples/sil1209/layout_treemap.py 的 plot_101()。"

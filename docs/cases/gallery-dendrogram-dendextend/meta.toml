@@ -1,0 +1,6 @@
+family = "layout-tree"
+features = ["geom-segment", "geom-text", "scale-colour-identity", "theme-void"]
+ci = false
+title = "dendrogram：斜向聚类树（dendextend 风格分支着色）"
+source = "local:r-graph-gallery/340-custom-your-dendrogram-with-dendextend"
+notes = "R Graph Gallery #340 复刻（https://r-graph-gallery.com/340-custom-your-dendrogram-with-dendextend.html）：dendextend 定制树状图，set(\"branches_k_color\", ...) 按簇给分支与叶标签着色。gallery 不内联 mtcars，用 SIL-1216 核验夹具的固定种子合成数据（4 组 × 6 点、二维，种子 1216），点值内联进 plot.py（浏览器不跑 RNG），见 data/points.csv。average linkage（UPGMA，numpy 实现、无并列）→ 内核 ggcore.layout.tree 的 diagonal 投影（ggraph geom_edge_diagonal 的简化语义：每条边是子节点到父节点的斜线）；子树整簇同色、跨簇分支灰色，即 dendextend branches_k_color 的分支着色语义，簇数按内核证据的 4 簇口径（原页 k=3）。T3 降级口径（SIL-1248 report §4.1）：不与 R 的 hclust/dendextend 逐值对拍，布局不变量 + 人工视觉签收。SIL-1248 seq 100，内核证据 examples/sil1209/layout_tree.py 的 plot_100()。"
