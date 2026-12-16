@@ -1,0 +1,6 @@
+family = "layout-venn"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "venn：3 集合比例 Venn 图"
+source = "SRplot: plot_basic_proportional_2_or_3_venn_diagram_028_en（页面无源码，按 demo 数据与表单参数复刻）"
+notes = "SRplot 比例 Venn 图（2/3 集合）复刻（https://www.bioinformatics.com.cn/plot_basic_proportional_2_or_3_venn_diagram_028_en）：3 个集合 DESeq / RPKM / FQ，区域计数取自 SIL-1215 核验夹具（一组可实现的圆排布，面积误差 ≤ 1%），内联进 plot.py，见 data/regions.csv。布局用内核 ggcore.layout.venn.venn_layout（比例圆）；交集区域半透明叠色（alpha 0.45），区域计数与集合名用文字标注，图例不画；SRplot 页面默认配色与本例调色板不同。SIL-1248 seq 126，内核证据 examples/sil1209/layout_venn.py 的 plot_126()。"

@@ -1,0 +1,6 @@
+family = "layout-tree"
+features = ["geom-segment", "geom-text", "coord-equal", "scale-colour-identity", "theme-void"]
+ci = false
+title = "dendrogram：圆形聚类树（叶标签沿切线旋转）"
+source = "local:r-graph-gallery/339-circular-dendrogram-with-ggraph"
+notes = "R Graph Gallery #339 复刻（https://r-graph-gallery.com/339-circular-dendrogram-with-ggraph.html）；原页是 ggraph 交互教学页且数据不公开，这里做静态复刻：用 SIL-1216 核验夹具的固定种子合成数据（4 组 × 6 点、二维），点值内联进 plot.py（浏览器不跑 RNG），见 data/points.csv。average linkage（UPGMA，numpy 实现、无并列）→ 内核 ggcore.layout.tree 的 circular 投影布局；叶标签沿切线旋转，分支按 4 个切分簇着色（dendextend 风格 branch coloring）。SIL-1248 seq 99，内核证据 examples/sil1209/layout_tree.py 的 plot_99()。"
