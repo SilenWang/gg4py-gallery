@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "geom-ribbon", "geom-vline", "annotate-text", "scale-colour-manual", "scale-x-continuous", "scale-y-continuous", "theme-minimal"]
+ci = false
+title = "MeRIP-seq peak metaplot around the summit"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_merip_m6a_metaplot_013_en"
+notes = "SRplot（微生信）「MeRIP-seq (m1A, m6A, m5C) MetaPlot」复刻（https://www.bioinformatics.com.cn/plot_basic_merip_m6a_metaplot_013_en，页面无源码，按表单参数与元基因图惯例复刻）：输入至多 6 个 peak 文件（6 列 chrom / start / end / name / value / strand，默认区分正负链、头尾 1000 bp），把各 peak 富集信号按峰顶对齐聚合成 metaplot。SIL-1248 seq 162 判「缺统计节点但数据侧可预计算」：内核无 peak 聚合节点，聚合在数据侧预计算——模拟 900 个 MACS 风格 peak（种子 1288，峰宽 σ 220–620 bp、幅度对数正态、含背景噪声），以 summit 为原点在 -2000..2000 bp、100 bp 分箱上聚合出 treat（IP）/ control（Input）均值轮廓与 treat 标准误，内联在 plot.py。复刻形态：treat 均值实线 + ±SE 浅带、control 均值实线、summit 虚线参考；配色取 SRplot 常用红 / 深蓝两色。T3 降级口径（SIL-1248 report §4.1）：不与 SRplot 的 R 实现（guitar 包）逐值对拍，确定性内联数据 + 站点渲染器自产基线 + 人工视觉签收。"
