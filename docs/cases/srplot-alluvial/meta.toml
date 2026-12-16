@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Alluvial plot: 三列分类流向的冲积图"
+source = "SRplot: plot_basic_alluvial_plot_017_en（页面无源码，按冲积版式与确定性数据复刻）"
+notes = "SRplot 复刻（https://www.bioinformatics.com.cn/plot_basic_alluvial_plot_017_en，页面标题「Alluvial plot」；页面无源码）：原页教学「多列从属关系 → 冲积图」这一种输入，页面示例是 ceRNA 的 circRNA–miRNA–mRNA 三列网络。复刻沿用同一种三列加权流向版式，数据换成 R datasets::Titanic 的 16 个组合（Class 4 类 × Sex 2 类 × Survived 2 类，总人数 2201；与内核 examples/sil1209/sankey.py 的 plot_120 同一条）。输入是 16 行「Class / Sex / Survived / n」列式表，权重列 n 驱动节点高度与流量带粗细；布局在 ggcore.layout.sankey.alluvial_layout（order='input' 锁定列内次序），布局 x 铺 [-0.30, 1.18]、x 标度再外扩到 [-0.42, 1.30] 留两侧标签槽：首列标签放节点左缘外、末列放右缘外、中间列类别名内嵌进节点（白色粗体），列名 Class / Sex / Survived 放各列中心、画布下沿 y=0.033。只走现有 geom_polygon / geom_rect / geom_text，8 个节点按「列名#类别」上色。T3 降级：冲积节点 y 坐标与 SRplot / R 不逐点对齐（分层与排序算法不同），几何断言 + 人工视觉签收（SIL-1248 report §4.1）；原页的 ceRNA 语义属数据侧，任意三列网络都可进同一布局，本复刻用 Titanic 演示同一版式。SIL-1248 seq 120。"

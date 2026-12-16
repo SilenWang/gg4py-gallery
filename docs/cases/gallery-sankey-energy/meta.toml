@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Sankey diagram: 能源消费的四级流向"
+source = "local:r-graph-gallery/323-sankey-diagram-with-the-networkd3-library"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/323-sankey-diagram-with-the-networkd3-library.html，页面标题「Sankey Diagram for energy consumption」）；原页是 networkD3 的交互桑基图（可拖动节点、悬停看流量），教学点是「source / target / value 三列连接数据框 → 桑基图」这一种输入。复刻沿用同一种输入与四级流向版式：煤 / 油 / 气 / 核 / 水 5 种来源 → 电力 / 炼化 / 直烧 3 种载体 → 工业 / 交通 / 住宅 / 商用 4 个部门 → 过程 / 出行 / 建筑 3 种终端，24 条连接共 320 单位、级级平衡（数据与内核 examples/sil1209/sankey.py 的 plot_42 同一条）。布局在 ggcore.layout.sankey（最长路径分层 + 重心排序 + 流量带贝塞尔离散），只走现有 geom_polygon / geom_rect / geom_text；15 个节点全部中心内嵌白色粗体字（四级版式各列都不贴画布边缘，没有行 40 三段版式「末列白字越界到白页」的问题，故不需要外置标签槽）。原页的拖动 / 悬停高亮交互不实现（静态站）。T3 降级：桑基节点 y 坐标与 R / networkD3 不逐点对齐（分层与排序算法不同），几何断言 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 42。"
