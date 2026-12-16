@@ -1,0 +1,6 @@
+family = "layout-pairs"
+features = ["geom-rect", "geom-text", "geom-polygon", "scale-fill-identity", "coord-fixed", "theme-void"]
+ci = false
+title = "Correlogram: 6-variable corrgram-style matrix (shaded + pies)"
+source = "local:r-graph-gallery/115-study-correlations-with-a-correlogram"
+notes = "R Graph Gallery #115「Correlogram with the corrgram library」复刻（https://r-graph-gallery.com/115-study-correlations-with-a-correlogram.html），第一个示例 corrgram(mtcars, order=TRUE, lower.panel=panel.shade, upper.panel=panel.pie, text.panel=panel.txt)。数据侧预计算（SIL-1196 判定「缺统计节点但数据侧可预计算」，内核不需新能力；SIL-1248 证据 spotcheck_29.py 代表行 159 实跑通过、0.1.2 注册表无删除无回归）：Pearson 相关矩阵与 PCA 排序全部 numpy 预算，order=TRUE 的角序按 corrgram 源码（Friendly 2002 eqn 1）——相关矩阵特征分解前两主成分向量，alpha=atan(e2/e1)（e1≤0 加 π）升序排变量。下三角 panel.shade：geom_rect 实心上色，色板为 corrgram 默认 colorRampPalette(red>salmon>white>royalblue>navy) 折 14 档（Python 按 RGB 线性插值复算），分箱按 cut(-1..1) 14 箱口径，scale_fill_identity 直通，格子 lightgray 描边（box(col='lightgray')）。对角 panel.txt：geom_text 变量名居中。上三角 panel.pie：60 段圆 outline（geom_polygon fill=None，gray40）+ 扇形（起始角 π/2、张角 2π·r 带符号，|r|<1/120 不画，与 corrgram numseg>0 判断一致），扇形填色同 14 档色板。数据为 6 变量合成 mtcars 式数据（固定种子 1219，与姊妹 case gallery-correlogram-pairs 同一生成器）。T3 降级：panel.shade 的白色斜纹填充（density=5、angle=45/135）不绘制，保留实心色区分（红负蓝正色相已承载符号信息）；原页 mtcars 11 变量与 PCA 角序的像素级结果无跨语言等价；圆/扇形按 corrgram 源码 60 段折线离散。"

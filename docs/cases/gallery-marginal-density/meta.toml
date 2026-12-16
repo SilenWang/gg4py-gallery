@@ -1,0 +1,6 @@
+family = "annotation"
+features = ["geom-point", "stat-density", "stat-bin", "coord-flip", "wrap-plots", "theme-minimal", "theme-void", "gtable"]
+ci = false
+title = "Marginal distribution with ggplot2 and ggExtra"
+source = "local:r-graph-gallery/277-marginal-histogram-for-ggplot2"
+notes = "R Graph Gallery #277「Marginal distribution with ggplot2 and ggExtra」复刻（https://r-graph-gallery.com/277-marginal-histogram-for-ggplot2.html）；原页用 ggExtra::ggMarginal(p, type='density') 给散点加上/右两边际密度。ggMarginal 无内核等价物，用 patchwork 组合等价实现：主图散点（theme_minimal）+ 顶部 geom_density + 右侧 geom_histogram（coord_flip 横排；geom_density 的 coord_flip 在本仓会缺对侧位置列）。数据：原页 mtcars（wt×mpg、按 cyl 分色）无跨语言等价，改用内核证据脚本的 40 个取模公式点（x=20+(i*7)%60、y=18+(i*13)%52，R/Python 逐元素相同，见内核 docs/cases/sil1209-anno-marginal-density）；T3 降级：散点单色不分 cyl（数据无分组列，等价标注既定口径，人工签收见 SIL-1248 report §4.1）。组合槽位宽度比 5:1、高度比 1:4（ggMarginal size=5 口径），全部面板 plot.margin 归零。B1-EQ-ANNO 等价标注（SIL-1212 行 8）；SIL-1248 证据 eq_anno.py plot_8() 实跑通过。"
