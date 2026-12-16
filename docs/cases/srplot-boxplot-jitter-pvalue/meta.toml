@@ -1,0 +1,7 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "geom-jitter", "annotate-signif", "scale-fill-manual", "scale-x-continuous", "theme-minimal"]
+ci = false
+title = "Box plot with jitter and p-value (SRplot ggpubr style)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_ggpubr_box_plot_123_en"
+data = "页面 demo（123_sample_data_en.xlsx：TCGA LUAD TP53 expression × high/low risk，371 样本），逐值内联在 plot.py（risk/value 两列，样本 id 不参与绘图）"
+notes = "SRplot「box plot with jetter and p-value」复刻（https://www.bioinformatics.com.cn/plot_basic_ggpubr_box_plot_123_en，页面无源码，按 ggpubr ggboxplot 形态与页面 demo 数据复刻）：箱线图（内核 geom_boxplot 自算统计量）+ 抖动散点（position_jitter(width=0.12, height=0, seed=123) 钉住偏移，IR 确定性）+ 组间显著性括号。p 值为数据侧预计算并硬编码：Wilcoxon 秩和检验（Mann–Whitney U，正态近似 + 结校正，双侧）p = 0.0019 → 文案 **（p<0.01，对应页面 significance 档）；内核无统计检测节点（SIL-1196 判定「缺统计节点但数据侧可预计算」），括号走 annotate_signif() 等价标注（3 段 segment + 1 个 text）。ggpubr 主题 / 字体与 notch / 多种检验方法选项不复刻，填色为 ggpubr 默认调色板前两色（high #0FCFC0 / low #055299），theme_minimal；不与 R 原页逐像素对拍，人工视觉签收（SIL-1248 seq 181，T3）。"
