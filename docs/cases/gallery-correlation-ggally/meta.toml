@@ -1,0 +1,6 @@
+family = "layout-pairs"
+features = ["geom-tile", "geom-text", "layout-pairs", "coord-fixed", "scale-fill-gradient2", "scale-discrete", "theme-minimal"]
+ci = false
+title = "Correlation matrix in ggcorr style"
+source = "local:r-graph-gallery/199-correlation-matrix-with-ggally"
+notes = "R Graph Gallery「Correlation matrix with ggally」页（199-correlation-matrix-with-ggally）的 ggcorr() 相关矩阵一节复刻：n×n 瓦片矩阵铺 Pearson 相关、格内标系数（2 位小数），配色按 ggcorr 默认（low #3B9AB2 / mid #EEEEEE / high #F21A00、midpoint 0、limits -1..1）。SIL-1248 seq 160 判「缺统计节点但数据侧可预计算」：相关矩阵在数据侧预计算（96 个合成观测、固定种子 1288，模拟 mtcars 直觉相关结构；变量名沿用 mtcars）后内联在 plot.py 的 CORR，内核只画瓦片与文字。T3 降级口径（SIL-1248 report §4.1）：只复刻 ggcorr 相关矩阵；页面的 ggpairs 散点矩阵 / Split by group 分组 / upper/lower 换图型不复刻（散点矩阵另见 gallery-correlogram-pairs）。行序自上而下、列序自左而右与变量表一致，对角线恒为 1。"

@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "geom-segment", "aes-grouping", "scale-colour-hue", "scale-x-continuous", "theme-grey"]
+ci = false
+title = "Parallel coordinates chart for the iris data"
+source = "local:r-graph-gallery/parallel-plot-ggally"
+notes = "R Graph Gallery「Parallel coordinates chart with ggally」页（parallel-plot-ggally）的 basic 例复刻：ggparcoord(iris, columns = 1:4, groupColumn = 5)——4 个数值变量各占一条纵轴，150 个观测各一条折线，按 Species 着色。SIL-1248 seq 161 判「缺统计节点但数据侧可预计算」：内核无平行坐标节点，缩放在数据侧预计算——每变量 z 标准化（ggparcoord 默认 scale = \"std\"），长表按「观测 × 轴」展开，x 轴 1..4 摆变量名；着色走 ggplot2 默认 hue 离散色板（gg4py hue_pal 与 R 逐字节一致）。iris 150 行公开数据内联在 plot.py（seaborn-data 镜像，列名改回 R 风格）。T3 降级口径（SIL-1248 report §4.1）：只复刻 basic 例静态折线 + 纵轴（geom_segment 画出）；viridis 配色 / showPoints / 高亮组 / 四种 scale 对比与纵轴小刻度记号不复刻。"
