@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-point", "geom-segment", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Circular chart: 8 扇区圆环散点与外置主/次刻度"
+source = "local:r-graph-gallery/224-basic-circular-plot"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/224-basic-circular-plot.html，页面标题「Introduction to the circlize package」）；改编内核 examples/sil1209/layout_chord.py::plot_29（B3-CHORD 环状/弦图布局，SIL-1222；SIL-1248 判定 render+check 通过、10 例落盘）。原页三步建环：circos.initialize（factor + x）→ trackPlotRegion + circos.axis() → trackPoints(col = \"blue\", cex = 0.5)；8 扇区 a–h 的 sample(letters[1:8], 1000) 随机归属无跨语言等价，改用 default_rng(1229) 的确定性数据（每扇区 125 点，x 正态 / y 均匀，与内核 _tracks(1229) 逐值一致），扇区弧长 ∝ x 抽样范围、1° 缝；轨道高 0.4、白底灰边（circlize track 默认样式）；circos.axis() 对应 circular_axis(major = 3, minor = 1) 外置刻度与 1.7 pt 标签；点 colour #4C78A8 对应原页 blue、size 0.45 对应 cex 0.5。布局在 ggcore.layout.chord，只走现有 geom，不新增 geom、不改 IR / 渲染器。T3 降级口径：无 circlize 逐值对拍（T2 只覆盖行 27/28/34/36 的弦图）；扇区角由公式算出（构造性精确），轨道 / 点位置按几何断言 + 人工视觉签收（SIL-1248 report §4.1）。"

@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-point", "geom-segment", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Circular chart: 加高轨道、浅紫背景与外置刻度次刻度定制"
+source = "local:r-graph-gallery/225-circular-plot-custom-a-track"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/225-circular-plot-custom-a-track.html，页面标题「Circular chart customization for the circlize R package」）；改编内核 examples/sil1209/layout_chord.py::plot_30（B3-CHORD 环状/弦图布局，SIL-1222；SIL-1248 判定 render+check 通过、10 例落盘）。原页在 #224 基础例上做三处定制：par(bg = rgb(0.4, 0.1, 0.7, 0.05)) 浅紫背景（复刻取内核值 #F1E8F7，plot/panel.background 同色）、circos.par(\"track.height\" = 0.6) 轨道加高（复刻取内核值 0.55）、circos.axis(minor.ticks = 4, direction = \"outside\", major.tick.percentage = 0.1) 外置刻度 + 每档 4 个次刻度（对应 circular_axis(major = 3, minor = 4, length = 0.03, minor_length = 0.014)）；点 colour #69B3A2 与原页 col = \"#69b3a2\" 逐值一致、size 0.45 对应 cex 0.5。数据与 #224 例同源：default_rng(1229) 确定性抽样（8 扇区 a–h × 125 点，x 正态 / y 均匀，与内核 _tracks(1229) 逐值一致）。布局在 ggcore.layout.chord，只走现有 geom，不新增 geom、不改 IR / 渲染器。T3 降级口径：无 circlize 逐值对拍（T2 只覆盖行 27/28/34/36 的弦图）；扇区角由公式算出（构造性精确），轨道 / 点位置按几何断言 + 人工视觉签收（SIL-1248 report §4.1）；原页的起始角 / 边距等其余 par 定制不在本例范围。"
