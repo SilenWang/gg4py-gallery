@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-segment", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Chord diagram: 6 国移民矩阵与 60% 分位流量筛选"
+source = "local:r-graph-gallery/122-a-circular-plot-with-the-circlize-package"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/122-a-circular-plot-with-the-circlize-package.html，页面标题「Advanced chord diagram with R and circlize」，circlize 例出自 stackoverflow 的 Jazzuro）；改编内核 examples/sil1209/layout_chord.py::plot_27（B3-CHORD 环状/弦图布局，SIL-1222；SIL-1248 判定 render+check 通过、10 例落盘）。移民矩阵与 R 原文逐值一致（单位 1e4）；原页 subset(m > quantile(m, 0.6)) 是严格大于，内核 reduce 是「≥」，阈值用 np.nextafter 抬到分位值下一个浮点数，保留 14 条流量；白色底板（入向半区留白 + 整圈白线）与逐扇区刻度走 circular_rect / circular_axis。布局在 ggcore.layout.chord，只走现有 geom，不新增 geom、不改 IR / 渲染器。T3 降级：ribbon 贝塞尔形状不与 circlize 逐点数值对拍（几何断言 + 人工视觉签收，SIL-1248 report §4.1）；原页交互高亮不在静态站实现。"

@@ -1,0 +1,6 @@
+family = "annotation"
+features = ["geom-line", "annotation-text", "theme-minimal"]
+ci = false
+title = "Line highlight: 灰底线中条件高亮一条并直接标注"
+source = "local:r-graph-gallery/354-highlight-specific-elements-in-line-chart"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/354-highlight-specific-elements-in-line-chart.html，页面标题「Highlight specific elements in a line chart」，原页用 gghighlight 包）；改编内核 examples/sil1209/eq_anno.py::plot_18（SIL-1212 行 18，T1 档；SIL-1248 审计补入 recommendations 的缺行）。gghighlight 不在内核，按 B1-EQ-ANNO 等价写法降级：12 条灰底线（default_rng(18) 固定种子合成数据）+ 1 条红色高亮线（独立 data、inherit_aes = FALSE）+ annotate(text/segment) 直接标注与指向线。数据全部内联，重跑逐字节一致。"
