@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["aes-mapping", "coord-cartesian", "scale-colour-manual", "theme-void", "label-repel"]
+ci = false
+title = "Parallel coordinates chart: six car models across five normalized axes"
+source = "local:r-graph-gallery/web-lemurs-parallel-plot"
+notes = "R Graph Gallery「Parallel coordinates chart with ggplot2」复刻（https://r-graph-gallery.com/web-lemurs-parallel-plot.html）；原页用 ggrepel 在 2 轴（性别）的狐猴最大年龄平行坐标图上以 geom_text_repel() 自动摆放物种标签，并叠加自定义字体 / 背景色 / 尺寸图例。降级口径（T3，SIL-1248 seq 110，B3-LABEL/TEXTPATH）：本例复刻内核证据 examples/sil1209/layout_label.py 的 plot_110()（render+check 通过，受管字体环境）——5 根轴（price / mpg / cyl / hp / wt）各按 [min, max] 归一化到 [0, 1]，geom_line / geom_point 按车型连线，geom_segment 画轴线，右端车型标签走内核 ggcore.layout.label.repel_labels() 避让（8 方向 × 24 环贪心 + 成对排斥松弛，确定性；ggrepel 位置随迭代 / 随机扰动变化，不逐值对拍，验收是 bbox 两两不重叠 + 1 pt 余量）；面板几何先构建不含标签层的基础图、用 plot_layout() 取真实面板尺寸与含 expand 范围，coord_cartesian 锁死范围，加标签不改变面板几何；引线只为真正移开的标签画。原页的狐猴数据、自定义字体与背景不复刻：数据换成内核证据的 6 车 × 5 轴（与证据逐值一致），主题 theme_void 并隐藏图例。布局在 build() 里跑，浏览器与构建期同一份度量表，IR 逐字节一致。"
