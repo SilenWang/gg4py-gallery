@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["aes-mapping", "fill-aes", "scale-fill-manual", "geom-text", "facet-wrap", "coord-flip", "annotate"]
+ci = false
+title = "Energy mix waffle: 2005 与 2025 两年并排"
+source = "local:r-graph-gallery/web-waffle-chart-for-evolution-of-energy-mix"
+notes = "R Graph Gallery「Waffle chart for evolution of energy mix」复刻（https://r-graph-gallery.com/web-waffle-chart-for-evolution-of-energy-mix.html）：原页用 waffle 包画法国一次能源结构随年份的占比变化，标签是彩色富文本。按 SIL-1248 seq 85 与内核 B1-EQ-ANNO 等价标注写法（SIL-1212，内核 examples/sil1209/eq_anno.py 的 plot_85）复刻：核心 geom_tile + geom_text + facet_wrap，不新增 geom。T3 降级（已人工签收，report §4.1）：富文本标签压平为同色粗体单字（每格写能源类首字母 C/G/N/H/W/S，白色粗体 geom_text size 2.2），markdown 的 **bold** / span 颜色不解析；原页 1960–2020 多年演变沿用内核证据的两年并排口径（2005 vs 2025，facet_wrap(year, ncol = 2) + coord_flip），份额为合成数据（2005：Coal 40 / Gas 24 / Nuclear 11 / Hydro 9 / Wind 11 / Solar 5；2025：Coal 18 / Gas 22 / Nuclear 9 / Hydro 8 / Wind 27 / Solar 16，各年合计 100），不声称是真实统计。200 个格子的 row / col / source / initial 列是内核最大余数展开（份额 × 100 先 floor、余数降序补齐；按行从上到下、每行从左到右）逐值内联；tile 白描边 0.5；theme_minimal(base_size = 9) 去网格/轴文字/刻度，strip 加粗无底色。内核侧 T3 档经 eq_anno.py 实跑渲染通过；gallery 侧按批次口径用站点渲染器自产基线（ci = false）。"

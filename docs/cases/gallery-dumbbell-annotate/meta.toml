@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["aes-mapping", "colour-aes", "geom-segment", "geom-point", "annotate", "scale-colour-manual", "theme-minimal"]
+ci = false
+title = "Dumbbell chart with annotations: 六国预期寿命 2000→2020"
+source = "local:r-graph-gallery/web-dumbell-chart"
+notes = "R Graph Gallery「Dumbell chart with custom annotations」复刻（https://r-graph-gallery.com/web-dumbell-chart.html）：原页复刻 Cédric Scherer 的德甲球队哑铃图（annotations + 配色主题）。按 SIL-1248 seq 112 与内核 B1-EQ-ANNO 等价标注写法（SIL-1212，内核 examples/sil1209/eq_anno.py 的 plot_112）复刻：geom_segment 连线 + geom_point 两端点 + annotate(text) 直接标注，不新增 geom。T3 降级（已人工签收，report §4.1）：原页粗体 + 彩色 span 混排的富文本压平为单一字重 / 单一颜色的 annotate 文本（右对齐轴说明「life expectancy at birth (years)」，x = 91、y = 5.2、hjust = 1）。数据是内核证据的合成两期对比（6 国预期寿命：Norway 78.9→82.9 / Japan 84.6→84.8 / Brazil 71.7→75.9 / India 62.5→70.2 / Nigeria 46.1→54.7 / Germany 78.7→81.2），不声称是真实统计；原页德甲球队数据不在本次复刻范围。灰线 #9AA0A6 / 1.1 连 2000（蓝 #3B6FB6）与 2020（红 #C44E52）两点，点 size 3.2；theme_minimal(base_size = 10)；图幅 7 × 4.6 in。内核侧 T3 档经 eq_anno.py 实跑渲染通过；gallery 侧按批次口径用站点渲染器自产基线（ci = false）。"
