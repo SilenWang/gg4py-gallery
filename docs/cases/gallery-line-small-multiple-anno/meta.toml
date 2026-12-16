@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "geom-point", "facet-wrap", "aes-grouping", "annotate", "scale-colour-manual", "theme-minimal"]
+ci = false
+title = "Grouped line chart with small multiple"
+source = "local:r-graph-gallery/web-grouped-line-chart-small-multiple"
+notes = "R Graph Gallery「Grouped line chart with small multiple」复刻（https://r-graph-gallery.com/web-grouped-line-chart-small-multiple.html）：原页用 patchwork / ggtext 画小多图分组折线并用富文本标签做说明。本例复刻其主结构——facet_wrap(\"group\", ncol=3) 小多图，每组一条 geom_line() + geom_point() 按 group 着色，annotate(\"text\") 加「peak season」标注；原页的富文本标签压平为单一字重 / 单一颜色的标注文字（markdown 不解析，SIL-1248 report §4.1 的 T3 降级口径，行 115 已人工签收）。3 组 × 12 个月的合成数据为固定种子 numpy default_rng(115) 的逐值内联（与内核证据 examples/sil1209/eq_anno.py 的 _faceted_lines_data() 同一条，plot_115 经安装的 gg4py v0.1.2 渲染通过）。expected.svg 为站点渲染器对同一份 IR 的自产基线（ci = false，根节点 pt 尺寸与 Scene.size 一致）。"

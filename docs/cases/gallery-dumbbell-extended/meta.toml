@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-segment", "geom-point", "geom-text", "aes-grouping", "scale-colour-manual", "theme-minimal"]
+ci = false
+title = "Extended Dumbbell Plot in R with ggplot2"
+source = "local:r-graph-gallery/web-extended-dumbbell-plot-ggplot2"
+notes = "R Graph Gallery「Extended Dumbbell Plot in R with ggplot2」复刻（https://r-graph-gallery.com/web-extended-dumbbell-plot-ggplot2.html）：原页用 ggplot2 画扩展哑铃图，说明文字走富文本 / markdown 标签（ggtext）。本例复刻其主结构——geom_segment() 连接段（x0 → x1）、geom_point() 两期点按 when 着色（2000 浅蓝灰 / 2020 红）、右端 geom_text() 标变化量 +x.x；原页的富文本标签压平为单一字重 / 单一颜色的 geom_text（markdown 不解析，SIL-1248 report §4.1 的 T3 降级口径，行 114 已人工签收）。6 国两期数值为确定性内联值（与内核证据 examples/sil1209/eq_anno.py 的 _dumbbell_data() 同一条，plot_114 经安装的 gg4py v0.1.2 渲染通过）。expected.svg 为站点渲染器对同一份 IR 的自产基线（ci = false，根节点 pt 尺寸与 Scene.size 一致）。"
