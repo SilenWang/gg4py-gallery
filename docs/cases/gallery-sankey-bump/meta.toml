@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Sankey bump chart: 2017–2021 的队伍名次变化"
+source = "local:r-graph-gallery/web-sankey-diagram-with-highlight"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/web-sankey-diagram-with-highlight.html，页面标题「Sankey Bump Chart in R with ggplot2 and ggsankey」）；原页用 ggsankey 的 geom_sankey_bump() 画暑期电影类型的年代分布并高亮三个最常见类型。复刻沿用同一种「名次随时间变化」的 bump 版式：Alpha–Zeta 六支队伍 2017–2021 五年的名次（1 = 最好），每一列一个完整排列（数据与内核 examples/sil1209/sankey.py 的 plot_44 同一条）。输入是 24 条同队跨年连接（6 队 × 4 个跨年段，每段 1 单位），节点名带年份（Alpha@2017），layers 把节点钉到对应年份列、order='input' 锁定列内名次；布局在 ggcore.layout.sankey.sankey_layout（节点宽 0.05、列内缝 0.012，y 铺 [0, 0.94] 顶部留年份标签槽，年份标签放 y=0.972）。只走现有 geom_polygon / geom_rect / geom_text，同一队伍跨年同色形成 bump 的「线条」。原页的悬停高亮交互不实现（静态站）。T3 降级：① 名次排布与 R / ggsankey 不逐点对齐（布局算法不同），几何断言 + 人工视觉签收（SIL-1248 report §4.1）；② 节点标签是深色粗体字叠在流量带上，描边按八向 halo 口径近似（8 个白色 text 垫底 + 1 个实心字，做法同内核 examples/sil1209/eq_anno.py 的 plot_113；IR 的 text 节点没有 stroke 字段）；③ 原页的 genre 高亮 / 计数标签属数据侧扩展，不在本复刻范围。SIL-1248 seq 44。"
