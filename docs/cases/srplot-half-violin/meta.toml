@@ -1,0 +1,6 @@
+family = "geom-violin"
+features = ["aes-mapping", "aes-grouping", "fill-aes", "scale-fill-manual", "scale-limits", "theme-void"]
+ci = false
+title = "小提琴图：半小提琴（右半密度 + 中轴箱线）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_half_violin_plot_097_en"
+notes = "SRplot「half violin」复刻（https://www.bioinformatics.com.cn/plot_basic_half_violin_plot_097_en，页面无源码、数据由使用者粘贴；SRplot 的 half violin 是左右两半各画一个数据集）：按 SIL-1248 seq 144 与内核 B1-EQ-GEOM 等价 geom 写法（SIL-1211），只用核心 geom_polygon / geom_rect / geom_segment，不新增 geom。数据是内核证据的确定性正态分位点样本（statistics.NormalDist.inv_cdf，无随机数）：3 组 A/B/C 各 30 个，(μ, σ) = (4.4, 0.80) / (5.8, 0.95) / (7.0, 0.70)，不声称是真实统计；几何列（右半密度多边形 3×128 顶点、IQR 白底箱线矩形、须/中位线/两端帽）是内核 examples/sil1209/eq_geoms.py 的 _half_violin_layers 显式输出，逐值内联进 plot.py，与内核 docs/cases/sil1209-eq-half-violin 同源。镜像密度只画右半：高斯核、带宽 max(0.16, 0.55 × pstdev)、按组自身峰值归一，flat 边落在组中心线；箱线落在组中心轴上，分位数按 R quantile(type = 7) 线性插值。颜色取内核证据调色板前三色 #4C78A8 / #F58518 / #54A24B。图幅 4 × 3 in，theme_void() 无图例，轴限 = 几何边界（expand = 0）。内核侧为 T1（svglite 参考像素对拍通过，见内核 docs/notes/sil1209-examples.md）；gallery 侧按批次口径用站点渲染器自产基线（ci = false）。"
