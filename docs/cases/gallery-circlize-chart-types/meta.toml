@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-point", "geom-path", "geom-segment", "geom-text", "coord-fixed", "theme-void", "circular-axis"]
+ci = false
+title = "Circular chart types: scatter / line / vertical ablines / histogram in one figure"
+source = "local:r-graph-gallery/226-plot-types-for-circular-plot"
+notes = "R Graph Gallery「Available circular chart types with circlize」复刻（https://r-graph-gallery.com/226-plot-types-for-circular-plot.html）；原页用 circlize 在同一份 8 扇区数据上画 Circular scatterplot / Circular line chart / Vertical ablines / Circular histogram 四联图。gallery 复刻沿用 2×2 版式，数据换成内核 examples/sil1209/layout_chord.py 的 plot_31 同一条确定性合成数据（default_rng(1231)，800 点、8 扇区），布局走 ggcore.layout.chord 的 circular_layout / circular_points / circular_rect / circular_axis，画图只走现有 geom_polygon / geom_point / geom_path / geom_segment / geom_text。组合走 {\"gtable\": …} 契约（wrap_plots 的 Patchwork 折成 gtable，与 gallery-network-layouts 同一路径）。T3 降级：circlize 的轨道 / 刻度 / 配色不逐点数值对拍，只做布局断言 + 站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。"
