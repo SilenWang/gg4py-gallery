@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["geom-tile", "scale-fill-gradientn", "coord-fixed"]
+ci = false
+title = "LD heatmap: 15 个 SNP 的连锁不平衡矩阵"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_LDheatmap_plot_094_en"
+notes = "SRplot 094 连锁不平衡（LD）热图复刻（页面无源码，输入是基因型矩阵，页面据此计算 SNP 间 LD 再画热图）。数据侧预计算：取页面 demo 的 15 个 SNP × 60 个体基因型，把每个 SNP 编码为等位基因剂量（两个等位基因索引之和，NA 记缺失），逐对算 Pearson 相关并平方得 r²（对角线恒为 1），内联算好的 15×15 矩阵；geom_tile + scale_fill_gradientn 着色，色带按 LD 热图惯例取低→中→高三档（YlOrRd 风格：浅黄 #FFFFCC → 橙 #FD8D3C → 深红 #BD0026），色标 0–1，coord_fixed 正方形单元格，白色细网格线，SNP 名（rs 号）旋转 90° 防重叠。行序与页面一致：第一个 SNP 在最上方。"

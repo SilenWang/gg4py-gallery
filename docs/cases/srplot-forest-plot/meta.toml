@@ -1,0 +1,6 @@
+family = "geom-errorbar"
+features = ["geom-errorbarh", "geom-point", "scale-colour-manual", "scale-x-log10"]
+ci = false
+title = "Forest plot: 荟萃分析的效应量与 95% 置信区间"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_forest_plot_099_en"
+notes = "SRplot 099 森林图复刻（页面无源码，按页面 demo 的五列数据：基因 / HR / 95% CI 下限 / 上限 / Pvalue 还原）。每行一个基因，geom_errorbarh 画 HR 的 95% CI 水平线段（两端小帽），geom_point 画 HR 点估计，geom_vline 在 HR = 1 处画竖直无效应线。HR 是比值，横轴取 log10 刻度（scale_x_log10，森林图惯例，使 CI 在对数轴上关于 HR 对称）。颜色按 SRplot 四档（p<0.05 且 HR>1 / p<0.05 且 HR<1 / p>0.05 且 HR>1 / p>0.05 且 HR<1），取 NPG 风格红/蓝/灰蓝/灰绿；demo 的 15 个基因 P 值均 < 0.05，故实际出现「显著且 HR>1」「显著且 HR<1」两档。降级口径（T3）：页面左侧的 HR/P 值文字表格是可选排版，这里从简不画（y 轴已是基因名）。第一个基因在最上方。"
