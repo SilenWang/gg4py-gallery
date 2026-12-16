@@ -1,0 +1,6 @@
+family = "geom-bump"
+features = ["geom-bump", "geom-point", "geom-text", "scale-colour-manual", "scale-x-continuous", "scale-y-reverse", "theme-minimal"]
+ci = false
+title = "bump：高亮凹凸图（突出 Alpha 与 Delta）"
+source = "local:r-graph-gallery/web-bump-plot-with-highlights"
+notes = "R Graph Gallery「Bump plot with highlights」复刻（https://r-graph-gallery.com/web-bump-plot-with-highlights.html）；原页教学点是「凹凸图里如何高亮特定的线，避免面条图」。这里按内核证据脚本的口径做名次版：6 支队伍 2019–2023 五个赛季的名次（1 = 第一），6 条底线用浅灰（#CFCFCF，图例不显示），只把 Alpha / Delta 高亮成粗线 + 名次节点 + 线末队伍名（hjust=0）；scale_colour_manual 用 limits 把图例限制在两个高亮队伍。geom 用内核 v0.1.2 新增的 geom_bump（SIL-1221，logistic 平滑连线）+ geom_point + geom_text；y 轴反转，x 轴只在五个年份出刻度、右边界扩到 2024.3 给标签留位。数据逐值内联，见 data/ranks.csv。SIL-1248 seq 109，内核证据 examples/sil1209/geom_1221.py 的 plot_109()（render+check 通过，8 例：bump/circle/pie/likert）。"

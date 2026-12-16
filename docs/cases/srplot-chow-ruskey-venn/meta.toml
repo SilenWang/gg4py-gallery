@@ -1,0 +1,6 @@
+family = "layout-venn"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Chow-Ruskey：4 集合矩形划分 Venn 图"
+source = "SRplot: plot_basic_multi_type_venn_diagram_103_en（ChowRuskey venn diagram 段落，页面无源码，按示例数据与内核证据复刻）"
+notes = "SRplot「ChowRuskey venn diagram」复刻（https://www.bioinformatics.com.cn/plot_basic_multi_type_venn_diagram_103_en，页面无源码，按示例数据与内核证据复刻）：原页教学点是「集合超过 3 个时圆形 Venn 画不下全部交集，改用矩形划分展示每个交集」。复刻沿用同一种输入形状，用内核证据的 4 集合确定性数据（DESeq / RPKM / FQ / TC，15 个非空交集，空交集不画）：区域计数逐值内联进 plot.py（掩码 bit0=DESeq … bit3=TC，LSB 在前），见 data/regions.csv。布局用内核 ggcore.layout.venn.chow_ruskey_layout（从整块正方形按位递归二分、面积严格正比计数、固定顺序无随机数），画图只走现有 geom_polygon / geom_text，区域标签为 A&B 形式、计数写在区域中心、图例在右侧列出区域名。T3 降级：SRplot 的矩形沿嵌套环排布，与本例的按位切分排布不同，只承诺区域面积与标签、不承诺排布与集合轮廓；几何 / 计数断言 + 站点渲染器基线 + 人工视觉签收（SIL-1248 report §4.1）。SIL-1248 seq 147，内核证据 examples/sil1209/layout_venn.py 的 plot_147()（render+check 通过，5 例）。"
