@@ -1,0 +1,6 @@
+family = "layout-pack"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "circle packing：可缩放圆形打包图的静态首帧"
+source = "local:r-graph-gallery/338-interactive-circle-packing-with-circlepacker"
+notes = "R Graph Gallery #338「Zoomable circle packing with R and circlePacker」复刻（https://r-graph-gallery.com/338-interactive-circle-packing-with-circlepacker.html）；原页是 circlepackeR 包的交互式 zoomable circle packing：点击一个组、平滑缩放展开它背后的子组。降级口径（交互例 → 静态首帧）：gallery 是纯静态站，不复刻缩放交互，取交互的初始帧——整棵树未缩放到任何子组时的状态，只画最外两层（组圆 depth 0 + 子组圆 depth 1，叶子 depth ≥ 2 隐藏），白色根圆兜底，两层圆上半径 ≥ 0.03 的标名字（#333333 粗体）。数据与 gallery-circlepack-hierarchy 同一份三层小数据（3 组 / 7 子组 / 16 叶；原页 flare 层级不内联），逐值见 data/tree.csv（label / parent / value 扁平视图，内部节点的值由叶子求和得到）。布局用内核 ggcore.layout.pack.pack_hierarchy（front-chain 初排 + 排斥松弛，确定性）：叶子半径 ∝ √value、内部节点圆 = 子圆包围半径 × 1.03（padding）；每个圆离散成 72 个顶点的 geom_polygon，父圆先画、子圆盖在上面；组浅灰 / 子组灰按层着色；coord_fixed 锁比例；图例不画。SIL-1248 seq 94，内核证据 examples/sil1209/layout_pack.py 的 plot_94()（render+check 通过，行 94 即 zoomable 静态首帧）。expected.svg 为站点渲染器自产基线（ci = false）。"

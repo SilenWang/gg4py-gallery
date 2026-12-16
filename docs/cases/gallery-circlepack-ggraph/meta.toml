@@ -1,0 +1,6 @@
+family = "layout-pack"
+features = ["geom-polygon", "geom-text", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "circle packing：自定义圆形打包图（全部叶子标签）"
+source = "local:r-graph-gallery/314-custom-circle-packing-with-several-levels"
+notes = "R Graph Gallery #314「Customized Circle packing with R and ggraph」复刻（https://r-graph-gallery.com/314-custom-circle-packing-with-several-levels.html）；原页是 ggraph + flare 数据集的 edge list 多层圆形打包并自定义颜色 / 大小 / 标签（气泡大小可映射数值列），flare 数据不内联，这里用内核证据脚本的固定三层小数据（3 组 / 7 子组 / 16 叶）做等价复刻，逐值见 data/tree.csv（label / parent / value 扁平视图，内部节点的值由叶子求和得到）。与 gallery-circlepack-hierarchy（seq 91，只标一级组名）的区别：本例把全部叶子都标上名字（白色粗体，半径 ≥ 0.02 才标）。布局用内核 ggcore.layout.pack.pack_hierarchy（front-chain 初排 + 排斥松弛，确定性）：叶子半径 ∝ √value、内部节点圆 = 子圆包围半径 × 1.03（padding）；每个圆离散成 72 个顶点的 geom_polygon，父圆先画、子圆盖在上面；组 / 子组 / 叶子按层着色（叶子按一级组取色），白色根圆兜底；coord_fixed 锁比例；图例不画。SIL-1248 seq 92，内核证据 examples/sil1209/layout_pack.py 的 plot_92()（render+check 通过）。expected.svg 为站点渲染器自产基线（ci = false）。"

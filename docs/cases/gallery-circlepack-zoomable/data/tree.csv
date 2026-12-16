@@ -1,0 +1,27 @@
+label,parent,value
+group A,,
+sub A1,group A,
+A1a,sub A1,9
+A1b,sub A1,6
+A1c,sub A1,4
+sub A2,group A,
+A2a,sub A2,7
+A2b,sub A2,3
+sub A3,group A,
+A3a,sub A3,2
+group B,,
+sub B1,group B,
+B1a,sub B1,8
+B1b,sub B1,5
+sub B2,group B,
+B2a,sub B2,6
+B2b,sub B2,4
+B2c,sub B2,2.5
+group C,,
+sub C1,group C,
+C1a,sub C1,10
+C1b,sub C1,6.5
+sub C2,group C,
+C2a,sub C2,5
+C2b,sub C2,3.5
+C2c,sub C2,2
