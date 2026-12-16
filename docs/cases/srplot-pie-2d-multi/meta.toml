@@ -1,0 +1,6 @@
+family = "geom-pie"
+features = ["geom-pie", "geom-text", "geom-segment", "coord-fixed", "scale-fill-manual", "theme-void"]
+ci = false
+title = "Multi types of 2D pie：多种类型 2D 饼图（SRplot 128 复刻，整饼/甜甜圈/半饼）"
+source = "SRplot: plot_multi_types_2d_pie_by_tastypie_128_en（页面无源码，按内核已验证示例 geom_1221.py plot_156 复刻）"
+notes = "SRplot「multi types of 2D pie」复刻（https://www.bioinformatics.com.cn/plot_multi_types_2d_pie_by_tastypie_128_en）；页面不公开源码，按内核 examples/sil1209/geom_1221.py 的 plot_156（SIL-1221 B2-GEOM；SIL-1248 seq 156 / 证据：geom_1221.py 实跑 render+check 通过）还原：三张饼并排展示同一份构成数据（North/South/East/West，权重 4/3/2/1 逐值内联）的三种 2D 饼形态——整饼（inner_radius=0）、甜甜圈（inner_radius=0.2）、半饼（sweep=π），geom_pie(start=0, direction=-1) 顺时针起笔 + 白色细描边，半饼下方 geom_segment 补平边基线，geom_text 标 full/donut/half，coord_fixed 保证正圆，三张饼共享 4 键图例。T3 降级：tastypie 不在 refs-ext 参考清单，不与 R 包逐点数值对拍，以内核几何夹具（3 饼 × 4 扇区 = 12 个 polygon + 4 个图例键）+ 双渲染器门槛 + 人工视觉签收为准（SIL-1248 report §4.1）。"
