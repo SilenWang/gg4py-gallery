@@ -1,0 +1,7 @@
+family = "geom-point"
+features = ["aes-mapping", "aes-grouping", "scale-colour-manual", "scale-limits", "theme-bw"]
+ci = false
+title = "SRplot：蜂群图加箱线（10 基因 × 6 样本列）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_beeswarm_box_plot_027"
+data = "页面 demo 数据（10 基因 × A1–A3/B1–B3 共 6 个样本列的表达值矩阵），内联在 plot.py"
+notes = "SRplot 027「基因表达 beeswarm(+box 图,+3 分位图)」复刻（页面无源码，按页面 demo 表达值矩阵与表单参数还原）：每个样本列一列蜂群，点按组着色（A 列 #4C78A8、B 列 #F58518，内核证据调色板前两色）。蜂群布局用确定性贪心占位（按值排序，保证任两点中心距 ≥ 2×点半径），与 gallery-beeswarm-basic（SIL-1248 seq 15 的 T3 兜底）同一写法，不与 SRplot 的布局算法逐值对拍。箱线按列在数据侧预计算：Q1/中位线/Q3 按 R quantile(type = 7) 线性插值，须为 Tukey 口径（1.5 × IQR 栅栏内的最值）加两端帽，只用核心 geom_point/geom_rect/geom_segment；页面「附加其他图形」是互斥选项（不加/加 box/加「王」字形三分位线），本例取 box 变体（case-id 即 beeswarm-boxplot），三分位信息已由 Q1/中位线/Q3 表达。箱体白底黑描边画在蜂群之上。SIL-1248 seq 165：蜂群占位与箱线统计都在数据侧预计算，不需内核新能力。"

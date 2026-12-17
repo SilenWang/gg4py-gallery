@@ -1,0 +1,16 @@
+Class,Description,Enrichment,pvalue,count
+BP,Glutathione metabolism,64.56521739,1.17877E-8,10
+BP,Drug metabolism - cytochrome P450,44.47826087,1.7983499999999999E-6,6
+BP,Metabolism of xenobiotics by cytochrome P450,43.86896962,1.9010300000000001E-6,7
+BP,Platinum drug resistance,39.53623188,2.8866999999999998E-6,3
+BP,Biosynthesis of amino acids,37.67570332,3.5015400000000001E-6,4
+CC,Chemical carcinogenesis,34.06845513,5.23453E-6,8
+CC,Detoxification of Reactive Oxygen Species,82.82158921,6.0892299999999996E-6,5
+CC,Glutathione conjugation,77.47826087,7.47853E-6,7
+CC,Fluid shear stress and atherosclerosis,20.93094629,3.5879900000000002E-5,9
+CC,Phase II - Conjugation of compounds,30.02282609,1.31345E-4,3
+MF,Metabolism of amino acids and derivatives,14.69006781,1.4180700000000001E-4,7
+MF,Peroxisome,27.6071964,1.6848500000000001E-4,6
+MF,Pancreatic secretion,24.50842946,2.3960999999999999E-4,4
+MF,Carbon metabolism,19.52704136,4.6714E-4,9
+MF,Biological oxidations,14.46883185,1.1159329999999999E-3,3

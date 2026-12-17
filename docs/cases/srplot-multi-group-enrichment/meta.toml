@@ -1,0 +1,7 @@
+family = "geom-point"
+features = ["aes-mapping", "size-aes", "colour-aes", "scale-gradient", "scale-breaks"]
+ci = false
+title = "SRplot：多组 GO/通路富集气泡图"
+source = "SRplot https://www.bioinformatics.com.cn/plot_multi_gopathway_enrichment_bubbleplot_016_en"
+data = "页面 demo 数据（Class/Description/Enrichment/pvalue/count，15 行），内联在 plot.py"
+notes = "SRplot 016「multi-group GO, Pathway enrichment bubble plot」复刻（页面无源码，按 016_sample_data_en.xlsx 的 demo 数据与表单默认参数还原）。与单组版 081（srplot-go-bubble）同一套画法：Y 轴是 GO/KEGG 通路名（数值行号钉住数据顺序，demo 行序按 BP → CC → MF 分块），X 轴是富集程度 Enrichment，气泡大小映射基因数 count（表单范围 2–6），气泡颜色映射 -log10(pvalue)（表单默认 -log10 变换，绿 #00FF00 → 红 #FF0000）。「多组」体现在 Class 列（BP/CC/MF 三类同图）：对页面输出图做了像素检查，输出为单面板、无按 Class 分面板或分色的痕迹，故 Class 只随数据行序保留分块，不另加图例。SIL-1248 seq 163：统计侧（富集分析）由使用者上游完成，本页只画预计算结果，不需内核新能力。"

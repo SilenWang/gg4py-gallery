@@ -1,0 +1,7 @@
+family = "geom-errorbar"
+features = ["geom-errorbar", "scale-fill-manual", "scale-x-discrete"]
+ci = false
+title = "SRplot：误差线柱状图（三组的均值 ± 标准差）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_bar_with_errorbar_plot_023_en"
+data = "页面 demo 数据（group × value，Ctrl/4h/24h 各 20 个重复，共 60 行），按组算 mean ± sd 后内联在 plot.py"
+notes = "SRplot 023「Errorbar」复刻（页面无源码，按 023_basic_errorbar_en.xlsx 的 demo 数据与表单默认参数还原）：柱高为组均值，误差线为 mean ± 样本标准差（n − 1，表单 Adds on 默认「mean SD」）；NPG 前三色按组序上色（对页面输出图做了像素检查：Ctrl = #E64B35、4h = #4DBBD5、24h = #00A087）；X 轴类别顺序钉住数据行序（离散轴默认按字母序会重排）；图例在面板上方横排（页面输出图的图例在顶部），轴标签用表单默认 group / value。与 025 复刻 srplot-errorbar（均值折线 ± 误差线）同平台不同图型：本例是柱状图版本。SIL-1248 seq 164：均值/标准差在数据侧预计算，不需内核新能力。"
