@@ -1,0 +1,7 @@
+family = "geom-point"
+features = ["geom-point", "stat-ellipse", "scale-colour-manual", "scale-x-continuous", "scale-y-continuous", "theme-bw"]
+ci = false
+title = "Principal components analysis (PCA) scatter with 68% ellipses (SRplot ggbiplot style)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_ggbiplot_PCA_plot_112_en"
+data = "页面 demo 数据（112_ggbiplot_PCA_data_en.xlsx：UCI wine，13 指标 × 178 样本，barolo/grignolino/barbera 三品种）；PCA 得分数据侧预计算后内联在 plot.py（标准化 + SVD，PC1 36.2% / PC2 19.2%）"
+notes = "SRplot「Principal components analysis (PCA)」复刻（页面为 ggbiplot 形态：样本散点按品种着色 + 68% 置信椭圆）：PCA 为数据侧预计算并硬编码（逐指标标准化 ddof=1 后 SVD 取 PC1/PC2，符号按载荷绝对值最大分量为正固定，内核无 PCA 节点，SIL-1196 判定「数据侧可预计算」）；椭圆为内核 stat_ellipse(type=t, level=0.68) 现场计算。T3 降级：ggbiplot 变量箭头（载荷向量）与椭圆标签不复刻，只保留散点 + 分组着色 + 68% 椭圆静态主形态；NPG 配色，theme_bw，轴标签带解释度百分比。不与 R 原页逐像素对拍，人工视觉签收（SIL-1248 seq 166）。"
