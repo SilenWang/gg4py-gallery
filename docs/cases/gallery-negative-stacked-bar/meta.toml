@@ -1,0 +1,6 @@
+family = "geom-bar"
+features = ["geom-bar", "position-stack", "scale-fill-viridis", "fill-aes", "theme-minimal"]
+ci = false
+title = "Stacked barplot with negative values: 含负值的双向堆叠条形图"
+source = "local:r-graph-gallery/341-stacked-barplot-with-negative-values"
+notes = "R Graph Gallery #341「Stacked barplot with negative values with ggplot2」复刻（https://r-graph-gallery.com/341-stacked-barplot-with-negative-values.html）：数据是原页 DATA/stacked_barplot_negative_values.csv（12 个月 × groupA–D，groupC 七个月为负），逐行内联。负值自动落在 0 基线下方（ggplot2 的 diverging 堆叠），内核 position='stack' 同口径，SIL-1248 spotcheck_29.py 行 186 实跑通过。样式降级（批次既定口径）：hrbrthemes::theme_ipsum() 用本体 theme_minimal() 近似；scale_fill_viridis(discrete = TRUE, name = '') 用等价 scale_fill_viridis_d(name = '')（图例无标题）。月份顺序按显式 factor 水平 Jan..Dec，'Sept' 拼写照原 CSV；图幅 6 × 4 in。expected.svg 为站点渲染器对同一份 IR 的自产基线（ci = false）。"

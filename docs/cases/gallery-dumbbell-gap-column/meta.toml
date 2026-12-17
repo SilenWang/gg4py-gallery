@@ -1,0 +1,6 @@
+family = "geom-segment"
+features = ["geom-segment", "geom-point", "geom-text", "colour-aes", "scale-colour-manual", "scale-x-continuous", "coord-cartesian", "theme-minimal", "theme-void", "wrap-plots", "gtable"]
+ci = false
+title = "Dumbbell chart with a gap column: 议题支持率差距棒棒糖图"
+source = "local:r-graph-gallery/web-dumbbell-chart-with-a-gap-column"
+notes = "R Graph Gallery「Dumbbell Chart with a Gap Column」复刻（https://r-graph-gallery.com/web-dumbbell-chart-with-a-gap-column.html，Fred Duong 投稿）：原图 = 哑铃主图 + 右侧间隔列的 patchwork 双面板。数据是原页 tibble 的 7 行议题 × Dem/Rep 支持率，逐行内联；「COIVD-19」拼写照原页不更正。y 轴按 |gap| 升序显式 factor 水平（fct_reorder 口径，平手按原行序）。降级/等价口径：原页 geom_line(group) 连线用视觉等价的 geom_segment 实现（SIL-1248 spotcheck_29.py 行 187 实跑通过，族归属 geom-segment）；数值标注的横向位移按「是否本行最大值」直接加进 x 坐标（R 的 nudge_x = ±0.6 是数据空间位移，等价改写；内核 geom_text 的 nudge 不认数据列），hjust 走 aes 映射列；Dem/Rep 图例与「Diff」表头的纵向抬升（R 的 nudge_y = 0.5）直接加进 y 列（分类轴基础上用数值 y 覆盖时内核会把 nudge 图层参数叠加两次，预算进坐标才是 R 的最终位置：顶行水平 7 + 0.5 = 7.5）；Dem/Rep 图例照原页用 geom_text 写在最大差距行上方而非真图例；x 轴刻度用 labels 回调实现 percent_format(scale = 1)（'0%'、'5%'…），axis.title 置 blank 故 labs(x = '%') 照写不显示；间隔列差距文本恒带 '+' 前缀（原页 paste0 口径），面板底色 #EFEFE3、plot.margin 归零；patchwork design area（45:7 列）无内核等价物，用 plot_layout(widths = [45, 7]) null 权重近似。图幅 6 × 4 in（与 spotcheck 实跑一致）。expected.svg 为站点渲染器对同一份 IR 的自产基线（ci = false）。"
