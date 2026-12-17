@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "colour-aes", "scale-colour-manual"]
+ci = false
+title = "Volcano plot: 差异表达基因的上调/下调/不显著"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_3_color_volcano_plot_086_en"
+notes = "SRplot 086 三色火山图复刻（页面无源码，按 gene/log2FC/Pvalue 三列输入与表单默认参数还原）。x = log2 Fold change，y = -log10(Pvalue)；按 |log2FC| > 1 且 P < 0.05 把基因分为上调（红 #E64B35）/ 下调（蓝 #4DBBD5）/ 不显著（灰 #B0B0B0），geom_point + scale_colour_manual 着色，geom_vline(±1) 与 geom_hline(-log10(0.05)≈1.301) 画虚线阈值参考线，theme_bw。降级口径（T3）：页面 demo 数据有 19350 行，太大无法内联进浏览器编辑器，改用 250 个确定性基因（固定种子 1248：log2FC 三段正态混合、-log10P 均匀分布），只呈现火山图分布形态，不与 SRplot demo 数值逐点对拍；基因名不参与绘图（默认不标注单个点）。"
