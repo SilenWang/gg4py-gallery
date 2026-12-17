@@ -1,0 +1,15 @@
+family = "geom-tile"
+features = [
+  "geom-polygon",
+  "geom-text",
+  "scale-fill-gradient2",
+  "scale-x-continuous",
+  "scale-y-continuous",
+  "coord-fixed",
+  "theme-minimal",
+]
+ci = false
+title = "SRplot: correlation coefficient matrix plot (corrplot circle style)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_corrplot_corrlation_plot_082_en"
+data = "页面 demo 数据（082_sample_data_en.xlsx）即 mtcars：32 行 × 11 列（mpg/cyl/disp/hp/drat/wt/qsec/vs/am/gear/carb）。11 × 11 Pearson 相关矩阵数据侧预计算（numpy 口径，6 位小数）后内联在 plot.py 的 CORR；页面 049 的输入说明亦把矩阵输出指向本页作矩阵图。"
+notes = "SRplot（微生信）「correlation coefficient plot」（页面 082，corrplot 包形态）复刻：页面不公开源码，按 demo 数据与表单默认值还原。相关方法 pearson、数值 2 位小数、矩阵 full（11 × 11 全矩阵）、method = circle（表单默认）：每格一个圆，半径 ∝ |r|（|r| = 1 时 0.48 格、60 段折线离散，与姊妹 case gallery-correlogram-corrgram 同口径），填充色映射 r（表单三色 lower #69011F / middle #FFFFFF / higher #053061，midpoint 0、limits (-1, 1)），格内叠加相关系数文本。相关矩阵为数据侧预计算（SIL-1196 判定「缺统计节点但数据侧可预计算」；SIL-1248 证据 spotcheck_29.py 代表行实跑通过、0.1.2 注册表无删除无回归）。变量名走坐标轴文本（左 = 行名、下 = 列名，corrplot 默认方位），无刻度线无网格；不出图例（corrplot 形态）。图幅 6 × 6 in（表单默认）。T3 降级口径（SIL-1248 report §4.1）：corrplot 的圆半径/文本字号在 R 包内是包内常量与相对值（表单 label_size = 0.8 无法直接映射 pt/mm），取固定 3.5 mm 与 0.48 格半径；相关系数文本黑色（corrplot addCoef.col 默认口径，深色格上可读性为 corrplot 已知默认行为）；变量名方位按 corrplot 最常见的左/下布局；不与页面 PNG 逐像素对拍，确定性内联数据 + 站点渲染器自产基线 + 人工视觉签收（SIL-1248 seq 171）。"
