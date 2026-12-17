@@ -1,0 +1,15 @@
+family = "geom-point"
+features = [
+  "geom-point",
+  "geom-smooth",
+  "stat-smooth",
+  "annotate-text",
+  "scale-x-continuous",
+  "scale-y-continuous",
+  "theme-classic",
+]
+ci = false
+title = "SRplot: Pearson correlation scatter plot with 95% CI fit line"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_pcc_scatter_plot_049_en"
+data = "页面 demo 数据（049_pcc_scatter_plot_en.xlsx）：29 个 miRNA × normal/cancer 两列表达值（原精度内联在 plot.py）；Pearson r 数据侧预计算（r = 0.979445，n = 29，t = 25.23，df = 27，双侧 p ≈ 2.6e-20）。"
+notes = "SRplot（微生信）「Pearson correlation coefficient scatter plot」（页面 049）复刻：矩阵输入恰两列 → 散点图（x = normal、y = cancer），页面不公开源码，按 demo 数据与表单默认值还原。单组散点色 #E64B35（color1 默认，npg 色板；表单「line color same」——拟合线同色），点大小 2.0 mm（表单 scatter_size = 40，单位换算页面未公开，取 2.0，T3 口径），透明度 1（默认）。拟合线 = lm 直线（Statistical Method pearson / Fit type By group 默认；单组即一条线），linewidth = 2（默认），带 95% CI 带（表单「fit line (95% CI)」→ se = TRUE，ribbon 与线同色）。Pearson r 数据侧预计算后 annotate 标注面板左上（内核无统计节点，SIL-1196 判定「数据侧可预计算」；SIL-1248 证据 spotcheck_29.py 代表行实跑通过、0.1.2 注册表无删除）。轴标题取列名 normal / cancer，轴标题 16 pt / 刻度 14 pt（表单默认）；theme_classic（SRplot 散点族既有 case 同一口径）。表单 legend 默认「group name」且单组无组名可标（页面说明 no group name for only one group），故不出图例。T3 降级口径（SIL-1248 report §4.1）：r 标注文本格式（ggpubr stat_cor 风格的简化，仅 r 两位小数、不含 p 值）与点大小换算是表单未公开细节的确定性取值；不与页面 PNG 逐像素对拍，确定性内联数据 + 站点渲染器自产基线 + 人工视觉签收（SIL-1248 seq 170）。"
