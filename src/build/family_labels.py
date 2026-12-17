@@ -1,4 +1,5 @@
-"""58 个 case family 的中英文标签（`docs/cases/taxonomy.toml` 的顺序即展示顺序）。
+"""77 个 case family 的中英文标签（登记顺序即 `build_data` 的族展示顺序；
+`docs/cases/taxonomy.toml` 不存在，顺序只由本文件的键序决定）。
 
 未登记的族不编造中文：`case_source.family_label()` 会退回 API 名。
 """
@@ -64,6 +65,26 @@ FAMILY_LABELS: dict[str, dict[str, str]] = {
     "guides": {"zh": "图例集合", "en": "Guides"},
     "labels": {"zh": "标签文本", "en": "Labels"},
     "patterns": {"zh": "图案", "en": "Patterns"},
+    # --- SIL-1250 批次新增的 19 族（SIL-1298 收口登记；顺序即展示顺序）---
+    "coord-break": {"zh": "断轴坐标", "en": "Broken axis"},
+    "geom-bump": {"zh": "凹凸图", "en": "Bump"},
+    "geom-circle": {"zh": "圆形", "en": "Circle"},
+    "geom-image": {"zh": "图像", "en": "Image"},
+    "geom-likert": {"zh": "李克特图", "en": "Likert"},
+    "geom-pie": {"zh": "饼图", "en": "Pie"},
+    "geom-radar": {"zh": "雷达图", "en": "Radar"},
+    "geom-stream": {"zh": "河流图", "en": "Stream"},
+    "layout-chord": {"zh": "和弦图", "en": "Chord"},
+    "layout-edge": {"zh": "边捆绑", "en": "Edge bundling"},
+    "layout-heatmap": {"zh": "热图", "en": "Heatmap"},
+    "layout-network": {"zh": "网络图", "en": "Network"},
+    "layout-pack": {"zh": "圆形打包", "en": "Circle packing"},
+    "layout-pairs": {"zh": "成对图", "en": "Pairs"},
+    "layout-sankey": {"zh": "桑基图", "en": "Sankey"},
+    "layout-tree": {"zh": "树状图", "en": "Tree"},
+    "layout-treemap": {"zh": "矩形树图", "en": "Treemap"},
+    "layout-venn": {"zh": "维恩图", "en": "Venn"},
+    "layout-voronoi": {"zh": "Voronoi 图", "en": "Voronoi"},
 }
 
 
@@ -215,7 +236,7 @@ def tags_for(family: str, features: list[object]) -> list[str]:
 
 
 #: hero 主卡 + 图库首屏的 10 条精选（原型 data.js 的 10 条同构：每族一张）。
-#: **只从本仓库 79 条成品图里选**；`build_data` 会硬校验这 10 条都存在。
+#: **只从本仓库的成品图里选**；`build_data` 会硬校验这 10 条都存在。
 FEATURED: tuple[str, ...] = (
     "gallery-scatterplot-basic",  # 散点
     "gallery-line-multi-groups",  # 折线

@@ -1,6 +1,6 @@
 """像素对拍：站点现场渲染的 DOM SVG vs 内核 `expected.svg`（未改写的原件）。
 
-    pixi run parity                 # 79 条全量（合入前一次）
+    pixi run parity                 # 全量（docs/cases 实际条数；合入前一次）
     pixi run parity:ci              # 28 条固定抽样（挂进 check）
     pixi run parity -- --case gallery-scatterplot-basic
 
@@ -21,7 +21,7 @@
 - `ci = true`：参考图是内核的 svglite 原件。参考侧只把 `sans` / `Arial` 换成受管
   字体族名（resvg 不认通用族名，否则参考图会整段丢字），现场 SVG 把
   `dominant-baseline` 折成显式基线——文字位置分别以两侧写下的 `y` 为准。
-- `ci = false`：参考图是站点渲染器自产的（图库 79 条里 59 例，`expected.svg` 里带
+- `ci = false`：参考图是站点渲染器自产的（`meta.toml` 的本地案例，`expected.svg` 里带
   `class="gg-svg"` 与 `data-baseline`），与现场 SVG 出自同一个渲染器。两侧必须
   走**同一套**文本归一化，否则单侧基线平移会造出整段文字错位的假失败
   （SIL-1102：`gallery-diverging-barplot` 均值图差 1.30%，原始 resvg 逐像素 0）。
@@ -75,7 +75,7 @@ PIXEL_THRESHOLD = 4
 MAX_DIFF = 0.05
 MAX_MEAN = 0.01
 
-#: `parity:ci` 的锚点（全部取自图库 79 条）：覆盖基本图 / 中文文本 / 旋转文字 /
+#: `parity:ci` 的锚点（全部取自图库案例）：覆盖基本图 / 中文文本 / 旋转文字 /
 #: 图例 + 渐变 + 极坐标 / 渐变填充 / 720 宽大图 / 分面。
 ANCHORS = (
     "gallery-scatterplot-basic",  # 504×374 的基本图
@@ -256,9 +256,9 @@ def rasterize(svg: Path, png: Path, fonts: str) -> tuple[int, int]:
 def is_self_baseline(case: dict[str, object]) -> bool:
     """参考图是否由本站渲染器自产（`meta.toml` 的 `ci = false` 本地案例）。
 
-    图库 79 条里有 59 条自产基线：`expected.svg` 就是站点渲染器对同一份 IR 写的
-    （带 `class="gg-svg"` 与 `data-baseline`），没有独立的 R/svglite 参考。其余
-    20 条是 `ci = true` 的 svglite 基线。
+    图库里 `ci = false` 的案例是自产基线：`expected.svg` 就是站点渲染器对同一份
+    IR 写的（带 `class="gg-svg"` 与 `data-baseline`），没有独立的 R/svglite 参考。
+    其余 `ci = true` 的案例是 svglite 基线。
     """
     return not bool(case.get("ci", False))
 

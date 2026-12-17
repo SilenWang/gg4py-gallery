@@ -6,10 +6,10 @@
 
 `pixi run bytes:check` 逐项打印明细，超出即失败：
 
-| 预算 | 口径 | 上限 | 实测（2026-12-06） |
+| 预算 | 口径 | 上限 | 实测（2026-12-17） |
 | --- | --- | --- | --- |
-| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **341,000 B（333.0 KB）** |
-| 编辑器 boot | Pyodide 核心 + lock + `gg4py.tar` + `editor.js` + worker（br） | 7 MB（7,340,032 B） | **6,743,991 B（6.43 MB）** |
+| 图库首屏 | `index.html` + `app.css` + `app.js` + `gallery.json`（br）+ 3 个 woff2 | 500 KB（512,000 B） | **491,453 B（479.9 KB）** |
+| 编辑器 boot | Pyodide 核心 + lock + `gg4py.tar` + `editor.js` + worker（br） | 7 MB（7,340,032 B） | **7,007,189 B（6.68 MB）** |
 
 首屏口径只算「打开首页、不滚动、不点卡片」时要下载的字节。缩略图是 `loading="lazy"`
 的，不计入；编辑器 bundle 与 Pyodide 运行时也不计入，它们是点击之后才下载的。
@@ -20,12 +20,12 @@
 `pixi run build:br` 给站点壳层资源写旁路文件（q11）：
 
 ```
-index.html        18.1K →   4.5K   （75%）
-assets/app.js     99.7K →  28.3K   （72%）
-assets/app.css    43.1K →   7.7K   （82%）
-assets/editor.js 457.2K → 129.2K   （72%）
+index.html        20.9K →   5.0K   （76%）
+assets/app.js     106.8K →  30.0K   （72%）
+assets/app.css    51.1K →   8.9K   （83%）
+assets/editor.js 457.3K → 129.1K   （72%）
 assets/worker.js   9.2K →   3.1K   （66%）
-data/gallery.json 79.2K →  13.0K   （84%）
+data/gallery.json 380.5K →  71.6K   （81%）
 ```
 
 运行时的 `.br` 由 `build:runtime` 自己写（收益 ≥ 2% 才写）。`data/ir/*` 与
@@ -39,19 +39,19 @@ Brotli，不读 `.br` 旁路文件。
 
 `tests/test_artifacts.py` 验证 `.br` 解压后与原文逐字节相同、两种请求各自拿到正确表示。
 
-## 其他实测数字（2026-12-06）
+## 其他实测数字（2026-12-17）
 
 | 指标 | 数字 |
 | --- | --- |
-| case / family / 标签 | **79 / 19 / 30** |
-| `build:data` 耗时 | 2.9 s（79 条，IR 2.73 MB） |
-| IR 合计 | **2.73 MB**（79 个 cbor） |
-| 缩略图合计 | 4.54 MB（79 个 svg） |
-| `gallery.json` | 79.2 KB 原始 · **13.0 KB brotli**（编辑器源码拆到 `data/code/`） |
-| `app.js` / `editor.js` / `app.css` | 99.7 KB · 457.2 KB · 43.1 KB（minified） |
-| CJK 子集 | 861 码点 · 205.3 KB（预算 400 KB，源 36.1 MB） |
-| 自托管字体合计 | 279.4 KB = Roboto 42.1 + Roboto Mono 32.0 + CJK 205.3 |
-| `gg4py.tar` | 3,973,120 B（90 个条目：86 个 `.pyc` + 4 个数据文件；br 后 1,132,978 B） |
+| case / family / 标签 | **248 / 52 / 58** |
+| `build:data` 耗时 | 13.5 s（248 条，IR 8.69 MB） |
+| IR 合计 | **8.69 MB**（248 个 cbor） |
+| 缩略图合计 | 18.38 MB（248 个 svg） |
+| `gallery.json` | 380.5 KB 原始 · **71.6 KB brotli**（编辑器源码拆到 `data/code/`） |
+| `app.js` / `editor.js` / `app.css` | 106.8 KB · 457.3 KB · 51.1 KB（minified；app.js / app.css 的增量来自字体子集清单变大） |
+| CJK 子集 | 1202 码点 · 290.2 KB（预算 400 KB，源 36.1 MB） |
+| 自托管字体合计 | 364.4 KB = Roboto 42.1 + Roboto Mono 32.0 + CJK 290.2 |
+| `gg4py.tar` | 4,904,960 B（115 个条目：111 个 `.pyc` + 4 个数据文件；br 后 1,396,196 B） |
 
 克隆内核（`sync:gg4py`）的时间不计入以上任何数字。
 
