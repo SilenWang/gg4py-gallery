@@ -1,0 +1,7 @@
+family = "geom-point"
+features = ["aes-mapping", "aes-grouping", "geom-point", "geom-path", "geom-segment", "geom-text", "scale-colour-manual", "annotation-text", "theme-bw"]
+ci = false
+title = "SRplot 复刻：ggbiplot 主成分分析（PCA）图"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_ggbiplot_PCA_plot_112_en"
+data = "页面 demo 是 UCI 红酒数据集的转置形态（13 个指标 × 178 个样品，barolo/grignolino/barbera 三组），存 data/wine-features.csv；PCA 得分、变量箭头与 68% 置信椭圆在数据侧预计算后内联在 plot.py"
+notes = "SRplot 112 复刻（https://www.bioinformatics.com.cn/plot_basic_ggbiplot_PCA_plot_112_en）；页面是 ggbiplot 口径：点 = 样品（按组着色），椭圆 = 组内 68% 置信区间，箭头 = 原始变量（方向 = 与主成分的相关，长度 = 对主成分的贡献），轴标签带方差解释率。内核无 PCA 统计节点（SIL-1248 seq 178 判「数据侧可预计算」），统计全部在数据侧完成：指标按列 z-score 标准化后对 178 × 13 矩阵做 SVD，得分取 prcomp 口径 U · S（方差解释率 PC1 36.2% / PC2 19.2%，与红酒数据集公认值一致）；箭头 = 相关载荷 × sdev 再乘全局系数使最长箭头 = 0.8 × 最大得分半径（纯版式缩放，不改变方向），箭头尖 1.08 × 处标变量名；椭圆 = 组内得分均值 + 协方差特征分解，半径 sqrt(特征值 × q)，q = qchisq(0.68, df=2) = -2 ln(0.32) ≈ 2.2789，每圈 64 点闭合。三组配色取 NPG 色板前三位（barolo #E64B35、grignolino #4DBBD5、barbera #00A087），theme_bw，图例标题 group，图幅 6 × 5 in。降级口径：页面的「Circle (correlation) 相关圆」与椭圆置信水平选项不复刻；变量名标签为静态文字锚点，不做碰撞避让。"

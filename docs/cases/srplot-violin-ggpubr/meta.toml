@@ -1,0 +1,7 @@
+family = "geom-violin"
+features = ["geom-violin", "geom-point", "aes-grouping", "fill-aes", "scale-fill-manual", "scale-x-continuous", "scale-limits", "theme-test"]
+ci = false
+title = "SRplot 复刻：ggpubr 小提琴图（violin + jitter）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_ggviolin_plot_113_en"
+data = "页面 demo 是 R ToothGrowth 数据集的换名形态（condition = low/middle/high，group = groupA/groupB，60 行），逐值内联在 plot.py"
+notes = "SRplot 113 复刻（https://www.bioinformatics.com.cn/plot_basic_ggviolin_plot_113_en）；页面是 ggpubr::ggviolin() 的复刻工具，demo 数据为 ToothGrowth 换名（3 个 condition × 2 个 group × 10 观测）。口径：ggviolin 默认 trim = FALSE，密度按 3×bw 延伸到数据范围外；两组 violin 手动错开 ±0.21（不用 position dodge，便于抖动点落回各自中轴）；页面「Add additional plot」限制只能选一种，demo 输出对应 jitter，本例加固定偏移 ((index % 5) - 2) × 0.055 的抖动散点代替随机数（IR 逐字节可复现），显著性标注属 SRplot 114「高级小提琴图」口径（本批 srplot-violin-advanced），不在本例复刻；x 轴用连续标度 1/2/3 + breaks 组名；配色取页面 color 1–2 默认值（NPG #E64B35 / #4DBBD5），theme_test 白底无网格，图幅 7 × 7 in，图例标题 supp（页面 group 列名）。"
