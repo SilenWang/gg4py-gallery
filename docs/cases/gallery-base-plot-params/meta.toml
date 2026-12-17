@@ -1,0 +1,6 @@
+family = "annotate"
+features = ["geom-point", "geom-segment", "geom-line", "geom-text", "scale-shape-identity", "scale-colour-identity", "scale-size-identity", "scale-linetype-identity", "scale-linewidth-identity", "theme-classic"]
+ci = false
+title = "Base R plot parameters cheatsheet (pch / col / cex / lty / type / lwd)"
+source = "local:r-graph-gallery/6-graph-parameters-reminder"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/6-graph-parameters-reminder.html，页面标题「Base R graph parameters: a cheatsheet」）。原页不是单一图型，而是 Base R 绘图参数速查表：一张 plot() 画布上用底层 points() / lines() / text() 画六行参数演示——pch（20 种符号）、col（20 个颜色序号）、cex（符号大小）、lty（6 种线型）、type（p / l / b / o 四种点线连接）、lwd（4 档线宽），y 轴刻度标注参数名。本例按 SIL-1248 seq 184 的改写口径做成一张可运行的 ggplot2 风格示例图：六行演示的版式与教学点逐项保留，图层换成 geom_point / geom_segment / geom_line / geom_text + identity 标度。参数折算：pch=1..20 走内核数字 shape 原样透传（站点渲染器认 R 的 0..25 符号表）；col=1..20 按 R3 默认 8 色调色板回收折成 hex（green3=#00CD00、gray 取 50% 灰 #808080）；cex 按 cex×1.6 mm 折成 size；lwd=n 近似为 linewidth=n mm（lty / type 行 lwd=2）；type=p / l / b / o 折成 geom_point / geom_line 的有无组合（b / o 点线同画，顶点重合时视觉一致）。T3 降级（SIL-1248 report §4.1）：不与 Base R 原图做像素对拍（ci = false，expected.svg 为站点渲染器自产基线）；原页 axis(2) 手绘 y 轴用 scale_y_continuous(breaks=1..6, labels=…) 等价表达。"
