@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-tile", "geom-segment", "scale-fill-manual", "scale-x-continuous", "scale-y-continuous", "theme-bw", "guide-legend"]
+ci = false
+title = "SNP density along chromosomes (1 Mb bins)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_SNP_density_by_CMplot_107_en"
+notes = "SRplot（微生信）「SNP density by CMplot」复刻（https://www.bioinformatics.com.cn/plot_basic_SNP_density_by_CMplot_107_en，页面无源码，按 demo 数据与表单默认值还原）：输入 2575 个 SNP（Chromosome / Position 两列，页面 demo 按钮内嵌，覆盖 chr1–chr18 + chrX），按表单默认 binsize = 1 Mb 分箱统计每箱 SNP 数。复刻形态：19 行染色体轨道自上而下排列，x 轴为共享基因组坐标（0 至 chr1 最大位置，共 294 个 1 Mb 箱），轨道为深灰 #cccccc / 浅灰 #f2f2f2 两层背景，有 SNP 的分箱按计数取 CMplot 10 色板着色（#006400 → #338100 → #669f00 → #99bd00 → #ccdb00 → #fff900 → #ffc700 → #ff9500 → #ff6300 → #ff1a00，计数 ≥ 10 一律最后一色）；x 轴画在图幅顶部（黑色横线 + 每 33 Mb 刻度、右端点加一刻度、无刻度数字，geom_segment 绘制），染色体名标注在左侧；右侧色条图例标签 1–9 与 \"10+\"。T3 降级口径（SIL-1248 report §4.1）：不与 SRplot 的 R 实现（CMplot 包）逐值对拍，确定性内联数据 + 站点渲染器自产基线 + 人工视觉签收。"

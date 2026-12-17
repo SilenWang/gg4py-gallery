@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["geom-point", "geom-hline", "scale-colour-manual", "scale-x-continuous", "scale-y-continuous", "theme-bw", "guide-none"]
+ci = false
+title = "Manhattan plot of SNP association results"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_Manhattan_Plot_by_CMplot_110_en"
+notes = "SRplot（微生信）「Manhattan Plot by CMplot」复刻（https://www.bioinformatics.com.cn/plot_basic_Manhattan_Plot_by_CMplot_110_en，页面无源码，按 demo 数据与表单默认值还原）：输入 CMplot 风格 SNP 关联结果（snp / chrom / pos / pvalue 四列），y 轴为 -log10(p)，x 轴按染色体排布（以染色体最大位置为跨度、染色体间留空，刻度为染色体编号），点按染色体循环 CMplot 默认 10 色板着色，灰色虚线为显著性阈值 -log10(p) = 4（p = 1e-4）。页面 demo 数据 13421 个 SNP（19 条染色体：1–18 + X）过大，取确定性子集 5029 例内联：保留全部 -log10(p) > 0.5 的 SNP（3029 例，含唯一超阈值 SNP11681，chr15:95748847，p = 8.54e-5），其余以种子 1288 随机抽取 2000 例，按染色体、位置排序。T3 降级口径（SIL-1248 report §4.1）：不与 SRplot 的 R 实现（CMplot 包）逐值对拍，确定性内联数据 + 站点渲染器自产基线 + 人工视觉签收。"
