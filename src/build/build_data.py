@@ -292,7 +292,7 @@ def main() -> int:
                 "geoms": geoms,
                 "needs": needs,
                 # 编辑器源码单独落盘、详情打开时才取：它是 gallery.json 最大的一块
-                # （79 例约 200 KB 原文），内联会让首屏传输预算 500 KB 直接超。
+                # （案例多了原文有数百 KB），内联会让首屏传输预算 500 KB 直接超。
                 "codePath": f"data/code/{case.name}.py",
                 "ir": f"data/ir/{case.name}.cbor",
                 "thumb": f"data/thumb/{case.name}.svg",

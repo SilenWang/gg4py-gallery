@@ -1,7 +1,7 @@
 """编辑器源码转换：把 `docs/cases/<case>/plot.py` 变成浏览器里可运行的源码。
 
 技术方案 §8 的三条规则（已在 SIL-908 用 `exp/case_to_editor.py` 对内核 532 条
-回归语料验证通过；图库只消费本仓库 `docs/cases` 的 79 条）：
+回归语料验证通过；图库只消费本仓库 `docs/cases/` 的成品图）：
 
 1. 去掉 `sys.path.insert` / `Path(__file__)` 的本地路径依赖；
 2. `_fixtures` 依赖换成内置数据与函数（编辑器里没有磁盘，也没有这个模块）；
@@ -27,8 +27,10 @@ __all__ = ["BASELINE_CASES", "needs_for", "editor_source", "load_fixtures"]
 
 #: 图库案例数下限（SIL-1172）。条数由 `docs/cases/` 推导，新增案例不用改任何
 #: 常量；只有目录被删/漏读、跌破这个基线时才失败——守的是「不静默少图」。
-#: 要调整基线就改这一处，构建脚本与测试都读它。
-BASELINE_CASES = 79
+#: 要调整基线就改这一处，构建脚本与测试都读它。SIL-1298 收口把基线从 79 上调到
+#: 248（既有 112 + SIL-1250 的 136），把当前总量钉成下限：此后任何误删/漏读
+#: 都会直接跌破基线失败，而不是静默少图。
+BASELINE_CASES = 248
 
 _FIXTURES_MODULE = "case_fixtures_for_editor"
 _CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")

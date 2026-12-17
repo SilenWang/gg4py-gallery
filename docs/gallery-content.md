@@ -7,12 +7,13 @@
 `docs/cases/<case-id>/` 是图库的唯一数据源，一条示例一个目录。构建期 `build:data`
 只扫这个目录，**案例数直接从带 `meta.toml` 的目录数推导**（SIL-1172）：新增或删除
 案例不用改任何计数常量。唯一保留的常量是 `src/build/case_source.py` 的
-`BASELINE_CASES = 79` 下限——案例目录被删/漏读到跌破基线时整体失败，不会静默少图。
+`BASELINE_CASES = 248` 下限——案例目录被删/漏读到跌破基线时整体失败，不会静默少图
+（SIL-1298 把基线从 79 上调到当前总量 248）。
 内核 gg4py 仓库里的 532 条回归语料不参与本站任何产物。
 
 条数以构建产物 `dist/data/gallery.json` 为准（`cases` / `families` / `tags` 三个数组的
 长度）。站点 hero、图库标题和计数都从这份数据渲染，测试也从产物读，不写死。
-**2026-12-09 快照：79 条示例 / 19 个图形族 / 30 个筛选标签。**
+**2026-12-17 快照：248 条示例 / 52 个图形族 / 58 个筛选标签。**
 
 ## 来源
 
@@ -21,8 +22,8 @@
 
 | 上游 | 条数 | 说明 |
 | --- | --- | --- |
-| R Graph Gallery | 41 | 对照公开教学页面的 R 代码，用 gg4py 的 ggplot2 兼容语法重写；`local:r-graph-gallery/<slug>` 会拼成可点的原页链接 |
-| SRplot（微生信） | 38 | 一部分按页面表单参数与示例数据复刻（页面本身不公开源码），一部分对照 R/svglite 产物复刻；能解析出页面 URL 的给出可点链接 |
+| R Graph Gallery | 149 | 对照公开教学页面的 R 代码，用 gg4py 的 ggplot2 兼容语法重写；`local:r-graph-gallery/<slug>` 会拼成可点的原页链接 |
+| SRplot（微生信） | 99 | 一部分按页面表单参数与示例数据复刻（页面本身不公开源码），一部分对照 R/svglite 产物复刻；能解析出页面 URL 的给出可点链接 |
 
 `meta.toml` 的 `source` 是批次内部口径（`local:` / `SRplot ...` / `svglite ...`），
 `_source()` 把它拆成页面要用的 `{label, url}`：拆不出 URL 时保留来源名，页面显示纯文本，
@@ -47,7 +48,7 @@ docs/cases/gallery-line-basic/
 | `title` | 标题；`head：tail` 形式会拆成中英两组 |
 | `source` | 上游出处，见上一节 |
 | `notes` | 复刻说明；详情页「解读」优先展示它 |
-| `ci` | 参考图类型：`true` = svglite 基线（20 条），`false` = 站点渲染器自产基线（59 条）；`tests/parity.py` 的 `is_self_baseline()` 据此决定对拍归一化分叉 |
+| `ci` | 参考图类型：`true` = svglite 基线（20 条），`false` = 站点渲染器自产基线（228 条）；`tests/parity.py` 的 `is_self_baseline()` 据此决定对拍归一化分叉 |
 | `tolerance` | 预留字段，当前未生效：20 条 case 的 `meta.toml` 里写了 `{ png = ... }`，但仓库里没有消费点，像素对拍只用全局阈值 |
 
 `features` 只登记「R 函数 / 参数名 → 内核能力词」的折算。已经是能力词、但钉住的内核

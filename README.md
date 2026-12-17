@@ -2,19 +2,19 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-A static gallery for gg4py: browse 79 finished plots, open any one of them, edit its code, and re-render it in the browser.
+A static gallery for gg4py: browse 248 finished plots, open any one of them, edit its code, and re-render it in the browser.
 
 ## What this site is
 
 ### 1. A gallery of gg4py plots
 
-The gallery holds 79 finished plots written with gg4py, organized into 19 plot families: scatter, line, bar/column, box, violin, density, histogram, area, smooth, segment, polygon, ring, and more. Every card carries an English and Chinese title, a description, its geometric objects and labels; the gallery supports label filtering, English/Chinese search, and `?case=<id>` deep links, while the detail page steps to the previous/next plot and exports the current one as SVG or PNG.
+The gallery holds 248 finished plots written with gg4py, organized into 52 plot families: scatter, line, bar/column, box, violin, density, histogram, area, smooth, chord, sankey, network, treemap, venn, and more. Every card carries an English and Chinese title, a description, its geometric objects and labels; the gallery supports label filtering, English/Chinese search, and `?case=<id>` deep links, while the detail page steps to the previous/next plot and exports the current one as SVG or PNG.
 
-The gallery only contains the 79 plots under this repository's `docs/cases/`. The gg4py kernel's own 532-plot regression corpus stays in the kernel repository for pixel checks; it never enters this site's build output, `gallery.json`, or the landing page.
+The gallery only contains the 248 plots under this repository's `docs/cases/`. The gg4py kernel's own 532-plot regression corpus stays in the kernel repository for pixel checks; it never enters this site's build output, `gallery.json`, or the landing page.
 
 ### 2. A graphics grammar rebuilt from public teaching code and example sites
 
-Every one of the 79 examples has a traceable source: 41 follow public teaching pages from the R Graph Gallery, and 38 follow SRplot (微生信) example pages and parameter forms, each rewritten with gg4py's ggplot2-compatible syntax. Each example records its source (`source` in `meta.toml`), a reproduction note, and fixed data; the detail page shows a "Reference source" section. Entries whose upstream source code is not public are reproduced from the example data and form parameters, with the differences documented in `notes`. The gallery is therefore both a collection of finished plots and a set of graphics-grammar samples you can study against the upstream originals.
+Every one of the 248 examples has a traceable source: 149 follow public teaching pages from the R Graph Gallery, and 99 follow SRplot (微生信) example pages and parameter forms, each rewritten with gg4py's ggplot2-compatible syntax. Each example records its source (`source` in `meta.toml`), a reproduction note, and fixed data; the detail page shows a "Reference source" section. Entries whose upstream source code is not public are reproduced from the example data and form parameters, with the differences documented in `notes`. The gallery is therefore both a collection of finished plots and a set of graphics-grammar samples you can study against the upstream originals.
 
 ### 3. An embedded gg4py web rendering engine: edit code, re-render instantly
 
@@ -35,7 +35,7 @@ The port is the first free one starting from 8000; check the startup log. Full s
 | Doc | What you get |
 | --- | --- |
 | [Getting started](docs/getting-started.md) | Environment, commands, task list, and FAQ for running the site on a clean machine |
-| [Gallery content](docs/gallery-content.md) | Source policy and directory layout for the 79 examples, and which files to touch when adding one |
+| [Gallery content](docs/gallery-content.md) | Source policy and directory layout for the 248 examples, and which files to touch when adding one |
 | [Architecture](docs/architecture.md) | The build-time/runtime split, module boundaries, and the repository layout |
 | [Renderer](docs/rendering.md) | The IR → DOM SVG contract, 1 pt = 1 px, fonts, interaction, and pixel parity |
 | [Editor & runtime](docs/editor-runtime.md) | The whole path after pressing "Run": worker protocol, timeout interruption, error surfaces, save, and export |

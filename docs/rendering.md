@@ -72,7 +72,7 @@ renderScene(host, irBytes, {
 
 ## 像素对拍
 
-`pixi run parity`（79 条全量）与 `pixi run parity:ci`（28 条固定抽样）的口径：
+`pixi run parity`（248 条全量）与 `pixi run parity:ci`（28 条固定抽样）的口径：
 
 - 站点侧：Chromium 里跑站点渲染器，把 IR 渲染成 DOM SVG 后取回独立 SVG（白底）；
 - 参考侧：`.cache/thumb-ref/<case>.svg`——构建期从 `expected.svg` 复制的**未改写**
@@ -82,4 +82,4 @@ renderScene(host, irBytes, {
   `MAX_MEAN`；`meta.toml` 的 `tolerance` 是预留字段，当前没有消费点）。
 
 `parity:ci` 是固定种子（1078）的 28 条抽样（含 8 条锚点：文字、图例、渐变、位图、
-720pt 大图、分面、极坐标；锚点全部取自图库 79 条），`parity` 是全量 79 条。
+720pt 大图、分面、极坐标；锚点全部取自图库案例），`parity` 是全量（当前 248 条）。
