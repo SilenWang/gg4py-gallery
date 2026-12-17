@@ -1,0 +1,7 @@
+family = "geom-violin"
+features = ["geom-violin", "geom-boxplot", "annotate-signif", "aes-grouping", "fill-aes", "scale-fill-manual", "scale-x-continuous", "scale-limits", "theme-test"]
+ci = false
+title = "SRplot 复刻：高级小提琴图（violin + box + significance）"
+source = "SRplot https://www.bioinformatics.com.cn/plot_advanced_vertical_horizontal_violin_plot_114_en"
+data = "页面 demo 是 R ToothGrowth 数据集的换名形态（dose = 0.5ml/1ml/2ml，group = male/female，60 行），逐值内联在 plot.py"
+notes = "SRplot 114 复刻（https://www.bioinformatics.com.cn/plot_advanced_vertical_horizontal_violin_plot_114_en）；页面是 SRplot「advanced violin」工具，demo 数据为 ToothGrowth 换名（3 个 dose × 2 个 group × 10 观测）。口径：统计层全部数据侧预计算（内核无统计节点，SIL-1248 seq 180 判「数据侧可预计算」）——三对 dose 比较各做一次 Welch 两样本 t 检验（合并两组、每剂量 n = 20）：0.5–1ml p = 1.268e-07、1–2ml p = 1.906e-05、0.5–2ml p = 4.398e-14，按 sig star 口径（*** p < 0.001）全部标 ***；页面「pvalue sig」对 3+ 组给的 ANOVA 只出一个总 p 值，这里按 ggpubr compare_means 惯例画逐对括号，信息量更大。括号走内核 ggcore.geom.signif.annotate_signif()（3 段现有 segment + 1 个 text，不新增 IR 图元）；两组 violin 手动错开 ±0.21（不用 position dodge），内嵌箱线落在各自中轴（页面 Inner mark = box，outliers = False）；ggviolin 口径 trim = False，密度按 3×bw 延伸到数据范围外；y 轴不设硬 limits（显式 limits 会把 trim = False 延伸出数据范围的密度网格裁掉并触发 BuildWarning），改用 scale_y_continuous(expand = (0.05, 0.22)) 顶部留白，括号放在数据 y = 42.6 / 45.2。配色取页面 color 1–2 默认值（NPG #E64B35 / #4DBBD5），theme_test 白底无网格，图幅 8 × 6 in（页面输出图 4:3），图例标题 group。页面的 horizontal 朝向、split-by-half、cut/粗细滑杆不复刻（取 vertical 默认形态）。"
