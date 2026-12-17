@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Customize colors in Sankey diagram: a per-node colour scale"
+source = "local:r-graph-gallery/322-custom-colours-in-sankey-diagram"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/322-custom-colours-in-sankey-diagram.html，页面标题「Customize colors in Sankey Diagram」）；原页教学点是 networkD3 桑基图的配色定制：colourScale 的 d3.scaleOrdinal 按节点名给色（另有 NodeGroup / LinkGroup 按组上色）。复刻与内核 examples/sil1209/sankey.py 的 plot_41() 同一条：沿用行 40 的同一份能源流数据（12 条 (source, target, value) 连接、三段各 150 单位、入出平衡，逐值内联），只把色板换成自定义的 8 色（每个节点一色，流量带按源节点着色；networkD3 可按链路给逐链路色板，本轮不做，与内核口径一致），流量带 alpha = 0.5。布局走 ggcore.layout.sankey.sankey_layout（最长路径分层 + 重心排序 + 流量带贝塞尔离散，节点铺 x ∈ [0, 0.87]、节点宽 0.10、列内缝 0.025），画法只走现有 geom_polygon / geom_rect / geom_text。标签排版同行 40：前两列节点中心内嵌白色粗体字；末列节点右缘贴着流量场右边界，白字会越到白页上，故末列标签放右侧标签槽（深色字左对齐），x 标度右界 1.07 = 布局右界 0.87 + 标签槽。T3 降级口径：节点 y 坐标与 R / networkD3 不逐点对齐（分层与排序算法不同），几何断言 + 人工视觉签收（SIL-1248 report §4.1）。"

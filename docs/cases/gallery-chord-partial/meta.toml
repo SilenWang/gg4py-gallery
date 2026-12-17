@@ -1,0 +1,6 @@
+family = "layout-chord"
+features = ["geom-polygon", "geom-segment", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Draw part of the circular chart only: one of four sectors with its radial lines"
+source = "local:r-graph-gallery/230-draw-part-of-the-circular-plot-only"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/230-draw-part-of-the-circular-plot-only.html，页面标题「Draw part of the circular chart only」）；原页用 circlize 的 circos.par(canvas.xlim / canvas.ylim) 把环状图的视口裁到第一象限，只露出扇区 a。复刻与内核 examples/sil1209/layout_chord.py 的 plot_35() 同一条：4 个等宽扇区 a–d，扇区内 x 是 default_rng(1235) 的 100 个均匀随机值（R 原文 runif(100) 无跨语言等价，换固定种子 numpy 抽样，确定性可复现）；布局走 ggcore.layout.circular_layout（起始 0°、gap_degree = 0、逆时针、单条 0.7 npc 轨道，circos.par 同参数）；「只露出一个扇区」用坐标范围裁到第一象限实现（x / y 标度 (0, 1.06)，环表只留扇区 a 的弧多边形），等价于 R 的视口裁剪；扇区 a 的径向竖线（原页 type = \"h\"、col = \"#69b3a2\"）由 circular_points 把 (x, 0) 与 (x, x) 映到轨道内 / 外缘后走 geom_segment；刻度走 circular_axis（direction = \"inside\"、only 扇区 a、major = 4 / minor = 1），对应原页 circos.axis(h = \"bottom\", direction = \"inside\")。T3 降级口径：局部视口以坐标 limits 裁剪实现，不与 circlize 逐点数值对拍（几何断言 + 人工视觉签收，SIL-1248 report §4.1）；原页 circos.lines 的 lwd = 3 是设备像素口径，收成 linewidth = 0.8（ggplot2 毫米口径）。"
