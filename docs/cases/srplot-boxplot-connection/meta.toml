@@ -1,0 +1,7 @@
+family = "geom-boxplot"
+features = ["geom-boxplot", "geom-line-pairing", "aes-grouping", "scale-fill-manual", "scale-x-continuous", "theme-bw"]
+ci = false
+title = "Box plot with connection lines (paired cancer vs normal expression, SRplot)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_boxplot_with_connection_lines_047_en"
+data = "页面 demo 数据（047_paired_connection_box_sample_data_en.xlsx：10 对样本 sample/cancer/normal，肿瘤 vs 癌旁 log2 表达量），逐值内联在 plot.py"
+notes = "SRplot「Box plot with connection lines」复刻（ggpubr 配对连线形态）：箱线图统计量由内核 geom_boxplot() 自算；连接线为长表（每样本两行 cancer x=1 / normal x=2）+ geom_line(group=sample) 逐对连线。T3 降级：页面可选项 Wilcoxon / t 检验与 p 值标注、box width / 线色自定义不复刻（宽 0.5、灰线缺省）；NPG 配色（cancer #E64B35 / normal #4DBBD5），theme_bw，y 轴标签用页面缺省 Expression。不与 R 原页逐像素对拍，人工视觉签收（SIL-1248 seq 168）。"

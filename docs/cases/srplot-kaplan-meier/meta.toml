@@ -1,0 +1,7 @@
+family = "geom-step"
+features = ["geom-step", "geom-point-censor", "annotate-text", "scale-colour-manual", "scale-x-continuous", "scale-y-continuous", "theme-bw"]
+ci = false
+title = "Kaplan-Meier survival curves by sex with log-rank p (SRplot)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_kaplan_meier_survival_curve_plot_040_en"
+data = "页面 demo 数据（040_sample_data_en.xlsx：82 行 × Months/Status/Sex，male 64 人、female 18 人）；KM 曲线与 log-rank p 值数据侧预计算后内联在 plot.py"
+notes = "SRplot「Kaplan Meier (KM) survival curves」复刻（survminer 形态）：KM 曲线为数据侧预计算并硬编码——按页面口径 status==2 记死亡事件、status==1 记存活删失，标准乘积限估计自 (0,1) 起阶跃；删失标记用 geom_point(shape=3)「+」取该时间点右连续的曲线值；log-rank（Mantel-Cox，df=1）p = 0.069 数据侧预计算，annotate 文本标注（内核无统计节点，SIL-1196 判定「数据侧可预计算」）。T3 降级：页面可选的 risk table / 中位线 / 置信区间阴影 / censor table 不复刻；NPG 配色，theme_bw。不与 R 原页逐像素对拍，人工视觉签收（SIL-1248 seq 167）。"
