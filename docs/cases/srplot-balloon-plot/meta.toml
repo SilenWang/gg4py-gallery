@@ -1,0 +1,17 @@
+family = "geom-point"
+features = [
+  "aes-mapping",
+  "size-aes",
+  "fill-aes",
+  "scale-size-continuous",
+  "scale-fill-gradient2",
+  "shape-21",
+  "scale-x-continuous",
+  "scale-y-continuous",
+  "theme-bw",
+]
+ci = false
+title = "SRplot: balloon plot (bubble size and colour by value)"
+source = "SRplot https://www.bioinformatics.com.cn/plot_basic_ballon_plot_048_en"
+data = "页面 demo 数据（048_ballon_sample_data.xlsx）：14 基因 × 6 列（A-1/A-2/A-3/B-1/B-2/B-3），值域 1.2–11.78；四舍五入到 2 位小数后内联在 plot.py（消除 xlsx 浮点噪声）。"
+notes = "SRplot（微生信）「ballon plot」（页面 048，简介 ref ggpubr）复刻：14 基因 × 6 列 demo 矩阵内联。气泡形状 = 表单默认 circle（pch 21，可填充圆），边框色 #000000（表单默认）；大小映射 value（表单 bubble size min 1 / max 10 → scale_size range (1, 10)）；填充色映射同一 value（表单三色 lower #F5F6C7 / middle #3DA9B7 / higher #2A3B7C，midpoint = 数据范围中点 6.49，表单无 midpoint 字段），图例标题 value（表单 legend title 默认）。图幅 4 × 5 in（表单默认）。y 轴基因名用数值行号钉住自上而下顺序（gene1 在最上，SIL-1098 口径），x 轴为列名 A-1…B-3；页面无轴标题字段，labs(x=None, y=None)。theme_bw 去面板网格（气球图惯例）；刻度/图例文字 12 pt（表单 ticks/legend fontsize 默认）。T3 降级口径（SIL-1248 report §4.1）：大小与填充映射同一 value，页面仅一个图例字段（legend title = value），故抑制 size 图例、只保留填充图例（大小编码仍由气泡呈现）；页面表单 fontfamily 默认 Arial 不单独设置（站点渲染器字体口径）；不与页面 PNG 逐像素对拍，确定性内联数据 + 站点渲染器自产基线 + 人工视觉签收（SIL-1248 seq 169）。"
