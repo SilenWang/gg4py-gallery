@@ -127,8 +127,8 @@ def build():
     grid = np.linspace(1.4, 5.6, 48)
     linear = _polyfit(list(wt), list(mpg), 1)
     quadratic = _polyfit(list(wt), list(mpg), 2)
-    # 跨 CPython / Pyodide 的 numpy 版本 LAPACK 路径不同：把拟合值量化到 1e-6 再
-    # 进 IR，既保留像素级几何，又不让末位浮点差漂到 IR 字节（SIL-1356）。
+    # 用纯 Python 正规方程求系数并按普通多项式求值（不走 LAPACK）：CPython 与
+    # Pyodide 的 numpy 版本不同，避免末位浮点差把 IR 字节漂掉（SIL-1356）。
     linear_y = np.array(
         [
             sum(coefficient * value**power for power, coefficient in enumerate(linear))

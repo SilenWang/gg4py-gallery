@@ -35,6 +35,8 @@ pixi run check
 ### test:editor（Playwright）
 
 - 9 例 IR 摘要与构建期的 CPython 摘要一致（两端逐字节相同）；
+- `dataset-remote-midwest` 冒烟：浏览器真实 XHR 从同源 `datasets/` 拉取大数据集，
+  IR 摘要与 CPython 一致；
 - UI 运行状态机走到 `ok`，图与 IR 同尺寸；
 - COOP/COEP 下死循环 1 s 中断、恢复 ≤ 3 s；
 - 无隔离头时 8 s watchdog → terminate → 重建后可继续运行；
