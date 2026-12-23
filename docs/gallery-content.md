@@ -36,7 +36,7 @@ docs/cases/gallery-line-basic/
 ├── plot.py        # 浏览器可运行的源码：build() 返回 {"plot": ggplot(...), "size": [宽, 高]}
 ├── meta.toml      # family / features / title / source / notes / ci / tolerance（预留）
 ├── expected.svg   # 参考图，根节点尺寸是 pt，与 IR 的 Scene.size 一致
-└── data/          # 可选：数据 CSV（plot.py 内联同一份数值，浏览器里不读磁盘）
+└── data/          # 可选：原始数据 CSV（只作文档 / 追溯；plot.py 走 load_dataset）
 ```
 
 `meta.toml` 的常用字段：
@@ -57,10 +57,32 @@ taxonomy 没有对应词的 2D 统计词（`stat-bin-2d` / `stat-density-2d`）�
 （`geom-bin2d` 二维分箱）已经覆盖。中文「解读」不罗列这些 API 特性词，完整词表保留在
 英文 `Features:` 行（SIL-1175）。
 
+## 数据集入口
+
+内置数据集统一走 `ggio.datasets.load_dataset()`（SIL-1355 / SIL-1356）：
+
+- 内置名（`mtcars` / `iris` / `mpg` / `economics` / `midwest` / `txhousing` / `diamonds`）
+  由内核 manifest 解析；小数据集随 `gg4py.tar`，大数据集由 `build:runtime` 按内容
+  寻址落到 `dist/runtime/datasets/<name>-<sha8>.csv`，页面同源按需拉取；
+- 任意 `http(s)://` URL 由 `load_dataset("https://…")` 下载并解析，错误分支由
+  `ggio.datasets` 统一暴露；
+- 同一份 `plot.py` 在本地 CPython 与浏览器 Pyodide 走同一个入口；双端 IR 逐字节
+  对比由 `pixi run datasets:parity` 复跑。
+- `plot.py` 里**不得再内联内置数据集副本**（含子集/抽样）：`gallery-boxplot-continuous-variable`
+  的 `diamonds` 也是先 `load_dataset("diamonds")` 再做确定性抽样；`gallery-parallel-coords`
+  的 `mpg` / `cyl` / `hp` / `wt` 从 `load_dataset("mtcars")` 取，只有非内置列 `price`
+  保留字面量。`tests/test_gallery_datasets.py` 的
+  `test_no_inline_builtin_dataset_copies` 会扫描全部 `plot.py` 的 CSV 表头/数值块与
+  4 列行字面量，发现内置数据集副本即失败。
+- 不使用内置数据集、纯粹在代码里按固定算法生成的合成/教学数据仍留在 `plot.py`
+  里（无外部数据许可问题）；`data/` 目录只作文档与追溯，不被 `plot.py` 读取。
+
 ## 新增一条示例
 
 1. 新建 `docs/cases/<new-case>/`，放 `plot.py`、`meta.toml`、`expected.svg`（可选 `data/`）。
-   `plot.py` 里的数据要内联，浏览器编辑器没有磁盘也没有 `_fixtures`。
+   使用内置数据集时必须走 `ggio.datasets.load_dataset("name" | "https://…")`：
+   内置小数据集随运行时 tar / 大数据集走同源 `datasets/`，浏览器编辑器不读磁盘，
+   也没有 `_fixtures`；不要逐值抄内置数据集或其子集（防回归测试会拦）。
 2. 跑 `pixi run build:data`：会把源码转成编辑器版本、算出 IR、生成缩略图，并校验
    英文标题不含中文；任何一条失败都会列出文件名和原因。
 3. 不需要改计数：条数、family、标签都从 `docs/cases/` 和 `gallery.json` 推导（SIL-1172）。

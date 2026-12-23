@@ -28,6 +28,7 @@
   一个数，IR 逐字节一致。
 """
 
+from gg4py.datasets import load_dataset
 from ggcore.build import build_plot
 from ggcore.geom.scene import plot_layout
 from ggcore.layout import repel_labels
@@ -63,15 +64,37 @@ MARGIN_PT = 1.0
 #: 平行坐标的 5 根轴（与内核证据 examples/sil1209/layout_label.py 同序）。
 AXES = ("price", "mpg", "cyl", "hp", "wt")
 
-#: 6 个车型的原始值（确定性内联值，与内核证据 PARALLEL_ROWS 逐值一致）。
-PARALLEL_ROWS = {
-    "Toyota Corolla": [3.5, 33.9, 4.0, 65.0, 1.835],
-    "Cadillac Fleetwood": [21.5, 10.4, 8.0, 205.0, 5.250],
-    "Camaro Z28": [13.9, 13.3, 8.0, 245.0, 3.840],
-    "Honda Civic": [9.4, 30.4, 4.0, 52.0, 1.615],
-    "Merc 230": [10.4, 22.8, 4.0, 95.0, 3.150],
-    "Lincoln Continental": [22.4, 10.4, 8.0, 215.0, 5.424],
+#: 6 个车型的 price（不是 mtcars 列，保留原值）与显示顺序；其余 4 列从
+#: `ggio.datasets.load_dataset("mtcars")` 取数。
+PRICES = {
+    "Toyota Corolla": 3.5,
+    "Cadillac Fleetwood": 21.5,
+    "Camaro Z28": 13.9,
+    "Honda Civic": 9.4,
+    "Merc 230": 10.4,
+    "Lincoln Continental": 22.4,
 }
+
+
+def _parallel_rows() -> dict[str, list[float]]:
+    """`price / mpg / cyl / hp / wt` 五轴（mpg / cyl / hp / wt 来自 mtcars）。"""
+    mtcars = load_dataset("mtcars")
+    index = {str(model): i for i, model in enumerate(mtcars.column("model").values)}
+    mpg = mtcars.column("mpg").values
+    cyl = mtcars.column("cyl").values
+    hp = mtcars.column("hp").values
+    wt = mtcars.column("wt").values
+    return {
+        name: [
+            price,
+            float(mpg[index[name]]),
+            float(cyl[index[name]]),
+            float(hp[index[name]]),
+            float(wt[index[name]]),
+        ]
+        for name, price in PRICES.items()
+    }
+
 
 #: 车型配色（内核证据 CARS_COLOURS 的前 6 色，同源）。
 CARS_COLOURS = (
@@ -86,8 +109,9 @@ CARS_COLOURS = (
 
 def build():
     metrics = default_metrics()
-    names = list(PARALLEL_ROWS)
-    raw = [PARALLEL_ROWS[name] for name in names]
+    parallel_rows = _parallel_rows()
+    names = list(parallel_rows)
+    raw = [parallel_rows[name] for name in names]
     # 每根轴按 [min, max] 归一化到 [0, 1]：平行坐标的标准做法，量纲不同的
     # 列才能画在同一张图上；常数列的 span 兜底为 1（与内核证据一致）。
     low = [min(column) for column in zip(*raw, strict=True)]

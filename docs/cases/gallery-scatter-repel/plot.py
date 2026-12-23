@@ -24,6 +24,7 @@
   个数，IR 逐字节一致。
 """
 
+from gg4py.datasets import load_dataset
 from ggcore.build import build_plot
 from ggcore.geom.scene import plot_layout
 from ggcore.layout import repel_labels
@@ -54,37 +55,50 @@ _PT_PER_MM = 72.0 / 25.4
 #: 标签 bbox 之间的最小间隙（验收门槛 1 pt）。
 MARGIN_PT = 1.0
 
-#: 1974 年 Motor Trend 车型的 mpg / wt（16 行，与内核
-#: examples/sil1209/layout_label.py 的 CARS 逐值一致；全文见 data/cars.csv）。
-CARS = (
-    ("Toyota Corolla", 33.9, 1.835),
-    ("Fiat 128", 32.4, 2.200),
-    ("Honda Civic", 30.4, 1.615),
-    ("Lotus Europa", 30.4, 1.513),
-    ("Fiat X1-9", 27.3, 1.935),
-    ("Porsche 914-2", 26.0, 2.140),
-    ("Merc 240D", 24.4, 3.190),
-    ("Datsun 710", 22.8, 2.320),
-    ("Merc 230", 22.8, 3.150),
-    ("Toyota Corona", 21.5, 2.465),
-    ("Hornet 4 Drive", 21.4, 3.215),
-    ("Valiant", 18.1, 3.460),
-    ("Chrysler Imperial", 14.7, 5.345),
-    ("Camaro Z28", 13.3, 3.840),
-    ("Cadillac Fleetwood", 10.4, 5.250),
-    ("Lincoln Continental", 10.4, 5.424),
+#: 1974 年 Motor Trend 车型的 16 行顺序（数值从 `load_dataset("mtcars")` 取）。
+CARS_ORDER = (
+    "Toyota Corolla",
+    "Fiat 128",
+    "Honda Civic",
+    "Lotus Europa",
+    "Fiat X1-9",
+    "Porsche 914-2",
+    "Merc 240D",
+    "Datsun 710",
+    "Merc 230",
+    "Toyota Corona",
+    "Hornet 4 Drive",
+    "Valiant",
+    "Chrysler Imperial",
+    "Camaro Z28",
+    "Cadillac Fleetwood",
+    "Lincoln Continental",
 )
+
+
+def _cars_table():
+    mtcars = load_dataset("mtcars")
+    rows = {
+        str(model): (float(mpg), float(wt))
+        for model, mpg, wt in zip(
+            mtcars.column("model").values,
+            mtcars.column("mpg").values,
+            mtcars.column("wt").values,
+            strict=True,
+        )
+    }
+    return to_column_table(
+        {
+            "model": list(CARS_ORDER),
+            "mpg": [rows[name][0] for name in CARS_ORDER],
+            "wt": [rows[name][1] for name in CARS_ORDER],
+        }
+    )
 
 
 def build():
     metrics = default_metrics()
-    table = to_column_table(
-        {
-            "model": [row[0] for row in CARS],
-            "mpg": [row[1] for row in CARS],
-            "wt": [row[2] for row in CARS],
-        }
-    )
+    table = _cars_table()
     base = (
         ggplot(table, aes(x="wt", y="mpg"))
         + geom_point(size=2.2, colour="#4C72B0", alpha=0.85)

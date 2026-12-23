@@ -19,7 +19,7 @@
 g3 与 g4 并排占下一行；组合能力用内核的 patchwork 式组合层（`/` 上下、`|` 并排，
 经 `{"gtable": …}` 契约出图，与 gallery-network-any-input / gallery-ggthemes-showcase
 同一路径），不引入 gridExtra。`data/mtcars.csv` 不参与浏览器运行，`plot.py` 把
-qsec / drat / cyl 三列逐值内联（32 行，与内核 fixtures 的 mtcars 同值）。
+qsec / drat / cyl 三列由 `ggio.datasets.load_dataset("mtcars")` 提供（32 行）。
 
 降级与折算口径：
 
@@ -35,9 +35,7 @@ qsec / drat / cyl 三列逐值内联（32 行，与内核 fixtures 的 mtcars �
   对齐口径见内核 `docs/notes/composition.md`（panel 几何统一，固定槽位贴子图）。
 """
 
-import csv
-from io import StringIO
-
+from gg4py.datasets import load_dataset
 from ggcore.composition import Patchwork
 from ggcore.plot import aes, geom_bar, geom_boxplot, geom_point, ggplot, labs
 from ggcore.theme import theme
@@ -45,76 +43,38 @@ from ggio.frame import to_column_table
 
 SIZE = [7.2, 6.4]
 
-#: `datasets::mtcars` 的 qsec / drat / cyl（32 行，按 R 的行序；与内核
-#: fixtures 的 mtcars 同值）。
-DATA = """\
-qsec,drat,cyl
-16.46,3.9,6
-17.02,3.9,6
-18.61,3.85,4
-19.44,3.08,6
-17.02,3.15,8
-20.22,2.76,6
-15.84,3.21,8
-20,3.69,4
-22.9,3.92,4
-18.3,3.92,6
-18.9,3.92,6
-17.4,3.07,8
-17.6,3.07,8
-18,3.07,8
-17.98,2.93,8
-17.82,3,8
-17.42,3.23,8
-19.47,4.08,4
-18.52,4.93,4
-19.9,4.22,4
-20.01,3.7,4
-16.87,2.76,8
-17.3,3.15,8
-15.41,3.73,8
-17.05,3.08,8
-18.9,4.08,4
-16.7,4.43,4
-16.9,3.77,4
-14.5,4.22,8
-15.5,3.62,6
-14.6,3.54,8
-18.6,4.11,4
-"""
+
+def data():
+    """`mtcars` 的 qsec / drat / cyl（32 行）。"""
+    table = load_dataset("mtcars")
+    return to_column_table(
+        {
+            "qsec": table.column("qsec").values,
+            "drat": table.column("drat").values,
+            # 原文 color=cyl 用数值列（连续标度）；factor(cyl) 用字符串列。
+            "cyl": [float(v) for v in table.column("cyl").values],
+            "cyl_f": [str(int(v)) for v in table.column("cyl").values],
+        }
+    )
 
 
 def build(metrics=None):
-    rows = list(csv.DictReader(StringIO(DATA)))
-    table = to_column_table(
-        {
-            "qsec": [float(row["qsec"]) for row in rows],
-            "drat": [float(row["drat"]) for row in rows],
-            # 原文 color=cyl 用数值列（连续标度）；factor(cyl) 用字符串列。
-            "cyl": [float(row["cyl"]) for row in rows],
-            "cyl_f": [str(int(float(row["cyl"]))) for row in rows],
-        }
-    )
     # g2：drat × qsec 散点，colour=cyl 连续标度，原文隐藏图例。
     g2 = (
-        ggplot(table, aes(x="drat", y="qsec", colour="cyl"))
+        ggplot(data(), aes(x="drat", y="qsec", colour="cyl"))
         + geom_point(size=5)
         + theme(**{"legend.position": "none"})
     )
     # g3：qsec ~ factor(cyl) 箱线图，fill=cyl，原文隐藏图例；
     # 轴标题写回原文的列名 cyl（内部列叫 cyl_f）。
     g3 = (
-        ggplot(table, aes(x="cyl_f", y="qsec", fill="cyl_f"))
+        ggplot(data(), aes(x="cyl_f", y="qsec", fill="cyl_f"))
         + geom_boxplot()
         + labs(x="cyl")
         + theme(**{"legend.position": "none"})
     )
     # g4：factor(cyl) 计数条形图，fill=factor(cyl)，图例保留（标题同样写回 cyl）。
-    g4 = (
-        ggplot(table, aes(x="cyl_f", fill="cyl_f"))
-        + geom_bar()
-        + labs(x="cyl", fill="cyl")
-    )
+    g4 = ggplot(data(), aes(x="cyl_f", fill="cyl_f")) + geom_bar() + labs(x="cyl", fill="cyl")
     # 第一例版式：grid.arrange(g2, arrangeGrob(g3, g4, ncol=2), nrow=2)
     # → g2 满宽上一行，g3 | g4 并排下一行。
     figure: Patchwork = g2 / (g3 | g4)

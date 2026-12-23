@@ -25,7 +25,7 @@
 """
 
 import numpy as np
-
+from gg4py.datasets import load_dataset
 from ggcore.build import build_plot
 from ggcore.geom.scene import plot_layout
 from ggcore.layout import textpath_layout
@@ -53,45 +53,94 @@ PLOT_MARGIN = theme(**{"plot.margin": margin(4, 4, 4, 4)})
 LABEL_SIZE_PT = 9.07
 _PT_PER_MM = 72.0 / 25.4
 
-#: 1974 年 Motor Trend 车型的 mpg / wt（16 行，与内核
-#: examples/sil1209/layout_label.py 的 CARS 逐值一致；全文见 data/cars.csv）。
-CARS = (
-    ("Toyota Corolla", 33.9, 1.835),
-    ("Fiat 128", 32.4, 2.200),
-    ("Honda Civic", 30.4, 1.615),
-    ("Lotus Europa", 30.4, 1.513),
-    ("Fiat X1-9", 27.3, 1.935),
-    ("Porsche 914-2", 26.0, 2.140),
-    ("Merc 240D", 24.4, 3.190),
-    ("Datsun 710", 22.8, 2.320),
-    ("Merc 230", 22.8, 3.150),
-    ("Toyota Corona", 21.5, 2.465),
-    ("Hornet 4 Drive", 21.4, 3.215),
-    ("Valiant", 18.1, 3.460),
-    ("Chrysler Imperial", 14.7, 5.345),
-    ("Camaro Z28", 13.3, 3.840),
-    ("Cadillac Fleetwood", 10.4, 5.250),
-    ("Lincoln Continental", 10.4, 5.424),
+#: 1974 年 Motor Trend 车型的 16 行顺序（数值从 `load_dataset("mtcars")` 取）。
+CARS_ORDER = (
+    "Toyota Corolla",
+    "Fiat 128",
+    "Honda Civic",
+    "Lotus Europa",
+    "Fiat X1-9",
+    "Porsche 914-2",
+    "Merc 240D",
+    "Datsun 710",
+    "Merc 230",
+    "Toyota Corona",
+    "Hornet 4 Drive",
+    "Valiant",
+    "Chrysler Imperial",
+    "Camaro Z28",
+    "Cadillac Fleetwood",
+    "Lincoln Continental",
 )
+
+
+def _cars_table():
+    mtcars = load_dataset("mtcars")
+    rows = {
+        str(model): (float(mpg), float(wt))
+        for model, mpg, wt in zip(
+            mtcars.column("model").values,
+            mtcars.column("mpg").values,
+            mtcars.column("wt").values,
+            strict=True,
+        )
+    }
+    return to_column_table(
+        {
+            "model": list(CARS_ORDER),
+            "mpg": [rows[name][0] for name in CARS_ORDER],
+            "wt": [rows[name][1] for name in CARS_ORDER],
+        }
+    )
+
+
+def _polyfit(x, y, degree):
+    """最小二乘的确定性实现（正规方程 + 高斯消元，纯 Python float）。
+
+    `np.polyfit` 走 LAPACK，CPython 的 numpy 2.5 与 Pyodide 的 numpy 2.4 在
+    末位浮点上可能不同；IR 是逐字节验收，所以这里不用 LAPACK。
+    """
+    matrix = [
+        [sum(xi ** (i + j) for xi in x) for j in range(degree + 1)]
+        + [sum(yi * xi**i for xi, yi in zip(x, y, strict=True))]
+        for i in range(degree + 1)
+    ]
+    for col in range(degree + 1):
+        pivot = max(range(col, degree + 1), key=lambda row: abs(matrix[row][col]))
+        matrix[col], matrix[pivot] = matrix[pivot], matrix[col]
+        scale = matrix[col][col]
+        matrix[col] = [value / scale for value in matrix[col]]
+        for row in range(degree + 1):
+            if row == col:
+                continue
+            factor = matrix[row][col]
+            matrix[row] = [a - factor * b for a, b in zip(matrix[row], matrix[col], strict=True)]
+    return [matrix[row][-1] for row in range(degree + 1)]
 
 
 def build():
     metrics = default_metrics()
-    table = to_column_table(
-        {
-            "model": [row[0] for row in CARS],
-            "mpg": [row[1] for row in CARS],
-            "wt": [row[2] for row in CARS],
-        }
-    )
+    table = _cars_table()
     mpg = np.asarray(table.column("mpg").values, dtype=np.float64)
     wt = np.asarray(table.column("wt").values, dtype=np.float64)
     # 趋势线：线性 + 二次拟合（确定性；浏览器与构建期同一结果）。
     grid = np.linspace(1.4, 5.6, 48)
-    linear = np.polyfit(wt, mpg, 1)
-    quadratic = np.polyfit(wt, mpg, 2)
-    linear_y = np.polyval(linear, grid)
-    quadratic_y = np.polyval(quadratic, grid)
+    linear = _polyfit(list(wt), list(mpg), 1)
+    quadratic = _polyfit(list(wt), list(mpg), 2)
+    # 用纯 Python 正规方程求系数并按普通多项式求值（不走 LAPACK）：CPython 与
+    # Pyodide 的 numpy 版本不同，避免末位浮点差把 IR 字节漂掉（SIL-1356）。
+    linear_y = np.array(
+        [
+            sum(coefficient * value**power for power, coefficient in enumerate(linear))
+            for value in grid
+        ]
+    )
+    quadratic_y = np.array(
+        [
+            sum(coefficient * value**power for power, coefficient in enumerate(quadratic))
+            for value in grid
+        ]
+    )
 
     base = (
         ggplot(table, aes(x="wt", y="mpg"))

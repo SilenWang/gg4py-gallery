@@ -1,14 +1,16 @@
-"""`pixi run sync:gg4py`：把钉到 GG4PY_REV 的 release tag 检出到 `.cache/gg4py`。
+"""`pixi run sync:gg4py`：把钉到 GG4PY_REV 的内核检出到 `.cache/gg4py`。
 
-`GG4PY_REV` 只接受 gg4py 的 release tag（形如 `v0.1.1`），不再接受裸 commit：
-tag 是人读得懂的发布点，升级时换一个 tag 即可。tag 指向的 commit 每次由 git 解析，
-只用于校验检出与溯源（`pixi.toml` 注释里记一份），不作为钉值
-（见 `docs/technical-plan.md` §7）。
+`GG4PY_REV` 接受两种钉法：
 
-- 默认从 `GG4PY_REPO` 克隆（浅取），或增量 fetch 该 tag 后 checkout；
+- release tag（形如 `v0.1.2`）：发布后唯一推荐的钉法，tag 是人读得懂的发布点；
+- 40 位 commit SHA：仅用于「发布前要消费已合入的 main」的阶段（SIL-1356 的
+  gallery 迁移需要 stage 1/2 的 `load_dataset`，但内核还没有新的 release tag）。
+  发布后应换回 tag。
+
+- 默认从 `GG4PY_REPO` 克隆，或增量 fetch 该 tag / commit 后 checkout；
 - `GG4PY_SRC=../gg4py` 直接使用别人的检出（不复制、不移动）；
-- 检出后校验 HEAD：必须等于 tag 指向的 commit。开发中确实要跑别的版本时，
-  显式设置 `GG4PY_ALLOW_DRIFT=1`（会打印警告，不影响产物口径）。
+- 检出后校验 HEAD：必须等于 tag 指向的 commit 或 pin 的 commit。开发中确实要跑
+  别的版本时，显式设置 `GG4PY_ALLOW_DRIFT=1`（会打印警告，不影响产物口径）。
 """
 
 from __future__ import annotations
@@ -21,8 +23,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".cache" / "gg4py"
-#: 唯一允许的钉法：gg4py 的 release tag。裸 SHA 在这里直接拒绝（SIL-1174）。
+#: 允许的钉法：release tag（首选）或 40 位 commit SHA（发布前临时钉 main）。
 RELEASE_TAG = re.compile(r"^v\d+\.\d+\.\d+$")
+COMMIT_PIN = re.compile(r"^[0-9a-f]{40}$")
 
 
 def run(*args: str, cwd: Path | None = None) -> str:
@@ -46,6 +49,23 @@ def tag_commit(repo: Path, tag: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+def is_commit_pin(rev: str) -> bool:
+    """是否 40 位 commit SHA 钉法（SIL-1356：发布前临时钉已合入的 main）。"""
+    return bool(COMMIT_PIN.fullmatch(rev))
+
+
+def fetch_commit(repo: Path, commit: str) -> None:
+    """把远端 commit 取到本地（GitHub 允许按完整 SHA fetch）。"""
+    result = subprocess.run(
+        ("git", "-C", str(repo), "fetch", "--quiet", "origin", commit),
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        message = (result.stderr or result.stdout).strip()
+        raise SystemExit(f"拉取 commit {commit} 失败（{repo}）：{message}")
+
+
 def fetch_tag(repo: Path, tag: str) -> None:
     """把远端的这个 tag 同步到本地：tag 重打时也要跟上。"""
     ref = f"refs/tags/{tag}"
@@ -62,18 +82,27 @@ def fetch_tag(repo: Path, tag: str) -> None:
     print(f"警告：拉取 {ref} 失败，继续使用本地已有的 tag：{message}", file=sys.stderr)
 
 
-def ensure_checkout(repo_url: str, tag: str) -> Path:
+def ensure_checkout(repo_url: str, rev: str) -> Path:
     if not (CACHE / ".git").exists():
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         print(f"克隆 {repo_url} → {CACHE.relative_to(ROOT)}")
         run("git", "clone", "--quiet", "--filter=blob:none", repo_url, str(CACHE))
 
-    fetch_tag(CACHE, tag)
-    target = tag_commit(CACHE, tag)
-    if target is None:
-        raise SystemExit(f"{CACHE} 里没有 release tag {tag}（{repo_url}）")
+    if is_commit_pin(rev):
+        present = subprocess.run(
+            ("git", "-C", str(CACHE), "cat-file", "-e", f"{rev}^{{commit}}"),
+            capture_output=True,
+        )
+        if present.returncode != 0:
+            fetch_commit(CACHE, rev)
+        target = rev
+    else:
+        fetch_tag(CACHE, rev)
+        target = tag_commit(CACHE, rev)
+        if target is None:
+            raise SystemExit(f"{CACHE} 里没有 release tag {rev}（{repo_url}）")
     if rev_of(CACHE) != target:
-        print(f"检出 {tag}（{target[:12]}）")
+        print(f"检出 {rev}（{target[:12]}）")
         run("git", "-C", str(CACHE), "checkout", "--quiet", "--detach", target)
     return CACHE
 
@@ -83,9 +112,10 @@ def main() -> int:
     if not rev:
         print("GG4PY_REV 未设置（应由 pixi.toml 的 activation.env 提供）", file=sys.stderr)
         return 1
-    if not RELEASE_TAG.fullmatch(rev):
+    if not (RELEASE_TAG.fullmatch(rev) or is_commit_pin(rev)):
         print(
-            f"GG4PY_REV={rev!r} 不是 release tag：只接受形如 v0.1.1 的 tag，不再钉 commit（SIL-1174）",
+            f"GG4PY_REV={rev!r} 不是 release tag（v0.1.1）或 40 位 commit SHA；"
+            "不接受分支名 / 短 SHA（SIL-1174 / SIL-1356）",
             file=sys.stderr,
         )
         return 1
@@ -99,13 +129,22 @@ def main() -> int:
         print(f"{repo} 不是 gg4py 检出（缺 src/ggcore）", file=sys.stderr)
         return 1
 
-    target = tag_commit(repo, rev)
-    if target is None:
-        fetch_tag(repo, rev)
+    if is_commit_pin(rev):
+        target = rev
+        if target != rev_of(repo) and subprocess.run(
+            ("git", "-C", str(repo), "cat-file", "-e", f"{rev}^{{commit}}"),
+            capture_output=True,
+        ).returncode != 0:
+            print(f"{repo} 里没有 commit {rev}（先 fetch）", file=sys.stderr)
+            return 1
+    else:
         target = tag_commit(repo, rev)
-    if target is None:
-        print(f"{repo} 里没有 release tag {rev}", file=sys.stderr)
-        return 1
+        if target is None:
+            fetch_tag(repo, rev)
+            target = tag_commit(repo, rev)
+        if target is None:
+            print(f"{repo} 里没有 release tag {rev}", file=sys.stderr)
+            return 1
 
     head = rev_of(repo)
     if head != target:
@@ -118,8 +157,9 @@ def main() -> int:
 
     docs = repo / "docs" / "cases"
     cases = sorted(p for p in docs.iterdir() if (p / "meta.toml").is_file())
+    label = "commit" if is_commit_pin(rev) else "tag"
     print(
-        f"内核 {rev}（{target[:12]}） · "
+        f"内核 {label} {rev}（{target[:12]}） · "
         f"{repo.relative_to(ROOT) if repo.is_relative_to(ROOT) else repo} · {len(cases)} cases"
     )
     return 0

@@ -24,6 +24,7 @@ Netlify 都认这个语法）：
 /data/thumb/*          Cache-Control: public, max-age=3600
 /data/code/*           Cache-Control: public, max-age=3600
 /runtime/*             Cache-Control: public, max-age=604800
+/runtime/datasets/*    Cache-Control: public, max-age=31536000
 /*.br                  Content-Type: application/octet-stream
                        Content-Disposition: attachment
                        Cache-Control: public, max-age=604800
@@ -33,6 +34,8 @@ Netlify 都认这个语法）：
 
 - **COOP/COEP**：Pyodide 的 SharedArrayBuffer 中断要求 `crossOriginIsolated`。缺这两个
   头时站点自动退化为 `worker.terminate()` 恢复（8 s watchdog），功能不缺失。
+- **`/runtime/datasets/*` 单独给一年缓存**：文件名是内容寻址（`<name>-<sha8>.csv`），
+  字节不会漂移；其余 `/runtime/*` 仍随内核 commit 变化。
 - **缓存不设 `immutable`**：产物文件名没有内容哈希，换内核 commit 时同名文件内容会变；
   用 0 / 604800 秒 + ETag/304。`/assets/*` 能放心用 7 天强缓存，是因为 `build:site`
   给 `index.html` 的每个 `assets/*` 引用加了 `?v=<资产内容摘要>`（`app.css` 的字体

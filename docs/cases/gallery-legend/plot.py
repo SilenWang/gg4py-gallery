@@ -11,7 +11,7 @@
 
 口径：`legend.text` 管图例右侧的标签文字（`factor(cyl)` 的水平 4/6/8 与
 `factor(vs)` 的 0/1），`element_text()` 给颜色与字号。参数逐项照原文：8 pt 红字。
-`datasets::mtcars` 的 wt / mpg / cyl / vs 四列逐值内联（32 行，R 行序）；
+`datasets::mtcars` 的 wt / mpg / cyl / vs 四列由 `ggio.datasets.load_dataset("mtcars")` 提供（32 行，R 行序）；
 `factor(cyl)` / `factor(vs)` 落成字符串列（水平 4 → 6 → 8 与 0 → 1，与 R 的
 因子顺序一致），图例标题按 R 的映射表达式写成 `factor(cyl)` / `factor(vs)`。
 
@@ -21,9 +21,7 @@ R 对同 `order` 的 guide 按 `rlang::hash()` 排，ggcore 按美学顺序排�
 `order`：`guides(shape = guide_legend(order = 1), colour = guide_legend(order = 2))`。
 """
 
-import csv
-from io import StringIO
-
+from gg4py.datasets import load_dataset
 from ggcore.plot import aes, geom_point, ggplot, guide_legend, guides, labs
 from ggcore.theme import element_text, theme
 from ggio.frame import to_column_table
@@ -31,54 +29,17 @@ from ggio.frame import to_column_table
 #: 与原页 thecode5c-1.png 同画幅：R 默认 7 × 7 inch（1 pt = 1 px，全站口径）。
 SIZE = [7, 7]
 
-#: `datasets::mtcars` 的 wt / mpg / cyl / vs（32 行，按 R 的行序）。
-DATA = """\
-wt,mpg,cyl,vs
-2.62,21,6,0
-2.875,21,6,0
-2.32,22.8,4,1
-3.215,21.4,6,1
-3.44,18.7,8,0
-3.46,18.1,6,1
-3.57,14.3,8,0
-3.19,24.4,4,1
-3.15,22.8,4,1
-3.44,19.2,6,1
-3.44,17.8,6,1
-4.07,16.4,8,0
-3.73,17.3,8,0
-3.78,15.2,8,0
-5.25,10.4,8,0
-5.424,10.4,8,0
-5.345,14.7,8,0
-2.2,32.4,4,1
-1.615,30.4,4,1
-1.835,33.9,4,1
-2.465,21.5,4,1
-3.52,15.5,8,0
-3.435,15.2,8,0
-3.84,13.3,8,0
-3.845,19.2,8,0
-1.935,27.3,4,1
-2.14,26,4,0
-1.513,30.4,4,1
-3.17,15.8,8,0
-2.77,19.7,6,0
-3.57,15,8,0
-2.78,21.4,4,1
-"""
-
 
 def data():
     """`mtcars` 的重量、每加仑英里数、气缸数与发动机形状四列（32 行）。"""
-    rows = list(csv.DictReader(StringIO(DATA)))
+    table = load_dataset("mtcars")
     return to_column_table(
         {
-            "wt": [float(row["wt"]) for row in rows],
-            "mpg": [float(row["mpg"]) for row in rows],
+            "wt": table.column("wt").values,
+            "mpg": table.column("mpg").values,
             # `factor(cyl)` / `factor(vs)`：图例按离散水平（4/6/8 与 0/1）。
-            "cyl": [row["cyl"] for row in rows],
-            "vs": [row["vs"] for row in rows],
+            "cyl": [str(int(v)) for v in table.column("cyl").values],
+            "vs": [str(int(v)) for v in table.column("vs").values],
         }
     )
 

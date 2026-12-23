@@ -26,6 +26,13 @@ const DIGESTS = JSON.parse(
   readFileSync(path.join(REPO, "dist/runtime/editor-digests.json"), "utf-8"),
 ) as {
   cases: { id: string; digest: string; bytes: number; nodes: number }[];
+  remote_smoke?: {
+    id: string;
+    source: string;
+    digest: string;
+    bytes: number;
+    nodes: number;
+  };
 };
 
 const CASE = "srplot-gene-fold-change-bar";
@@ -146,6 +153,38 @@ test.describe("编辑器 · 运行时", () => {
       expect(result.bytes, `${expected.id} IR 字节`).toBe(expected.bytes);
       expect(result.nodes, `${expected.id} 节点数`).toBe(expected.nodes);
     }
+  });
+
+  test("大数据集经浏览器真实 XHR 按需拉取（remote_smoke）", async ({ page }) => {
+    await openCase(page, CASE);
+    const smoke = DIGESTS.remote_smoke;
+    expect(smoke, "editor-digests.json 缺少 remote_smoke").toBeTruthy();
+    if (!smoke) return;
+    const result = await page.evaluate(async (code) => {
+      const api = (
+        window as unknown as {
+          GG4PY_WASM?: {
+            render(options: { code: string; exampleId?: string }): Promise<{
+              digest: string;
+              bytes: number;
+              nodes: number;
+            }>;
+          };
+        }
+      ).GG4PY_WASM;
+      if (!api) return { ok: false as const, error: "GG4PY_WASM 未安装" };
+      try {
+        const rendered = await api.render({ code, exampleId: "dataset-remote-midwest" });
+        return { ok: true as const, ...rendered };
+      } catch (error) {
+        return { ok: false as const, error };
+      }
+    }, smoke.source);
+    expect(result.ok, `remote_smoke 运行失败：${JSON.stringify(result)}`).toBe(true);
+    if (!result.ok) return;
+    expect(result.digest, "midwest 远端拉取后的 IR digest").toBe(smoke.digest);
+    expect(result.bytes, "midwest IR 字节").toBe(smoke.bytes);
+    expect(result.nodes, "midwest 节点数").toBe(smoke.nodes);
   });
 
   test("UI 运行：状态机到 ok，图与 IR 同尺寸", async ({ page }) => {

@@ -35,6 +35,8 @@ pixi run check
 ### test:editor（Playwright）
 
 - 9 例 IR 摘要与构建期的 CPython 摘要一致（两端逐字节相同）；
+- `dataset-remote-midwest` 冒烟：浏览器真实 XHR 从同源 `datasets/` 拉取大数据集，
+  IR 摘要与 CPython 一致；
 - UI 运行状态机走到 `ok`，图与 IR 同尺寸；
 - COOP/COEP 下死循环 1 s 中断、恢复 ≤ 3 s；
 - 无隔离头时 8 s watchdog → terminate → 重建后可继续运行；
@@ -46,6 +48,15 @@ pixi run check
 `parity:ci` 是固定种子（1078）的 28 条抽样（含 8 条锚点），`parity` 是全量
 （`docs/cases/` 的实际条数，当前 248 条）。
 两侧过同一个 resvg 光栅器比较，判定口径见 [渲染器](rendering.md#像素对拍)。
+
+### datasets:parity
+
+`pixi run datasets:parity`：迁移后调用 `ggio.datasets.load_dataset()` 的 gallery
+示例，在 CPython 与 Node-Pyodide 两端各跑一遍编辑器同一条
+`ggcore.script.run_script`，逐条比 IR 的 sha256 / 字节数 / 节点数。另带
+`dataset-remote-diamonds` 冒烟：大数据集在 Pyodide 侧从本地静态服务
+`dist/runtime/datasets/` 按内容寻址拉取，返回的 IR 必须与 CPython 读包内文件一致。
+不需要 Chromium，已挂进 `pixi run check`。
 
 ### bytes:check
 

@@ -50,7 +50,7 @@ ruff = ">=0.14,<1"
 pytest = ">=8.4,<10"
 
 [feature.dev.tasks]
-lint-py = "ruff check src/build tests"
+lint-py = "ruff check src/build tests tools/datasets"
 test-py = "python -m pytest -q tests"
 
 # Playwright 走 node 侧（package.json 的 `@playwright/test`）：pypi 的 playwright
@@ -61,12 +61,11 @@ test-py = "python -m pytest -q tests"
 default = { features = ["dev"], solve-group = "default" }
 
 [activation.env]
-# 内核钉版本：只钉 gg4py 的 release tag（形如 `v0.x.x`），构建脚本拒绝裸 commit。
-# v0.1.2 是最新 release：SIL-1099 的 geom_segment / geom_curve 端点二次标度变换
-# 修复之上，新增 +11 geom、coord_break 与 layout 层等（SIL-1209 收口模块，
-# 核验见 SIL-1248）；
-# 它对应的 commit 仅作溯源、不作钉值：d7ebfdcbabb0439ea22b391e85431e89c0ece7f3。
-GG4PY_REV = "v0.1.2"
+# 内核钉版本：release tag（形如 `v0.x.x`）优先；SIL-1356 迁移需要尚未发版的
+# `ggio.datasets.load_dataset`（gg4py PR #197 / #198），所以临时钉 PR #198 的
+# merge commit `8527f98`。该 commit 就是「同一提交」的双端对比口径；gg4py 发
+# v0.1.3 后换回 tag，并重跑 `pixi run parity` 全量。
+GG4PY_REV = "8527f98d6c9511abaf800ecd25a7c86003b944eb"
 GG4PY_REPO = "https://github.com/SilenWang/gg4py"
 # 站点产物根；脚本与测试都读它，避免各处硬编码。
 GALLERY_DIST = "dist"
@@ -126,6 +125,10 @@ deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg
 # 编辑器端到端：9 例 digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复。
 "test:editor" = { cmd = "python tests/run_tests.py editor.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
 "bytes:check" = { cmd = "python src/build/bytes_check.py", depends-on = ["build:br"] }
+# SIL-1356：迁移示例的双端 IR 逐字节对比。CPython 与 Node-Pyodide 共用
+# `tools/datasets/run_cases.py`（走编辑器同一条 `ggcore.script.run_script`），
+# 只跑编辑器源码里调用 `load_dataset` 的示例；测试时不依赖浏览器 / Chromium。
+"datasets:parity" = { cmd = "python tools/datasets/parity.py", depends-on = ["build:runtime"] }
 # README / docs 的链接、命名与命令口径（纯文本检查，不联网、不依赖构建）。
 "docs:check" = { cmd = "python src/build/check_docs.py" }
 # 像素对拍：全部案例（合入前跑），或 28 条固定抽样（挂进 check）。
@@ -133,4 +136,4 @@ deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg
 # 跑（技术方案 §12）。
 parity = { cmd = "python tests/parity.py", depends-on = ["build", "setup:node", "setup:browsers"] }
 "parity:ci" = { cmd = "python tests/parity.py --ci", depends-on = ["build", "setup:node", "setup:browsers"] }
-check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "bytes:check", "parity:ci"] }
+check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "bytes:check", "parity:ci", "datasets:parity"] }

@@ -135,7 +135,13 @@ async function boot() {
     stage("archive", "gg4py.tar");
     const unpackStart = now();
     pyodide.unpackArchive(archive, "tar", { extractDir: "/app" });
-    pyodide.runPython('import os; os.chdir("/app")');
+    // `ggio.datasets` 的相对 url（如 `datasets/diamonds-243996d7.csv`）按同源
+    // 运行时根解析：被排除出首屏 tar 的大数据集由 `build:runtime` 落到
+    // `dist/runtime/datasets/`，浏览器按需 `pyxhr` 拉取（SIL-1356）。
+    pyodide.globals.set("GG_DATASETS_BASE_URL", RUNTIME);
+    pyodide.runPython(
+      'import os; os.chdir("/app"); os.environ["GGIO_DATASETS_BASE_URL"] = GG_DATASETS_BASE_URL',
+    );
     const archiveMs = now() - unpackStart;
 
     booted = true;

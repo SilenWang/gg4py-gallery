@@ -21,63 +21,24 @@ thecodeA-1.png）：
 
 口径：这里用后者——`annotate()` 是 ggplot2 对「用向量而不是映射加标注图层」的
 标准入口，也是本案例的主题；参数（位置、文案、橙色、size 7、45°、粗体）与原文
-逐项一致。`datasets::mtcars` 的 wt / mpg 两列逐值内联（32 行，R 的行序）。
+逐项一致。`datasets::mtcars` 的 wt / mpg 两列由 `ggio.datasets.load_dataset("mtcars")` 提供（32 行，R 的行序）。
 """
 
-import csv
-from io import StringIO
-
+from gg4py.datasets import load_dataset
+from ggcore.data import ColumnTable
 from ggcore.plot import aes, annotate, geom_point, ggplot
-from ggio.frame import to_column_table
 
 SIZE = [7.6, 5.2]
-
-#: `datasets::mtcars` 的 wt / mpg（32 行，按 R 的行序）。
-DATA = """\
-wt,mpg
-2.62,21
-2.875,21
-2.32,22.8
-3.215,21.4
-3.44,18.7
-3.46,18.1
-3.57,14.3
-3.19,24.4
-3.15,22.8
-3.44,19.2
-3.44,17.8
-4.07,16.4
-3.73,17.3
-3.78,15.2
-5.25,10.4
-5.424,10.4
-5.345,14.7
-2.2,32.4
-1.615,30.4
-1.835,33.9
-2.465,21.5
-3.52,15.5
-3.435,15.2
-3.84,13.3
-3.845,19.2
-1.935,27.3
-2.14,26
-1.513,30.4
-3.17,15.8
-2.77,19.7
-3.57,15
-2.78,21.4
-"""
 
 
 def data():
     """`mtcars` 的重量与油耗两列（32 行，R 行序）。"""
-    rows = list(csv.DictReader(StringIO(DATA)))
-    return to_column_table(
-        {
-            "wt": [float(row["wt"]) for row in rows],
-            "mpg": [float(row["mpg"]) for row in rows],
-        }
+    table = load_dataset("mtcars")
+    return ColumnTable(
+        [
+            ("wt", table.column("wt")),
+            ("mpg", table.column("mpg")),
+        ]
     )
 
 

@@ -3,4 +3,4 @@ features = ["colour-aes", "fill-aes", "alpha-aes", "shape-aes", "size-aes", "the
 ci = false
 title = "散点图：自定义标记的颜色、形状与透明度"
 source = "local:r-graph-gallery/273-custom-your-scatterplot-ggplot2"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/273-custom-your-scatterplot-ggplot2.html）；iris 两列逐值内联，完整数据见 data/iris.csv；theme_ipsum 以 theme_minimal 近似。"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/273-custom-your-scatterplot-ggplot2.html）；iris 两列由 load_dataset('iris') 提供；theme_ipsum 以 theme_minimal 近似。"

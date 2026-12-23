@@ -15,69 +15,23 @@ thecode2-1）：
 `panel.background` 是坐标轴之间绘图区的底色；两者都是矩形，特征由
 `element_rect()` 给。参数逐项照原文——整页绿底；面板红底、蓝边（原文没给
 `linewidth`，边框线宽沿用父元素 `rect` 的取值）。`datasets::mtcars` 的 mpg / wt
-两列逐值内联（32 行，R 行序）。
+两列由 `ggio.datasets.load_dataset("mtcars")` 提供（32 行，R 行序）。
 
 页面另外两节（`panel.grid.major` / `panel.grid.minor` 的线型与移除）不在本图，
 本案例只复刻「背景色」这一节。
 """
 
-import csv
-from io import StringIO
-
+from gg4py.datasets import load_dataset
 from ggcore.plot import aes, geom_point, ggplot
 from ggcore.theme import element_rect, theme
-from ggio.frame import to_column_table
 
-#: 与原页 thecode2-1.png 同画幅：R 默认 7 × 7 inch（1 pt = 1 px，全站口径）。
+#: 与原页同画幅：R 默认 7 × 7 inch（1 pt = 1 px，全站口径）。
 SIZE = [7, 7]
-
-#: `datasets::mtcars` 的 mpg / wt（32 行，按 R 的行序）。
-DATA = """\
-mpg,wt
-21,2.62
-21,2.875
-22.8,2.32
-21.4,3.215
-18.7,3.44
-18.1,3.46
-14.3,3.57
-24.4,3.19
-22.8,3.15
-19.2,3.44
-17.8,3.44
-16.4,4.07
-17.3,3.73
-15.2,3.78
-10.4,5.25
-10.4,5.424
-14.7,5.345
-32.4,2.2
-30.4,1.615
-33.9,1.835
-21.5,2.465
-15.5,3.52
-15.2,3.435
-13.3,3.84
-19.2,3.845
-27.3,1.935
-26,2.14
-30.4,1.513
-15.8,3.17
-19.7,2.77
-15,3.57
-21.4,2.78
-"""
 
 
 def data():
-    """`mtcars` 的每加仑英里数与重量两列（32 行，R 行序）。"""
-    rows = list(csv.DictReader(StringIO(DATA)))
-    return to_column_table(
-        {
-            "mpg": [float(row["mpg"]) for row in rows],
-            "wt": [float(row["wt"]) for row in rows],
-        }
-    )
+    """`mtcars` 的重量与每加仑英里数（32 行）。"""
+    return load_dataset("mtcars")
 
 
 def build() -> dict:
