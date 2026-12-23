@@ -1,4 +1,4 @@
-// 在 **Pyodide 里**把内核 `src/{ggcore,ggio}` 预编译成 `.pyc`（构建期，不在用户侧）。
+// 在 **Pyodide 里**把内核 `src/{ggcore,ggio,gg4py}` 预编译成 `.pyc`（构建期，不在用户侧）。
 //
 // 为什么必须在 Pyodide 里编：`.pyc` 的魔法数跟 CPython 版本绑定，浏览器里跑的是
 // pyodide@314.0.7 的 CPython 3.14，而构建机（pixi 环境）是 3.12——桌面编出来的
@@ -41,7 +41,7 @@ function parseArgs(argv) {
   };
 }
 
-/** `src/{ggcore,ggio}` → [相对 `src/` 的路径, 字节]（跳过缓存与备份）。 */
+/** `src/{ggcore,ggio,gg4py}` → [相对 `src/` 的路径, 字节]（跳过缓存与备份）。 */
 function sourceTree(src) {
   const files = [];
   const walk = (dir) => {
@@ -55,7 +55,7 @@ function sourceTree(src) {
       }
     }
   };
-  for (const pkg of ["ggcore", "ggio"]) walk(join(src, pkg));
+  for (const pkg of ["ggcore", "ggio", "gg4py"]) walk(join(src, pkg));
   if (files.length === 0) throw new Error(`${src} 下没有可编译的源码`);
   return files;
 }
@@ -71,7 +71,7 @@ async function main() {
 
   // 挂载点 `/app` 与 worker 一致（`unpackArchive(..., {extractDir: "/app"})`），
   // 所以 pyc 里的 `co_filename` 就是页面里 traceback 会显示的那条路径。
-  for (const pkg of ["ggcore", "ggio"]) pyodide.FS.mkdirTree(`/app/src/${pkg}`);
+  for (const pkg of ["ggcore", "ggio", "gg4py"]) pyodide.FS.mkdirTree(`/app/src/${pkg}`);
   for (const [rel, data] of sourceTree(args.src)) {
     const full = `/app/src/${rel}`;
     pyodide.FS.mkdirTree(dirname(full));

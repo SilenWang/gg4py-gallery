@@ -78,6 +78,18 @@ IR 与 CPython 逐字节一致；`test:editor` 用构建期算好的 CPython 摘
   卡片带「已修改」标记；「恢复默认」清掉该 case 的本地修改。
 - 复制代码、导出当前图形（SVG / PNG）都在详情弹窗里，导出用的是现场渲染的同一份 SVG。
 
+## 数据集
+
+示例/编辑器代码统一用 `ggio.datasets.load_dataset("name")` 或
+`load_dataset("https://…")`。worker 启动时把 `GGIO_DATASETS_BASE_URL` 指向同源
+`<origin>/runtime/`：
+
+- 小数据集（`mtcars` / `iris` / `mpg` / `economics`）在 `gg4py.tar` 里，完全离线；
+- 大数据集（`diamonds` / `midwest` / `txhousing`）由 `build:runtime` 落到
+  `dist/runtime/datasets/`，第一次 `load_dataset()` 时经 `pyxhr` 按需拉取并校验
+  sha256 / size；
+- 跨域 URL 受目标站点 CORS 约束；官方大数据集默认同源，不需要额外 CORS 配置。
+
 ## 限额与依赖
 
 - 单次运行允许的 Python 包与 Pyodide 轮子一致：`numpy`、`contourpy`。

@@ -88,8 +88,9 @@ esbuild 打两个入口：
 | 文件 | 内容 |
 | --- | --- |
 | `pyodide/` | Pyodide 314.0.7 核心 + numpy / contourpy 轮子 |
-| `gg4py.tar` | `ggcore` / `ggio` 的确定性 tar，`.pyc` 预编译 |
-| `manifest.json` | 逐文件字节、sha256、线上字节与 boot 账本 |
+| `gg4py.tar` | `ggcore` / `ggio` / `gg4py` 的确定性 tar，`.pyc` 预编译；带 `url` 的大数据集排除在外 |
+| `datasets/` | 内核 manifest 里带 `url` 的大数据集，按内容寻址落盘（`datasets/<name>-<sha8>.csv`），同源按需拉取 |
+| `manifest.json` | 逐文件字节、sha256、线上字节与 boot 账本；`datasets` 列出懒加载资产 |
 | `editor-digests.json` | 9 条代表案例在 CPython 上的 IR 摘要（测试对照物） |
 
 三个容易踩的点：

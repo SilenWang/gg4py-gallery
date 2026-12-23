@@ -47,6 +47,15 @@ pixi run check
 （`docs/cases/` 的实际条数，当前 248 条）。
 两侧过同一个 resvg 光栅器比较，判定口径见 [渲染器](rendering.md#像素对拍)。
 
+### datasets:parity
+
+`pixi run datasets:parity`：迁移后调用 `ggio.datasets.load_dataset()` 的 gallery
+示例，在 CPython 与 Node-Pyodide 两端各跑一遍编辑器同一条
+`ggcore.script.run_script`，逐条比 IR 的 sha256 / 字节数 / 节点数。另带
+`dataset-remote-diamonds` 冒烟：大数据集在 Pyodide 侧从本地静态服务
+`dist/runtime/datasets/` 按内容寻址拉取，返回的 IR 必须与 CPython 读包内文件一致。
+不需要 Chromium，已挂进 `pixi run check`。
+
 ### bytes:check
 
 按 `.br` 实测字节核对两条传输预算，逐项打印明细，超出即失败。数字见

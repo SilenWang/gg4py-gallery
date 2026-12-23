@@ -62,8 +62,14 @@ CORE_FILES = (
 )
 #: 编辑器允许的包（技术方案 §10.5）；contourpy 依赖 numpy，一起装。
 WHEELS = ("numpy", "contourpy")
-#: 打进源码包的包：与内核 worker 一致。
-PACKAGES = ("ggcore", "ggio")
+#: 打进源码包的包：ggcore / ggio，以及顶层再导出 `gg4py.datasets` 的 gg4py 包
+#: （SIL-1356：gallery 示例用 `from gg4py.datasets import load_dataset`，浏览器 tar
+#: 里必须有 gg4py 包，否则该 import 在 Pyodide 里 ModuleNotFoundError）。
+PACKAGES = ("ggcore", "ggio", "gg4py")
+#: 内核数据集 manifest 与数据目录（SIL-1356）：带 `url` 的大数据集不进首屏
+#: `gg4py.tar`，按内容寻址落到 `dist/runtime/datasets/`，浏览器按需同源拉取。
+DATASET_MANIFEST = GG4PY / "src" / "ggio" / "datasets" / "manifest.json"
+DATASET_DATA = GG4PY / "src" / "ggio" / "datasets" / "data"
 #: brotli：q11 + 收益门槛（省下的字节抵不上构建时间与一份重复存储）。
 BROTLI_QUALITY = 11
 MIN_BROTLI_GAIN = 0.02
@@ -78,8 +84,7 @@ BOOT_FILES = (
     "gg4py.tar",
 )
 
-#: 9 个代表案例（全部来自图库的 79 条成品图）：覆盖点/线/柱/箱线/直方/面积/
-#: 分面/极坐标/渐变。顺序即测试顺序。
+#: 9 个代表案例：覆盖点/线/柱/箱线/直方/面积/分面/极坐标/渐变。顺序即测试顺序。
 DIGEST_CASES = (
     "gallery-scatterplot-basic",
     "gallery-line-multi-groups",
@@ -190,8 +195,37 @@ def fetch_wheel(lock: dict, name: str, target: Path) -> dict:
     }
 
 
+def dataset_entries() -> dict[str, dict]:
+    """读内核数据集 manifest 的条目表；没有 manifest 时返回空表。"""
+    if not DATASET_MANIFEST.is_file():
+        return {}
+    raw = json.loads(DATASET_MANIFEST.read_text(encoding="utf-8"))
+    entries = raw.get("datasets", raw) if isinstance(raw, dict) else None
+    if not isinstance(entries, dict):
+        raise SystemExit(f"数据集 manifest {DATASET_MANIFEST} 的 datasets 必须是对象")
+    return entries
+
+
+def large_dataset_entries() -> dict[str, dict]:
+    """带 `url` 的大数据集：不随首屏 tar，按内容寻址落到 `dist/runtime/datasets/`。"""
+    return {
+        name: entry
+        for name, entry in dataset_entries().items()
+        if isinstance(entry, dict) and entry.get("url")
+    }
+
+
 def source_files() -> list[tuple[str, bytes]]:
-    """`src/{ggcore,ggio}` 的打包清单：排序 + 跳过缓存/备份；路径从仓库根算起。"""
+    """`src/{ggcore,ggio}` 的打包清单：排序 + 跳过缓存/备份；路径从仓库根算起。
+
+    manifest 里带 `url` 的大数据集文件不进首屏 tar（它们在 wheel 里仍随包发货，
+    本地 CPython 离线可用；浏览器侧由 `stage_datasets()` 落到 `datasets/`）。
+    """
+    excluded = {
+        f"src/ggio/datasets/data/{entry['file']}"
+        for entry in large_dataset_entries().values()
+        if entry.get("file")
+    }
     entries: list[tuple[str, bytes]] = []
     for package in PACKAGES:
         root = GG4PY / "src" / package
@@ -202,7 +236,10 @@ def source_files() -> list[tuple[str, bytes]]:
                 continue
             if "__pycache__" in path.parts or path.suffix in (".pyc", ".orig"):
                 continue
-            entries.append((path.relative_to(GG4PY).as_posix(), path.read_bytes()))
+            relative = path.relative_to(GG4PY).as_posix()
+            if relative in excluded:
+                continue
+            entries.append((relative, path.read_bytes()))
     if not entries:
         raise SystemExit(f"{GG4PY}/src 下没有可打包的源码")
     return entries
@@ -291,6 +328,56 @@ def build_archive(target: Path, runtime: Path, *, bytecode: bool = True, optimiz
         "bytecode_compile_ms": meta.get("compile_ms"),
         "pyodide": meta.get("pyodide"),
     }
+
+
+def stage_datasets(target: Path) -> list[dict]:
+    """把 manifest 里带 `url` 的大数据集按内容寻址落到 `dist/runtime/datasets/`。
+
+    文件名与 manifest 的 `url` 必须一致（`datasets/<name>-<sha8>.csv`），构建时
+    校验 sha256 / size；绝对 `http(s)://` url 指向外部托管时不在此落盘。
+    """
+    entries = large_dataset_entries()
+    if not entries:
+        return []
+    target.mkdir(parents=True, exist_ok=True)
+    files: list[dict] = []
+    for name, entry in sorted(entries.items()):
+        file_name = entry.get("file")
+        url = entry.get("url")
+        if not isinstance(file_name, str) or not isinstance(url, str):
+            raise SystemExit(f"数据集 {name!r} 的 file / url 必须是字符串")
+        source = DATASET_DATA / file_name
+        if not source.is_file():
+            raise SystemExit(f"数据集 {name!r} 缺少数据文件 {source}")
+        data = source.read_bytes()
+        digest = sha256_bytes(data)
+        expected_sha = entry.get("sha256")
+        if isinstance(expected_sha, str) and expected_sha.lower() != digest:
+            raise SystemExit(
+                f"数据集 {name!r} 的 sha256 与 manifest 不符：实际 {digest}，manifest {expected_sha}"
+            )
+        if entry.get("size") is not None and entry["size"] != len(data):
+            raise SystemExit(
+                f"数据集 {name!r} 的 size 与 manifest 不符：实际 {len(data)}，manifest {entry['size']}"
+            )
+        if url.lower().startswith(("http://", "https://")):
+            continue
+        expected = f"datasets/{name}-{digest[:8]}{source.suffix}"
+        if url != expected:
+            raise SystemExit(
+                f"数据集 {name!r} 的 manifest url {url!r} 不是内容寻址路径 {expected!r}"
+            )
+        destination = target / expected.removeprefix("datasets/")
+        destination.write_bytes(data)
+        files.append(
+            {
+                "file": expected,
+                "dataset": name,
+                "bytes": len(data),
+                "sha256": digest,
+            }
+        )
+    return files
 
 
 def brotli_bytes(data: bytes, quality: int = BROTLI_QUALITY) -> bytes:
@@ -386,15 +473,17 @@ def main(argv: list[str] | None = None) -> int:
     files = stage_core(package, RUNTIME / "pyodide")
     files.extend(fetch_wheel(lock, name, RUNTIME / "pyodide") for name in WHEELS)
     archive = build_archive(RUNTIME / "gg4py.tar", RUNTIME, bytecode=not args.no_bytecode, optimize=args.optimize)
+    dataset_files = stage_datasets(RUNTIME / "datasets")
 
-    # 预压缩：运行时里值得压的那几个 + 源码包。轮子是 zip，不压。
-    for entry in files:
+    # 预压缩：运行时里值得压的那几个 + 源码包 + 大数据集。轮子是 zip，不压。
+    for entry in files + dataset_files:
         info = (
             {"bytes": entry["bytes"], "wire_bytes": entry["bytes"], "encoding": None}
             if args.no_brotli
             else stage_brotli(RUNTIME / entry["file"])
         )
         entry.update({"wire_bytes": info["wire_bytes"], "encoding": info["encoding"]})
+    files.extend(dataset_files)
     archive_info = (
         {"bytes": archive["bytes"], "wire_bytes": archive["bytes"], "encoding": None}
         if args.no_brotli
@@ -419,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
         "pyodide_version": PYODIDE_VERSION,
         "abi": lock.get("info", {}),
         "files": files,
+        "datasets": [entry["file"] for entry in dataset_files],
         "archive": archive,
         #: boot = 运行时核心 + lock + 源码包（轮子按需加载，不计入）。
         "boot_bytes": sum(entry["bytes"] for entry in boot),
@@ -446,6 +536,13 @@ def main(argv: list[str] | None = None) -> int:
         f"{'br' if archive.get('encoding') else '  '}  {archive['file']} "
         f"({archive['entries']} files, bytecode={archive['bytecode']})"
     )
+    if dataset_files:
+        print(
+            "datasets: " + ", ".join(
+                f"{entry['dataset']}={entry['file']} ({entry['bytes']:,d} B)"
+                for entry in dataset_files
+            )
+        )
     print(
         f"boot: {manifest['boot_bytes']:,d} B raw · {manifest['boot_wire_bytes']:,d} B wire "
         f"· digests {len(digests['cases'])} 例"

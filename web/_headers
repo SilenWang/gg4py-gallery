@@ -45,6 +45,9 @@ https://gg4py-gallery.pages.dev/*
 /runtime/*
   Cache-Control: public, max-age=604800
 
+/runtime/datasets/*
+  Cache-Control: public, max-age=31536000
+
 # `.br` 旁路文件只为支持预压缩的静态服务器（nginx `brotli_static on` / Caddy
 # `precompressed br` / 本仓库的 serve.py）准备。Cloudflare Pages 在边缘动态
 # Brotli，不会用它们；这里显式禁掉直接访问，避免把压缩字节当正文下发。

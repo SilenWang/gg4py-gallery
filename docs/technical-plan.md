@@ -13,7 +13,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 | 代码执行 | Pyodide 314 + `ggcore.script.run_script` | 与 CPython 逐字节一致（532/532，4,746,134 B） |
 | 编辑器 | CodeMirror 6（单文件 bundle） | gg4py `editor:build` 已有产线，gzip 151 KB |
 | 页面框架 | 原型的 HTML/CSS/信息架构，**不引入前端框架** | 原型是单页 vanilla 实现，保持像素契约的成本最低 |
-| 内核依赖 | 钉住 gg4py 的一个 release tag，构建期同步 | 内核无需改动；钉版本可复现，避免两套几何 |
+| 内核依赖 | 钉住 gg4py 的 release tag（发布前可临时钉 40 位 commit），构建期同步 | 内核无需改动；钉版本可复现，避免两套几何 |
 | 部署 | 任意静态托管（首选 Cloudflare Pages） | `dist/` 即产物，不绑定平台；public 仓库免授权直连 |
 
 一句话：**图库页不加载 Pyodide；点「运行」时才付 6.5 MB 的运行时成本。**

@@ -3,4 +3,4 @@ features = ["aes-mapping"]
 ci = false
 title = "散点图：鸢尾花的花萼长宽"
 source = "local:r-graph-gallery/272-basic-scatterplot-with-ggplot2"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/272-basic-scatterplot-with-ggplot2.html）；iris 两列逐值内联（150 行），完整数据见 data/iris.csv。"
+notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/272-basic-scatterplot-with-ggplot2.html）；iris 两列由 load_dataset('iris') 提供（150 行）。"
