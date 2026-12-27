@@ -110,6 +110,14 @@ Pyodide 可用、改代码能重新出图），只是首次点「运行」多下
 4. 验收：首屏 `dist/index.html` 响应带 `Cross-Origin-Opener-Policy: same-origin` 与
    `Cross-Origin-Embedder-Policy: require-corp`，页面里 `crossOriginIsolated === true`。
 
+### Pages Functions（`/mcp`）
+
+`functions/mcp.ts` 是仓库里唯一的 Pages Function（只读 MCP 端点，见
+[mcp.md](mcp.md)）。它跟着 `pixi run deploy` 一起上线：wrangler 在部署时自动拾取
+仓库根目录的 `functions/` 并转译打包，**不需要单独的构建步骤**，也不新增 CI 步骤；
+本地用 `pixi run dev:mcp` 起同一个入口调试。`functions/**` 在部署白名单里，
+改动合入 `main` 即触发部署，部署后的冒烟会带 MCP 检查（见下文「本地复跑」）。
+
 ### 自动部署（push main 且命中白名单即上线）
 
 `.github/workflows/deploy.yml` 会在推送到 `main` 且改动命中下方白名单时构建并直传
@@ -133,14 +141,16 @@ Pages，也可以在 Actions 页面手动 `workflow_dispatch`。
 | --- | --- |
 | `src/**` | 构建脚本、站点 TS/CSS（esbuild 入口），以及 `build:fonts` 读的文案表 |
 | `web/**` | `index.html`、`_headers`、`worker.js`、woff2 字体 |
+| `functions/**` | MCP Pages Function（`functions/mcp.ts`）；wrangler 部署时转译打包，直接进线上产物（SIL-1395 起） |
 | `docs/cases/**` | 图库唯一数据源：IR、缩略图、`gallery.json`、编辑器源码 |
+| `docs/guides/**` | 52 族成图指南 TOML（`build:guides` 的输入 → `dist/data/guides.json`） |
 | `pixi.toml` / `pixi.lock` | `GG4PY_REV` 与全部依赖；内核 pin 在 `activation.env` |
 | `package.json` | codemirror / typescript / wrangler 版本 |
 | `tsconfig.json` | esbuild 读的 TS 转译选项 |
 | `.github/workflows/deploy.yml` | 改部署流程本身 |
 
-以下**不会**触发：`README*.md`、`docs/*.md`、`tests/**`、
-`.github/workflows/ci.yml`、`design/**`、`ruff.toml`、`tsconfig.render.json`。
+以下**不会**触发：`README*.md`、`docs` 顶层 `*.md`（`cases/` 与 `guides/` 除外）、`tests/**`、
+`.github/workflows/ci.yml`、`design/**`、`ruff.toml`、`tsconfig.render.json`、`tsconfig.functions.json`。
 它们只影响文档、门禁或类型检查，不改变 `dist/` 的任何字节。特别是
 `design/prototype/`：它是视觉契约，站点实际加载的是 `src/site/style/` 下的移植
 副本，改原型不会自动进产物。
@@ -170,8 +180,14 @@ pixi run deploy:init                  # 只在项目不存在时需要
 ```
 
 流程里有四道闸：`sync:gg4py`（钉 `GG4PY_REV`）→ `build` + `build:br` →
-`bytes:check`（超预算就停在发布前）→ `deploy`。部署后在 `gg4py.link` 与
-`gg4py-gallery.pages.dev` 上各验一遍三个响应头，缺任何一个直接失败。
+`bytes:check`（超预算就停在发布前）→ `deploy`。部署后有两段冒烟，都在
+`gg4py.link` 与 `gg4py-gallery.pages.dev` 上各跑一遍：
+
+1. **响应头**：COOP / COEP / nosniff 三个头各验一遍，缺任何一个直接失败。
+2. **MCP**（SIL-1395 起）：POST `/mcp` 的 `server/discover` 与 `tools/list`，
+   确认端点可达、恰好 6 个只读工具；再确认 `GET /mcp` 返回 405 + `Allow: POST`。
+   端点契约本身（结构化错误、Origin 三态、版本一致性）由本地门禁
+   `pixi run test:mcp` 覆盖，见 [mcp.md](mcp.md)。
 
 注意这道冒烟把**域名**也算进了门禁：`gg4py.link` 解析出问题时 Deploy 会变红，
 但站点本身没坏。看到冒烟步骤失败先看是哪个地址——两个地址都失败才是部署问题。

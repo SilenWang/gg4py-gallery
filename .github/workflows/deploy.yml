@@ -20,16 +20,20 @@ name: Deploy
 #   src/**        构建脚本 + 站点 TS/CSS（esbuild 入口）；build:fonts 还读
 #                 src/build/{family_labels,title_heads}.py 与 src/site/i18n.ts
 #   web/**        index.html、_headers、worker.js、woff2 字体
+#   functions/**  MCP Pages Function（functions/mcp.ts）；wrangler 部署时转译
+#                 打包，直接进线上产物（SIL-1395 起）
 #   docs/cases/** 图库唯一数据源（IR / 缩略图 / gallery.json / 编辑器源码）
+#   docs/guides/** 52 族成图指南 TOML（build:guides 的输入 → dist/data/guides.json）
 #   pixi.toml     GG4PY_REV 与全部依赖；内核 pin 在 activation.env
 #   pixi.lock     环境精确版本
 #   package.json  codemirror / typescript / wrangler（esbuild 另由 pixi 提供）
 #   tsconfig.json esbuild 读的 TS 转译选项
 #   deploy.yml    改部署流程本身，值得跑一次验证
 #
-# 明确不触发：README*.md、docs/**（cases 除外）、tests/**、ci.yml、design/**、
-# ruff.toml、tsconfig.render.json——它们只影响文档、门禁或类型检查，不改变
-# dist/ 的任何字节。`design/prototype/` 是视觉契约，站点加载的是
+# 明确不触发：README*.md、docs 顶层 *.md（cases/ 与 guides/ 除外）、tests/**、
+# ci.yml、design/**、ruff.toml、tsconfig.render.json、tsconfig.functions.json
+# ——它们只影响文档、门禁或类型检查，不改变 dist/ 的任何字节。
+# `design/prototype/` 是视觉契约，站点加载的是
 # src/site/style/ 下的移植副本，改原型不会自动进产物。
 # 纯文档 / 测试 push 合入 main 后线上不会更新，这是有意的；需要时手动
 # workflow_dispatch。详见 docs/deployment.md「哪些改动会触发自动部署」。
@@ -40,7 +44,9 @@ on:
     paths:
       - 'src/**'
       - 'web/**'
+      - 'functions/**'
       - 'docs/cases/**'
+      - 'docs/guides/**'
       - 'pixi.toml'
       - 'pixi.lock'
       - 'package.json'
@@ -162,3 +168,35 @@ jobs:
             done
           done
           echo "响应头检查通过"
+
+      # SIL-1395 部署后 MCP 冒烟：确认线上 /mcp 可达且协议入口正确。
+      # POST server/discover（协议版本 + 服务身份）→ POST tools/list（恰好 6 个
+      # 只读工具）→ GET /mcp 必须 405 + Allow: POST（无 session / 无 GET 流）。
+      # 只验线上可达性与工具数量；逐项契约（结构化错误、Origin 三态、版本一致性）
+      # 由本地门禁 `pixi run test:mcp`（tests/mcp_smoke.py）覆盖，不在这里重复。
+      - name: 部署后 MCP 冒烟（生产域名 + pages.dev）
+        run: |
+          set -euo pipefail
+          for base in "https://gg4py.link" "https://gg4py-gallery.pages.dev"; do
+            echo "MCP 冒烟 $base/mcp"
+            discover=$(curl -sS --max-time 30 -X POST "$base/mcp" \
+              -H 'Content-Type: application/json' \
+              -H 'MCP-Protocol-Version: 2026-07-28' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"server/discover"}')
+            echo "$discover"
+            echo "$discover" | grep -q '"protocolVersion"' || { echo "server/discover 未返回 protocolVersion"; exit 1; }
+            tools=$(curl -sS --max-time 30 -X POST "$base/mcp" \
+              -H 'Content-Type: application/json' \
+              -H 'MCP-Protocol-Version: 2026-07-28' \
+              -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')
+            for tool in get_started get_syntax_guide list_families search_cases get_case get_drawing_guide; do
+              echo "$tools" | grep -qE "\"name\"[[:space:]]*:[[:space:]]*\"$tool\"" || { echo "tools/list 缺少工具：$tool"; exit 1; }
+            done
+            tool_count=$(echo "$tools" | grep -o '"inputSchema"' | wc -l || true)
+            [ "$tool_count" -eq 6 ] || { echo "工具数不是 6：$tool_count"; exit 1; }
+            status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$base/mcp")
+            [ "$status" = "405" ] || { echo "GET /mcp 应返回 405，实际 $status"; exit 1; }
+            allow=$(curl -sS -D - -o /dev/null --max-time 30 "$base/mcp" | tr -d '\r' | grep -i '^allow:' || true)
+            echo "$allow" | grep -qi 'POST' || { echo "GET /mcp 缺少 Allow: POST 头"; exit 1; }
+          done
+          echo "MCP 冒烟通过"
