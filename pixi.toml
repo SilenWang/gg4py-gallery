@@ -133,6 +133,10 @@ deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg
 "test:site" = { cmd = "python tests/run_tests.py site.spec.ts", depends-on = ["build:br", "setup:node", "setup:browsers"] }
 # 编辑器端到端：9 例 digest vs CPython、死循环中断/看门狗、5 种错误面、保存/刷新/恢复。
 "test:editor" = { cmd = "python tests/run_tests.py editor.spec.ts", depends-on = ["build", "setup:node", "setup:browsers"] }
+# SIL-1395：MCP 门禁测试——起本地 `wrangler pages dev dist`（与 dev:mcp 同一入口），
+# 对 /mcp 逐项打 HTTP：6 个只读工具、结构化错误、Origin 三态、GET 405、版本一致性
+# 与站点响应头（tests/mcp_smoke.py）。dist/ 产物由 build 保证。
+"test:mcp" = { cmd = "python tests/mcp_smoke.py", depends-on = ["build", "setup:node"] }
 "bytes:check" = { cmd = "python src/build/bytes_check.py", depends-on = ["build:br"] }
 # SIL-1356：迁移示例的双端 IR 逐字节对比。CPython 与 Node-Pyodide 共用
 # `tools/datasets/run_cases.py`（走编辑器同一条 `ggcore.script.run_script`），
@@ -145,4 +149,4 @@ deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg
 # 跑（技术方案 §12）。
 parity = { cmd = "python tests/parity.py", depends-on = ["build", "setup:node", "setup:browsers"] }
 "parity:ci" = { cmd = "python tests/parity.py --ci", depends-on = ["build", "setup:node", "setup:browsers"] }
-check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "bytes:check", "parity:ci", "datasets:parity"] }
+check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "test:mcp", "bytes:check", "parity:ci", "datasets:parity"] }

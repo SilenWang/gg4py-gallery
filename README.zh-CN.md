@@ -55,6 +55,7 @@ pixi run dev   # 同步内核 → 构建 → 预压缩 → 起本地静态服务
 | [测试与门禁](docs/testing.md) | 测试任务覆盖什么、CI 在 PR 与 main 上分别跑什么 |
 | [传输预算](docs/performance.md) | 首屏与编辑器 boot 两条预算、`.br` 预压缩和实测数字 |
 | [部署](docs/deployment.md) | 把 `dist/` 发布到静态托管的步骤、必需响应头与冒烟验收 |
+| [MCP 服务](docs/mcp.md) | 只读 `/mcp` 端点：协议与入口、6 个工具、数据来源、版本一致性与回滚 |
 | [技术方案（v1 定稿）](docs/technical-plan.md) | 站点形态、架构边界、验收门禁背后的设计决策 |
 
 视觉契约是第三方 UI 原型，原样保留在 [design/prototype/](design/prototype/)

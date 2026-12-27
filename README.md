@@ -43,6 +43,7 @@ The port is the first free one starting from 8000; check the startup log. Full s
 | [Testing & gates](docs/testing.md) | What the test tasks cover, and what CI runs on PRs vs. main |
 | [Transfer budget](docs/performance.md) | The two budgets (first screen and editor boot), `.br` precompression, and measured numbers |
 | [Deployment](docs/deployment.md) | Publishing `dist/` to static hosting, required response headers, and smoke checks |
+| [MCP service](docs/mcp.md) | The read-only `/mcp` endpoint: protocol, six tools, data sources, versioning, and rollback |
 | [Technical plan (v1, final)](docs/technical-plan.md) | The design decisions behind the site's shape, architecture boundaries, and acceptance gates |
 
 The visual contract is a third-party UI prototype, kept as-is under [design/prototype/](design/prototype/)
