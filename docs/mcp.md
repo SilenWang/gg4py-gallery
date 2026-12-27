@@ -9,11 +9,13 @@
 - 线上地址：`https://gg4py.link/mcp` 与 `https://gg4py-gallery.pages.dev/mcp`
   （两者是同一个 Pages 项目的两个域名，行为一致）。
 - 协议：**MCP 2026-07-28 无状态**。一条 JSON-RPC 消息一次 POST；无 session、无
-  GET 流、无 SSE；发现入口是 `server/discover`（该版本已移除 `initialize` 握手）。
+  GET 流、无 SSE；发现入口是 `server/discover`（该版本已移除 `initialize` 握手；
+  旧版客户端的 `initialize` 兼容见下节）。
 - `GET /mcp` 返回 **405** + `Allow: POST`；除 POST / OPTIONS 外一律 405。
-- 可选请求头：`MCP-Protocol-Version`（发了就必须是 `2026-07-28`，否则 400）、
+- 可选请求头：`MCP-Protocol-Version`（发了就必须在受支持集合内——`2026-07-28` 与
+  legacy `2024-11-05` / `2025-03-26` / `2025-06-18` / `2025-11-25`，否则 400）、
   `Mcp-Method` / `Mcp-Name`（发了就必须与正文一致，否则 400）。响应头统一回填
-  `MCP-Protocol-Version`。
+  `MCP-Protocol-Version`（legacy 请求回填的是本次协商出的版本）。
 - **Origin 三态**：白名单（`https://gg4py.link`、`https://gg4py-gallery.pages.dev`、
   `http://localhost:8788`）放行并回填 `Access-Control-Allow-Origin`；其余 Origin 一律
   403；不带 Origin 的非浏览器客户端（curl、Agent）放行。OPTIONS 预检同口径。
@@ -30,6 +32,36 @@ curl -sS -X POST https://gg4py.link/mcp \
 `server/discover` 返回 `protocolVersion`、`supportedProtocolVersions`、`serverInfo`
 （`gg4py-gallery` 1.0.0）、`capabilities`、`instructions` 以及 `catalogVersion` /
 `gg4pyRev` 两个版本字段。
+
+## 旧版客户端兼容（SIL-1408）
+
+WorkBuddy 等按 2025-xx Streamable HTTP 规范实现的客户端开局先发 `initialize`
+握手，此前会得到 `-32601 Method not found`。现在 `/mcp` 接受这条握手：
+
+- **版本协商**：`MCP-Protocol-Version` 头优先（`2026-07-28` 与四个 legacy 版本
+  都接受）；无头时 `initialize` 按 `params.protocolVersion` 协商（只认
+  `2024-11-05` / `2025-03-26` / `2025-06-18` / `2025-11-25`），未知或缺失回落到
+  默认 legacy `2025-06-18`。响应头 `MCP-Protocol-Version` 回填协商结果，与
+  `initialize` 结果里的 `protocolVersion` 同值。
+- **`initialize` 只回协议层字段**：`protocolVersion`、`capabilities`
+  （`tools.listChanged: false`）、`serverInfo`、`instructions` 与
+  `catalogVersion` / `gg4pyRev`；**不带** tools 列表，任何响应都**不发**
+  `Mcp-Session-Id`。
+- **后续流程**：`notifications/initialized`（无 id）→ 202 无正文；`tools/list` /
+  `tools/call` / `ping` 在 legacy 版本头下与 2026-07-28 行为完全一致。
+
+```bash
+# 旧版客户端握手示例（WorkBuddy 口径）
+curl -sS -X POST https://gg4py.link/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'MCP-Protocol-Version: 2025-06-18' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"workbuddy","version":"0"}}}'
+```
+
+边界：`server/discover` 语义不变（`supportedProtocolVersions` 仍只宣称
+`2026-07-28`）；不提供 legacy SSE（`GET /mcp` 仍 405）、不做 OAuth；
+`resources/list` / `prompts/list` 等未实现方法仍 -32601。版本集合的单一来源是
+`functions/mcp.ts` 的 `LEGACY_PROTOCOL_VERSIONS` / `DEFAULT_LEGACY_PROTOCOL_VERSION`。
 
 ## 本地运行
 
@@ -78,7 +110,8 @@ MCP 不直连内核仓库，也不读 `docs/` 源文件，只读 `pixi run build
 
 三层版本，`server/discover` 与 `tools/list` 都会带出后两层：
 
-- **协议版本** `2026-07-28`：`PROTOCOL_VERSION`，响应头与 discover 结果一致。
+- **协议版本** `2026-07-28`：`PROTOCOL_VERSION`，响应头与 discover 结果一致
+  （legacy 请求回填协商出的 legacy 版本，见「旧版客户端兼容」）。
 - **服务版本** `gg4py-gallery` 1.0.0：`serverInfo`。
 - **数据版本** `catalogVersion` + `gg4pyRev`：直接取自 `dist/data/gallery.json`，
   与站点展示、`docs:check` 口径同源；`test:mcp` 校验三处（discover、tools/list、
@@ -116,7 +149,9 @@ MCP 不直连内核仓库，也不读 `docs/` 源文件，只读 `pixi run build
 ## 门禁
 
 `pixi run test:mcp`（已挂进 `pixi run check`）起本地 `wrangler pages dev dist`，
-27 项检查覆盖：工具清单恰好 6 个且全只读、`search_cases` 默认 8 / 上限 20 与
+32 项检查覆盖：工具清单恰好 6 个且全只读、`search_cases` 默认 8 / 上限 20 与
 过滤口径、`get_case` 源码与 `dist/data/code/<id>.py` 逐字一致、52 族指南全覆盖、
 syntax 文档与 `syntax.json` 一致、各结构化错误、Origin 三态与 OPTIONS 预检、
-`GET /mcp` 405、版本一致性、以及站点 COOP/COEP 等响应头不被 Functions 破坏。
+`GET /mcp` 405、版本一致性、旧版兼容（`initialize` 协商 / 头优先 / 默认回落、
+legacy 版本头、完整 legacy 序列四步）、以及站点 COOP/COEP 等响应头不被
+Functions 破坏。
