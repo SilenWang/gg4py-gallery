@@ -1,0 +1,22 @@
+# docs/guides/matrix.toml — matrix 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "多图矩阵族：用内核 patchwork 式组合层把多张子图拼进同一页的嵌套版式（/ 上下、| 并排），经 gtable 契约出图，替代 gridExtra 的 grid.arrange()。"
+data_shape = "mtcars 32 行的 qsec / drat / cyl 三列由 load_dataset('mtcars') 提供；factor(cyl) 在脚本内折成字符串列 cyl_f（'4'/'6'/'8'，R 因子水平按数值升序），三张子图共用同一份 data()。"
+required_columns = ["drat", "qsec", "cyl"]
+required_aesthetics = ["x"]
+optional_aesthetics = ["y", "fill", "colour"]
+key_params = [
+    "g2 / (g3 | g4)",
+    "figure.gtable(metrics=metrics, width_in=7.2, height_in=6.4)",
+    "geom_point(size=5)",
+    "theme(**{'legend.position': 'none'})",
+    "labs(x='cyl', fill='cyl')",
+]
+pitfalls = [
+    "不引入 gridExtra：组合用内核 patchwork 式组合层（g2 / (g3 | g4)，满宽上一行、g3 | g4 并排下一行），经 {\"gtable\": …} 契约出图，与 gallery-network-any-input / gallery-ggthemes-showcase 同一路径。",
+    "factor(cyl) 折成字符串列 cyl_f（'4'/'6'/'8'）；内部列名的轴标题 / 图例标题要用 labs() 写回原文的 cyl。g2 的 colour=cyl 走连续标度，g2/g3 隐藏图例、g4 保留。",
+    "只复刻页面第一个示例的嵌套版式，其余 3 个版式示例与 g1 不复刻；不与 gridExtra 的 R 输出做像素对拍（ci = false，expected.svg 为站点渲染器自产基线）。",
+    "组合层的子图槽位对齐口径：panel 几何统一、固定槽位贴子图（内核 docs/notes/composition.md）。",
+]
+variants = ["gallery-multi-chart-page"]

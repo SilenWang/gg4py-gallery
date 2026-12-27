@@ -1,0 +1,23 @@
+# docs/guides/layout-pairs.toml — layout-pairs 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "成对矩阵族：把 6–8 个变量的两两关系铺成 n×n 矩阵——ggcorr 风格相关瓦片矩阵、corrgram 风格下三角 shade / 上三角 pie / 对角文字的三联格、以及散点矩阵（pairs 布局）；相关矩阵在数据侧预计算。"
+data_shape = "内联小样本：6–8 个数值变量 × 72–96 个观测（合成 mtcars 式直觉相关结构、固定种子 1219/1288）；ggally/corrgram 例先在 numpy 预算 Pearson 相关矩阵再内联（corrgram 还预计算 PCA 角序），pairs 例用 numpy 现算观测表后由 pairs_layout 拼格。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "label", "group", "xmin", "xmax", "ymin", "ymax"]
+key_params = [
+    "pairs_layout(features)",
+    "pairs_ranges(data, features) / pairs_limits(ranges, row, col)",
+    "align_scales(panels, axis='x' | 'y', limits='explicit')",
+    "wrap_plots(*plots, ncol=n, byrow=True)",
+    "scale_fill_gradient2(low='#3B9AB2', mid='#EEEEEE', high='#F21A00', midpoint=0.0, limits=(-1.0, 1.0), oob='squish')",
+    "scale_y_discrete(limits=list(reversed(VARIABLES)))",
+]
+pitfalls = [
+    "相关矩阵瓦片的 y 轴要用 scale_y_discrete(limits=逆序变量表)（离散轴自下而上排）、x 轴给正序，才能让行序自上而下、列序自左而右与变量表一致，对角线恒为 1。",
+    "内核没有相关统计节点：Pearson 相关矩阵要在数据侧预算好内联（ggally 例 96 个合成观测、种子 1288）；corrgram 的 order=TRUE 角序也预算——相关矩阵特征分解取前两主成分向量，alpha=atan(e2/e1)（e1≤0 加 π）升序排变量。",
+    "上色口径不同：ggcorr 风格用 scale_fill_gradient2(midpoint=0.0, limits=(-1.0, 1.0), oob='squish') 的蓝白红发散色；corrgram 的 14 档色板（red>salmon>white>royalblue>navy）在数据侧按 cut(-1..1) 预先分箱，再用 scale_fill_identity 直通。",
+    "散点矩阵用 pairs_layout 出格、pairs_limits 取每格范围，逐列 align_scales(axis='x') / 逐行 align_scales(axis='y') 锁死共享范围后 wrap_plots 拼装；对角与外沿变量名是独立文本格（annotate），T3 口径不画 car 默认的密度/平滑回归线。",
+]
+variants = ["gallery-correlation-ggally", "gallery-correlogram-corrgram", "gallery-correlogram-pairs"]

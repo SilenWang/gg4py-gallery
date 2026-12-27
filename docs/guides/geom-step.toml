@@ -1,0 +1,22 @@
+# docs/guides/geom-step.toml — geom-step 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "阶梯线族：geom_step 画横平竖直的阶跃曲线，用于生存分析等阶梯状曲线；本族案例为按性别分组的 Kaplan-Meier 生存曲线，带删失「+」标记与 log-rank p 标注。"
+data_shape = "长表：time（随访时间）、surv（生存概率）、sex（分组）；KM 曲线数据侧预计算后硬编码——按页面口径 status==2 记死亡事件、status==1 记存活删失，标准乘积限估计自 (0,1) 起阶跃；删失标记点另有一份 CENSOR_DATA；log-rank p = 0.069（Mantel-Cox，df=1）同为数据侧预计算。"
+required_columns = ["time", "surv", "sex"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["colour", "group"]
+key_params = [
+    "geom_step(linewidth=0.9)",
+    "geom_point(shape=3, size=2.4)",
+    "annotate(x=105, y=0.12, label='Log-rank p = …')",
+    "scale_colour_manual(values=COLOURS)",
+    "scale_y_continuous(limits=(0, 1), expand=(0, 0))",
+]
+pitfalls = [
+    "KM 曲线必须数据侧预计算后硬编码：内核无统计节点，status==2 记死亡事件、status==1 记存活删失，标准乘积限估计自 (0,1) 起阶跃。",
+    "删失标记用 geom_point(shape=3)「+」，y 取该时间点右连续的曲线值，数据单独放在 CENSOR_DATA。",
+    "log-rank p 值内核无统计支持，须数据侧预计算后再用 annotate 标注文本。",
+    "T3 降级口径：页面可选的 risk table / 中位线 / 置信区间阴影 / censor table 不复刻，不与 R 原页逐像素对拍，人工视觉签收。",
+]
+variants = ["srplot-kaplan-meier"]

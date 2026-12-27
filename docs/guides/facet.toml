@@ -1,0 +1,20 @@
+# docs/guides/facet.toml — facet 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "分面族：facet_wrap 按离散列把一张图切成小多图（small multiples），各面板共用 x / y 刻度；strip.text.x 可定制分面条文本的颜色、字重、字号与旋转角。"
+data_shape = "含离散分组列的长表：mtcars 的 mpg / wt / cyl 三列（32 行，R 行序），cyl 经 as.factor 落成字符串列（水平 4 → 6 → 8，与 R 的因子顺序一致）；基础 geom 为 geom_point 散点。"
+required_columns = ["cyl", "mpg", "wt"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["colour"]
+key_params = [
+    "facet_wrap('cyl')",
+    "theme(**{'legend.position': 'none'})",
+    "theme(**{'strip.text.x': element_text(colour='red', face='bold', size=10, angle=30)})",
+]
+pitfalls = [
+    "theme() 的元素名带点，不能直接作关键字参数，必须走关键字展开（**{…}），如 theme(**{'strip.text.x': element_text(…)})。",
+    "分面列要先 as.factor(cyl) 落成离散字符串列（水平 4 → 6 → 8，与 R 的因子顺序一致）再 facet_wrap('cyl') 分面板；三个面板共用 x / y 刻度。",
+    "gallery-faceting 按原文用 theme(legend.position='none') 隐藏图例（colour='cyl' 的图例逐面板重复）；其余沿用默认 theme_grey()——原文这一节没有 theme_ipsum()。",
+    "strip 定制 case 只改 strip.text.x（红、粗体、10 pt、旋转 30°，逐项照原文）；页面另外几节（基础图、strip.background、panel.spacing）不在本图。",
+]
+variants = ["gallery-faceting", "gallery-small-multiple"]

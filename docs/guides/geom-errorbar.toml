@@ -1,0 +1,27 @@
+# docs/guides/geom-errorbar.toml — geom-errorbar 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "误差棒族：geom_errorbar 在中心值上下画 (ymin, ymax) 竖直线段表达不确定度，常叠在 geom_col 或折线上；森林图变体改用横向 geom_errorbarh 画 95% CI，配 log10 横轴与 HR=1 参考线。"
+data_shape = "长表：每行一个组/条目，含类别列、中心值列与上下限列；均值与标准差在数据侧算好再入图。量级小（3 组到 15 个基因），数据内联或按 SRplot 页面 demo 还原。森林图每行一个基因，给 HR 点估计与 95% CI 上下限（外加 Pvalue 用于分档着色）。"
+required_columns = [
+    "类别列（各 case 命名不同：group/condition/gene）",
+    "中心值列（均值或点估计，各 case 命名不同：mean/hr）",
+    "上下限列（各 case 命名不同：lower/upper 或 lo/hi）",
+]
+required_aesthetics = ["x", "y", "ymin", "ymax"]
+optional_aesthetics = ["xmin", "xmax", "colour", "fill", "group"]
+key_params = [
+    "geom_errorbar(width=0.35, linewidth=0.8)",
+    "geom_errorbar(width=0.03, linewidth=0.9)",
+    "geom_errorbarh(height=0.25, linewidth=0.8)",
+    "geom_col(width=0.7)",
+    "geom_vline(xintercept=1.0, linetype='dashed', colour='#333333', linewidth=0.6)",
+    "scale_x_log10(breaks=[0.4, 0.6, 1.0, 1.6], limits=(0.35, 2.2))",
+]
+pitfalls = [
+    "均值/标准差在数据侧预计算（内核无统计节点，SIL-1248 seq 164 判「数据侧可预计算」）：误差线是 mean ± 样本标准差（n − 1，SRplot 表单 Adds on 默认 mean SD），图里只画算好的 lower/upper 列。",
+    "森林图（srplot-forest-plot）虽归在 errorbar 族，用的是横向 geom_errorbarh(xmin/xmax)：HR 是比值，横轴必须取 log10（scale_x_log10）才让 95% CI 在对数轴上关于 HR 对称，并配 geom_vline(xintercept=1.0) 画无效应线；页面左侧的 HR/P 值文字表格是可选排版，从简不画。",
+    "离散 x 轴默认按字母序会重排组序：要用 scale_x_discrete(limits=GROUPS) 钉住数据行序（Ctrl / 4h / 24h），NPG 前三色按组序上色。",
+    "width 口径随底图变：叠在 geom_col(width=0.7) 上时误差线 width=0.35；纯折线版（srplot-errorbar）用 width=0.03 的细帽，linewidth 取 0.8–0.9。",
+]
+variants = ["srplot-errorbar", "srplot-errorbar-basic", "srplot-forest-plot"]

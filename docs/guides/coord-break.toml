@@ -1,0 +1,19 @@
+# docs/guides/coord-break.toml — coord-break 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "断轴坐标族：coord_break 从单根 y 轴上挖掉指定区间，把跨量级的数据压成两段，让小柱和大柱同时可读；断口画在轴外沿，呈两条平行斜线。"
+data_shape = "长表：每行一根柱，列含 group（处理组 A–F）、value（数值）、tier（低/高量级档，用于 fill 着色）；数值跨两个量级（低量级 120/165/240，高量级 980/1040/1120），数据逐值内联。"
+required_columns = ["group", "value", "tier"]
+required_aesthetics = ["x", "y", "fill"]
+optional_aesthetics = []
+key_params = [
+    "coord_break(y=[(300.0, 900.0)])",
+    "geom_col(width=0.68)",
+    "scale_fill_manual(values={'low': '#4C78A8', 'high': '#F58518'})",
+]
+pitfalls = [
+    "断轴是 opt-in 能力：不写 coord_break() 的图完全走原来的 coord_cartesian 路径；断口是 y 区间列表，如 y=[(300.0, 900.0)] 挖掉 (300, 900)。",
+    "断口内不画数据、段内刻度线性，刻度与网格线在断口里自动消失；断口位置画在 y 轴外沿（两条平行斜线），不占面板。",
+    "断口区间要落在数据两个量级之间的空档：(300, 900) 恰在 240 与 980 之间，低/高值各自段内线性、同时可读；本例数据与断口值以内核已验证示例 examples/sil1209/coord_break.py 为准，SRplot 页面自带的 demo 数据（person × 一周日期）不采用。",
+]
+variants = ["srplot-coord-break"]

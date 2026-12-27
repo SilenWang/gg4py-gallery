@@ -1,0 +1,22 @@
+# docs/guides/layout-heatmap.toml — layout-heatmap 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "聚类热图族：ggcore.layout.heatmap 的 heatmap_layout 按外部传入的行 / 列聚类树重排矩阵、切分留白并生成注释轨道与色阶图例的坐标，复刻 pheatmap 风格的聚类热图。"
+data_shape = "数值矩阵（36 基因 × 10 样本量级，固定种子 1220 的合成数据，带 4 个基因块 × 2 个样本组的块状结构）+ 行 / 列注释（Gene class、Mean、Group）；行 / 列顺序由 complete linkage 树给出，布局层不做距离计算。"
+required_columns = []
+required_aesthetics = ["xmin", "xmax", "ymin", "ymax", "fill"]
+optional_aesthetics = ["x", "y", "xend", "yend", "label", "angle", "size"]
+key_params = [
+    "heatmap_layout(matrix, row_tree=…, col_tree=…, cutree_rows=…, cutree_cols=…, body_width=…, body_height=…)",
+    "row_annotation={'Gene class': …, 'Mean': …} / col_annotation={'Group': …}",
+    "geom_rect(colour=BORDER, linewidth=0.08)（tiles / 注释轨道 / 图例色块）",
+    "scale_fill_identity() + scale_size_identity()",
+    "coord_equal() + theme_void()",
+]
+pitfalls = [
+    "行 / 列顺序来自 complete linkage 聚类（pheatmap 默认），聚类树必须由外部算好传入 row_tree / col_tree，heatmap_layout 本身不做距离计算。",
+    "配色照 pheatmap 默认 rev(brewer.pal(7, 'RdYlBu')) 线性插值，颜色在数据侧算好后走 scale_fill_identity，不让 fill 标度再映射一次。",
+    "切分留白靠 cutree_rows / cutree_cols 按块数切树实现；注释轨道（Gene class / Mean / Group）与色阶图例都是 geom_rect，x 标度右界要为图例留白（layout.body[2] 之后再加注释轨道与图例的宽度）。",
+    "coord_equal 保证格子是正方形；行 / 列标签与图例文字走 geom_text（angle / size 映射，size 走 identity），列标签旋转防重叠。",
+]
+variants = ["srplot-cluster-heatmap"]

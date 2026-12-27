@@ -1,0 +1,29 @@
+# docs/guides/geom-smooth.toml — geom-smooth 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "平滑拟合族：geom_smooth 在散点上拟合趋势线（method='lm'/'loess'），可带置信带 se；覆盖单组线性拟合 + CI、多组按组回归线与 loess 平滑的每周步数折线。"
+data_shape = "长表：x、y 数值两列；多组图另有 group 列并映射到 colour/shape；数据量小（100 点合成数据、两组 4+6 点、一周 7 点）；SRplot 001 页面输入是 1 行 × 8 列的宽表（days + 7 天步数），案例内联为 day/steps 长表列。"
+required_columns = [
+    "x 列（数值，各 case 命名不同：my_x/x/day）",
+    "y 列（数值，各 case 命名不同：my_y/y/steps）",
+    "group 列（多组按组拟合时必需：group）",
+]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["colour", "shape"]
+key_params = [
+    "geom_smooth(method='lm', formula='y ~ x', se=True)",
+    "geom_smooth(method='lm', formula='y ~ x', se=False, linewidth=0.7)",
+    "geom_smooth(method='loess', se=False)",
+    "colour=aes('group')",
+    "geom_point(shape=21, fill='#C23531', colour='white', stroke=0.6)",
+]
+pitfalls = [
+    "SRplot 001 的两点插值无内核对应实现，用 geom_smooth(method='loess', se=False) 近似同一条曲线，linewidth 写作 2.0/2.845276；原始观测仍以带白描边的点标出。",
+    "多组回归要把 colour（与 shape）映射到 group 列，geom_smooth 才会按组分别拟合；颜色与点形状由两个 manual scale 固定。",
+    "se=True 时画置信带并配套设置 fill（fill='#69b3a2'）；se=False 的两个 case 均不设 fill。",
+]
+variants = [
+    "gallery-scatterplot-smooth",
+    "srplot-multi-group-scatter",
+    "srplot-smooth-line",
+]

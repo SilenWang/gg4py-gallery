@@ -1,0 +1,21 @@
+# docs/guides/geom-radar.toml — geom-radar 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "雷达图族：geom_radar 把多个数值轴均匀映射到角度，按组连成多边形，比较各组的多维画像；支持只描边与填充两种版本。"
+data_shape = "长表：每行一个组 × 一个轴，列含 axis（轴名，4–6 个）、组列（本族两例分别叫 species/group）、value（按组 min-max rescale 归一到 0..1 的读数）；数据逐值内联，浏览器不跑 RNG。"
+required_columns = ["axis", "value"]
+required_aesthetics = ["x", "y", "group", "colour"]
+optional_aesthetics = ["fill"]
+key_params = [
+    "geom_radar(point_size=2.4, grid_levels=(0.5, 1.0))",
+    "geom_radar(point_size=2.2, grid_levels=(0.25, 0.5, 0.75, 1.0), background='#FFFFFF', background_alpha=0.0)",
+    "scale_x_discrete(limits=…)",
+    "scale_fill_manual(values=…)",
+]
+pitfalls = [
+    "读数必须先归一到 0..1（ggradar 读数口径：按组 min-max rescale）；喂原始量纲的值会让各组形状失真、轴间不可比。",
+    "scale_x_discrete(limits=…) 固定轴序（两例分别用 PENGUIN_AXES / SR_AXES）；不固定时轴序没有保证。",
+    "填充版要把 group/fill/colour 同时映射到同一组列，并用 scale_fill_manual 共享一份图例；background 不额外铺色时设 background_alpha=0.0。",
+    "theme_void 关掉轴文字与边框是两例的共同配置；grid_levels 决定网格圈数（本族两例分别为 2 圈与 4 圈）。",
+]
+variants = ["gallery-radar-ggradar", "srplot-radar"]

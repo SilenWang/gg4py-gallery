@@ -1,0 +1,21 @@
+# docs/guides/annotate.toml — annotate 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "标注层族：annotate() 在画好的基础图上直接叠加文字等一次性标注，是「用向量而不是映射加标注图层」的标准入口；位置、文案与样式参数直接给出，不映射数据、不进图例，也可用等价 geom（geom_curve + arrow）画箭头。"
+data_shape = "基础图跟随自身 geom：mtcars 的 wt / mpg 长表（32 行）或 to_column_table() 内联的小列表（如 set.seed(123) 的 x / y 十行）；annotate() 本身不定义数据，标注坐标直接按数据坐标系给出。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["label", "group", "size", "colour", "shape", "linetype", "linewidth", "xend", "yend"]
+key_params = [
+    "annotate('text', x=[2, 4.5], y=[20, 25], label=['label 1', 'label 2'], colour='orange', size=7, angle=45, fontface='bold')",
+    "geom_curve(aes(x=…, y=…, xend=…, yend=…), curvature=0, colour='red', linewidth=1.5 / 2.845276, linetype='dashed', arrow=arrow(length=unit(0.5, 'cm'), type='closed'))",
+    "to_column_table({'x': [...], 'y': [...]})",
+    "scale_shape_identity() / scale_colour_identity() / scale_size_identity() / scale_linetype_identity() / scale_linewidth_identity()",
+]
+pitfalls = [
+    "箭头标注：内核 v0.1.1 的 geom_segment 在层内 aes() 常量端点上会二次标度变换，原文的 segment 层要改写成等价的 geom_curve(curvature=0)（对角线退化为直线，端点由面板直接求）；原文 size=1.5 是 ggplot2 4.0 旧参数，按口径折算成 linewidth=1.5/2.845276。",
+    "annotate('text') 是原文 geom_text(data=annotation, aes(x, y, label)) 的简写等价形：x / y / label 按向量逐行给出，其余是设值参数（不映射、不进图例），位置、字号、angle 与 fontface 直接写在数据坐标系里。",
+    "速查表 case 的 Base R 参数按下述口径折算：col=1..20 按 R3 默认 8 色调色板回收折成 hex（green3=#00CD00、gray 取 50% 灰 #808080），cex 按 cex×1.6 mm 折成 size，lwd=n 近似为 linewidth=n mm，pch=1..20 走数字 shape 原样透传，identity 标度把 shape / colour / size / linetype / linewidth 原样直通。",
+    "原页手绘 y 轴标注（axis(2)）用 scale_y_continuous(breaks=[1..6], labels=[…]) 等价表达；本例不与 Base R 原图做像素对拍（T3 降级，expected.svg 为站点渲染器自产基线）。",
+]
+variants = ["gallery-annotate", "gallery-arrows", "gallery-base-plot-params"]

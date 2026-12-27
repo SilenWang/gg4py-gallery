@@ -1,0 +1,22 @@
+# docs/guides/annotation.toml — annotation 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "标注族：在基础图之上做组合标注——annotate() 直接标注与指向线、条件高亮一条线（gghighlight 等价）、ggExtra / ggscatterhist 式边际分布（密度 / 直方图 / 箱线）与沿路径文字（geomtextpath 等价），多面板走 patchwork / gtable 组合契约。"
+data_shape = "各 case 的基础图自带长表或 to_column_table() 内联（x / y、hour / day / value、t / v / series、wt / mpg 等）；边际子图复用同一列或由它派生的统计；部分标注自带小表或独立数据（textpath 的标签表、高亮线的 highlighted 数据）。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "group", "label", "angle", "xmin", "xmax", "ymin", "ymax", "xend", "yend"]
+key_params = [
+    "annotate('text', x=…, y=…, label=…, colour=…, size=…, fontface='bold', hjust=…)",
+    "annotate('segment', x=…, xend=…, y=…, yend=…, colour=…, linewidth=…)",
+    "geom_line(data=highlighted, mapping=aes(x=…, y=…), inherit_aes=False)",
+    "geom_histogram(bins=12, fill=…, colour=…) + coord_flip()",
+    "ggcore.layout.textpath.textpath_layout()",
+]
+pitfalls = [
+    "ggExtra::ggMarginal / ggscatterhist 无内核等价物，边际靠 patchwork / gtable 组合：槽位宽度比 5:1、高度比 1:4（ggMarginal size=5 口径），全部面板 plot.margin 归零。",
+    "coord_flip 对 geom_boxplot / geom_density 不可用（要求对侧位置列；geom_density 的 coord_flip 在本仓会缺对侧位置列），顶部箱线改用 geom_rect + geom_segment 手搭（分位按 quantile(type=7) / numpy 默认，须线 1.5×IQR），右侧直方图用 geom_histogram + coord_flip 横排。",
+    "srplot-marginal-boxplot：align_scales() + 纯 rect 子图会触发内核 0.1.2 缺陷 ScaleError 'xmin_continuous'，故该 case 不走 align_scales，以 case 版内核路径（经安装的 0.1.2 渲染通过）为准实现。",
+    "条件高亮线用独立 data + inherit_aes=False，避免继承灰底线的 aes（gghighlight 不在内核，属 B1-EQ-ANNO 等价写法）；textpath case 的 geom_text 层同样 inherit_aes=False，字号按 size_pt / _PT_PER_MM 折算。",
+]
+variants = ["gallery-hourly-heatmap-marginal", "gallery-line-highlight-annotate", "gallery-marginal-density", "gallery-scatter-textpath", "srplot-marginal-boxplot"]

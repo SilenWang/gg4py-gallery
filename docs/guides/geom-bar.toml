@@ -1,0 +1,23 @@
+# docs/guides/geom-bar.toml — geom-bar 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "条形图族：geom_bar/geom_col 按类别比较数值，支持 dodge、stack 与含负值的双向堆叠；把单根堆叠柱经 coord_polar 折成极坐标即饼图变体，瀑布图则用 geom_rect 画「区间条」。"
+data_shape = "长表：每行一个类别/数值对，含类别名列、数值列与可选的分组列（堆叠用）；饼图变体另给 x 常量列定位柱（双层饼把宽表摊平时需显式写出每环归一后的占比），瀑布图给 xmin/xmax/ymin/ymax 区间列。本族 8 例数据全部内联，量级几行到几十行。"
+required_columns = []
+required_aesthetics = ["x", "y", "fill"]
+optional_aesthetics = ["xmin", "xmax", "ymin", "ymax", "label", "hjust"]
+key_params = [
+    "geom_bar(stat='identity', position='dodge')",
+    "geom_bar(stat='identity', position='stack', width=0.7)",
+    "geom_bar(stat='identity', width=1, colour='white', linewidth=0.8)",
+    "coord_polar(theta='y', start=0)",
+    "facet_wrap(ncol=2)",
+    "geom_rect(mapping=aes(xmin=…, xmax=…, ymin=…, ymax=…, fill=…))",
+]
+pitfalls = [
+    "饼图变体（gallery-pie-labelled / srplot-pie-2d / srplot-pie-2d-two-layer）不是单独的 geom：用 width=1 的单根堆叠柱经 coord_polar(theta='y') 折成饼，配 theme_void 去掉直角坐标，扇区用白色描边分隔（colour='white'，linewidth=0.8 或 0.6/2.845276）。",
+    "瀑布图的每根条是区间而不是从 0 起的柱，geom_col 画不了，必须 geom_rect 显式给 xmin/xmax/ymin/ymax；填色按累积余额走 scale_fill_gradient2（start/middle/end 三段、guide=None）。",
+    "含负值堆叠靠内核的 diverging 堆叠：负值自动落在 0 基线下方，无需手工翻折；月份顺序要用显式 factor 水平（Jan..Dec，原 CSV 的 'Sept' 拼写照抄）。",
+    "蝴蝶条形图把左侧值取负与右侧值共用一条轴，coord_flip 出横向柱，scale_y_continuous(limits=(-10.5, 10.5), expand=(0, 0)) 钉住范围，数值用 geom_text 标在条端外侧（hjust 走数据列）。",
+]
+variants = ["gallery-grouped-stacked-barplot", "gallery-negative-stacked-bar", "gallery-pie-labelled", "srplot-butterfly-bar-plot-056", "srplot-maf-summary", "srplot-pie-2d", "srplot-pie-2d-two-layer", "srplot-waterfall"]

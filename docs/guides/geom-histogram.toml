@@ -1,0 +1,21 @@
+# docs/guides/geom-histogram.toml — geom-histogram 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "直方图族：geom_histogram 对单一数值变量分箱画计数/密度，支持按组小倍数分面，以及在密度口径上叠加正态拟合曲线。"
+data_shape = "长表一列数值（每行一个观测），列名逐例不同（price/value/fpkm），数据均内联在脚本里：1/10 系统抽样 891 行、probly.csv 全表（text 组列 + value）、398 个 FPKM 值。"
+required_columns = ["x"]
+required_aesthetics = ["x"]
+optional_aesthetics = ["fill", "colour", "y"]
+key_params = [
+    "geom_histogram(binwidth=15, fill='#69b3a2', colour='#e9ecef', alpha=0.9)",
+    "geom_histogram(alpha=0.6, binwidth=5)",
+    "geom_histogram(aes(y=after_stat('density')), breaks=BREAKS, fill='#4DBBD5', colour='#000000', linewidth=0.5)",
+    "geom_function(fun=_dnorm, args={'mean': MEAN, 'sd': SD}, xlim=(min(FPKM), max(FPKM)), n=301, colour='#E64B35', linewidth=1.0)",
+    "facet_wrap(ncol=5)",
+]
+pitfalls = [
+    "基础例是对原页 8,904 行（价目 < 300 部分）做 1/10 系统抽样得 891 行（data/price.csv 存全文）、binwidth=15；theme_ipsum 用 theme_minimal() 近似。",
+    "分组例分面按字母序（原文按中位数排序）；probly.csv 全表内联以便浏览器运行，binwidth=5、alpha=0.6。",
+    "拟合例 y 轴是密度口径：柱高 = count/(binwidth × 398)，50 个等宽分箱（断点 seq(min, max, length.out=51)，实际 44 根条形与参考图一致）；mean/sd（n − 1 样本标准差）在案例内预计算后经 args 传给 geom_function，浏览器端不做二次统计；页面 demo 的旧配色（橙柱 #D96622 + 纯红曲线）不按，取当前表单默认色。",
+]
+variants = ["gallery-histogram-basic", "gallery-histogram-several-groups", "srplot-histogram-fit"]

@@ -1,0 +1,45 @@
+# docs/guides/geom-line.toml — geom-line 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "折线图族：geom_line 按 x 顺序连接观测，展示趋势与演化，覆盖单/多序列折线、小多图分面、平行坐标、日期轴时间序列，以及 ROC、元基因图、物种累积曲线、堆叠折线等 SRplot 统计图复刻。"
+data_shape = "长表：每行一个 (x, 序列) 观测；x 列为时间/位置/序数（year、day、month、axis、pos、fpr、site 等），y 列为数值；多序列图另有序列列（name/group/person/species/obs/rep/sample 等）；平行坐标先数据侧把各变量归一化（z 标准化或 [min,max]→[0,1]）再按「观测 × 轴」展开成长表；数据多为内联常量经 to_column_table 入图，量级从十几行到数百行。"
+required_columns = [
+    "x 列（时间/位置/序数，各 case 命名不同：year/x/day/month/axis/pos/fpr/site/x）",
+    "y 列（数值，各 case 命名不同：value/unemploy/n/steps/tpr/observed/yValue）",
+    "序列列（多序列图必需，各 case 命名不同：series/name/group/person/species/obs/rep/sample）",
+]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["colour", "group", "shape"]
+key_params = [
+    "geom_line(linewidth=0.9)",
+    "geom_line(linewidth=2.0, alpha=0.9, linetype='dashed')",
+    "group=aes",
+    "scale_colour_manual(values=…)",
+    "facet_wrap('group', ncol=3)",
+    "coord_cartesian(xlim=…, ylim=…)",
+]
+pitfalls = [
+    "多序列折线的 colour 与 group 必须映射到同一序列列（如 colour='series'、group='series'，平行坐标按 name/obs 分组），否则多序列无法正确分线；单序列图只映射 x/y 即可。",
+    "堆叠折线（srplot-stack-line-plot-060）的上沿是累加值，须在数据里算好再画普通折线：内核 v0.1.1 的 line 层 position_stack 偏移不一致（018/25/32/13）且丢失 data4，故未使用。",
+    "加线尾标签/轴标签时先构建不含标签层的基础图，用 plot_layout() 取面板物理尺寸与含 expand 的范围，再用 coord_cartesian() 锁死范围使加标签不改变面板几何；标签走 repel_labels() 确定性避让（验收口径为 bbox 两两不重叠 + 1pt 余量），引线 geom_segment 只为真正移开的标签画。",
+    "SRplot 统计图均数据侧预计算后内联：ROC 按 pROC 口径梯形法则 AUC=0.80，元基因图以 summit 为原点在 -2000..2000bp、100bp 分箱聚合，物种累积 CI 为 999 次随机重排的 2.5/97.5 分位——内核无统计节点，图面只画预计算好的列。",
+]
+variants = [
+    "gallery-connected-scatter",
+    "gallery-line-basic",
+    "gallery-line-end-labels",
+    "gallery-line-log-scale",
+    "gallery-line-multi-groups",
+    "gallery-line-small-multiple-anno",
+    "gallery-line-small-multiple-rich",
+    "gallery-parallel-coords",
+    "gallery-parallel-ggally",
+    "gallery-time-series",
+    "srplot-basic-line-plot-055",
+    "srplot-expression-connection-lines",
+    "srplot-metagene-plot",
+    "srplot-roc-curve",
+    "srplot-snp-density",
+    "srplot-species-accumulation",
+    "srplot-stack-line-plot-060",
+]

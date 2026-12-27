@@ -1,0 +1,21 @@
+# docs/guides/geom-rect.toml — geom-rect 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "矩形族：geom_rect 给 xmin/xmax/ymin/ymax 四边坐标画自定义矩形，支撑圆环图（极坐标折叠）、变宽条形图、漏斗图、子弹图、半圆华夫图与比例方块等形态。"
+data_shape = "长表给出每个矩形的四边边界（xmin/xmax/ymin/ymax；半圆华夫图给角度/半径参数 a0/a1/r0/r1），数据逐例内联（几行到 100 格）；颜色常映射类别列（fill）。"
+required_columns = ["xmin", "xmax", "ymin", "ymax"]
+required_aesthetics = ["xmin", "xmax", "ymin", "ymax"]
+optional_aesthetics = ["fill", "colour", "color", "label", "x", "y", "xend", "yend"]
+key_params = [
+    "geom_rect(colour='white', linewidth=0.5)",
+    "coord_polar(theta='y')",
+    "coord_radial(theta='x', start=0.0, end=ARC, inner_radius=INNER, expand=False)",
+    "geom_segment(colour='#1F1F1F', linewidth=1.6)",
+]
+pitfalls = [
+    "圆环图：先 geom_rect 堆叠环带（内径 xmin=3、外径 xmax=4、白描边 linewidth=0.5），再 coord_polar(theta='y') 把 x 折成半径方向成环；x 范围 (-1, 4)、expand=(0, 0)，扇区标签用 geom_text 放在孔内 x=2 处。",
+    "半圆华夫图（SRplot 089）：geom_rect 按极坐标参数拼格（10 圈 × 10 段，a0/a1 是角度、r0/r1 是半径），coord_radial(theta='x', start=0, end=π) 卷成半圆；100 格 = 100%。",
+    "fill 调色板按类别名用 dict 绑定：离散 fill 轴按字母序排列，按行序绑列表会错配色（半圆华夫例的教训）。",
+    "漏斗图把阶段名与数值放在块两侧（geom_text hjust=1 / hjust=0、size 3.5），避免窄块裁字；矩形漏斗与 005 同数据，区别是块间无间隙、矩形等高、宽度线性递减。",
+]
+variants = ["gallery-donut-basic", "gallery-variable-width-barplot", "srplot-bullet-chart", "srplot-funnel-basic", "srplot-funnel-rectangle", "srplot-stack-bars-with-fill", "srplot-waffle-chart", "srplot-x4-proportional-squares"]

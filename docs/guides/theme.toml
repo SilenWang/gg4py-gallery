@@ -1,0 +1,22 @@
+# docs/guides/theme.toml — theme 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "主题族：theme 元素逐件定制全图外观（axis.title / axis.text / axis.line、plot.background / panel.background、plot.title），或直接整套换主题（theme_minimal 与 ggthemes 的 8 个主题）。"
+data_shape = "各 case 基础图自带长表：mtcars 的 mpg / wt（32 行，R 行序）、固定种子 289 现场生成的 100 个标准正态样本（内联）、8 张小图共用的确定性数据 x / y（内联）；主题族本身不定义数据。"
+required_columns = []
+required_aesthetics = ["x"]
+optional_aesthetics = ["y"]
+key_params = [
+    "theme(**{'plot.title': element_text(face='bold', colour='purple', size=26)})",
+    "theme(**{'axis.title': element_text(colour='red', size=15, face='bold'), 'axis.line': element_line(colour='green', linewidth=3, linetype=2)})",
+    "theme(**{'plot.background': element_rect(fill='green'), 'panel.background': element_rect(fill='red', colour='blue')})",
+    "theme_minimal()",
+    "theme_tufte(base_size=9, base_family='DejaVu Serif')",
+]
+pitfalls = [
+    "theme() 的元素名带点，不能直接作关键字参数，必须走关键字展开（**{…}）；element_text 的 family=''（默认字族）可省略——内核默认无衬线回退栈与之一致。",
+    "轴 case 折算口径：R 的 face=2 即粗体，写作 face='bold'；axis.line 的原文 size=3 折成 linewidth=3 mm；当前渲染器对 axis.line 只取颜色与线宽，linetype=2 仍画成实线（参数照原文保留，等内核补齐后自动变虚线）。",
+    "plot.background 是整张图（含轴标签与图例的画布）底色，panel.background 是坐标轴之间绘图区的底色，两层勿混；panel.background 的边框线宽原文未给时沿用父元素 rect 的取值。",
+    "ggthemes 展示只覆盖内核 gg4py v0.1.2 注册表可用的 8 个主题（tufte / economist / fivethirtyeight / wsj / solarized / excel / stata / hc）；主题字族只透传并钉到登记的 DejaVu Sans / DejaVu Serif（wsj 默认 mono 的 title 不在登记族里，走渲染器回退栈），仓库不打包任意 serif / mono 字面；对 R ggthemes 不做像素对拍承诺（T3，人工视觉签收）。",
+]
+variants = ["gallery-axis-manipulation", "gallery-background", "gallery-ggthemes-showcase", "gallery-title"]

@@ -1,0 +1,22 @@
+# docs/guides/layout-network.toml — layout-network 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "网络图族：ggcore.layout.network 的 network_graph + network_layout 把边表或邻接矩阵做力导向（FR）等布局，节点走 geom_point（shape 21）、边走 geom_segment、标签 geom_text，教学点是换输入形态 / 换布局 / 换节点边外观。"
+data_shape = "边表（source / target / weight 三列）或同一张图的对称邻接矩阵，两种输入等价；量级为 ~16 节点的小网络（《悲惨世界》人物、边权 = 叙事强度），逐值内联、确定性合成。布局输出节点表（x / y / label / fill / size_mm）与边表（x / xend / y / yend / width）。"
+required_columns = []
+required_aesthetics = ["x", "y", "fill"]
+optional_aesthetics = ["label", "xend", "yend", "linewidth", "size"]
+key_params = [
+    "network_graph(edges)",
+    "network_layout(graph, layout='fr'|'kk'|'circle'|'layered', node_radius=radii)",
+    "geom_point(shape=21, colour='white', stroke=0.8) + scale_size_identity()",
+    "geom_segment(colour=…, lineend='round') + scale_linewidth_identity()",
+    "to_column_table(node_frame) + coord_fixed() + theme_void()",
+]
+pitfalls = [
+    "节点半径口径：geom_point 的绘制直径（mm）要先换算成布局单位半径再传给 network_layout(node_radius=…)，「中心距 ≥ 半径和」与「画出来两圆不重叠」是同一件事；按度数缩放时直径 = 2.4 + 5.2 × √(度数 / 最大度数)，开方压住最大节点体量。",
+    "边宽与节点大小的 aes 值（width / size_mm）是预先算好的，必须配 scale_linewidth_identity / scale_size_identity，否则会被标度再缩放一次。",
+    "力导向 / 应力解不唯一，节点位置不与 igraph / networkD3 逐点对齐（T3 降级），只做不重叠、边端点等几何不变量断言 + 人工视觉签收。",
+    "交互网络图（networkD3 的悬停 / 拖动 / 缩放）在纯静态站没有运行时，降级为 FR 布局的静态首帧；内核未实现 random / sphere 布局时以 layered 顶替。",
+]
+variants = ["gallery-network-any-input", "gallery-network-clusters", "gallery-network-interactive", "gallery-network-layouts", "gallery-network-node-links", "gallery-network-node-size", "gallery-network-params"]

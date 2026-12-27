@@ -1,0 +1,20 @@
+# docs/guides/geom-density2d.toml — geom-density2d 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "二维密度族：stat_density2d 以 geom='tile' 把密度瓦片铺满面板，再叠加白色描边散点，兼顾联合分布与个体观测。"
+data_shape = "长表两列数值 x_values、y_values；本例 1:100 加 N(0, 20)/N(0, 27) 噪声的合成数据由固定种子 198 现场生成（100 行，不依赖磁盘）。"
+required_columns = ["x_values", "y_values"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill"]
+key_params = [
+    "stat_density2d(geom='tile', contour=False)",
+    "aes(fill=after_stat('density'))",
+    "geom_point(colour='white')",
+    "labs(fill='density')",
+]
+pitfalls = [
+    "瓦片式二维密度必须显式 stat_density2d(geom='tile', contour=False) 并映射 fill=after_stat('density')，散点用 geom_point(colour='white') 盖在密度之上。",
+    "after_stat('density') 的图例标题在核心里会落成 Python repr（AfterStat(expr='density')），要显式 labs(fill='density') 才只写 density。",
+    "已知差异：图例刻度在量级 < 1e-4 时按宽度选科学记数法（3e-05 / 6e-05 / 9e-05），与上游写 0.00003 / 0.00006 / 0.00009 不同（内核 docs/notes/scales.md §12）。",
+]
+variants = ["gallery-hexbin-scatterplot"]

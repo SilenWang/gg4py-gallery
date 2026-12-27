@@ -9,15 +9,18 @@ flowchart LR
   S[sync:gg4py] --> D[build:data]
   D --> F[build:fonts]
   D --> RT[build:runtime]
+  D --> G[build:guides]
   F --> SI[build:site]
   SI --> B[build]
   RT --> B
+  G --> B
   B --> BR[build:br]
   BR --> DEV[dev]
 ```
 
 `pixi run build` 的依赖链会自动先跑 `sync:gg4py`、`build:data`、`build:fonts`、
-`build:site`、`build:runtime`。`build` 本身只做产物完整性检查，不重复生成字节。
+`build:site`、`build:runtime`、`build:guides`。`build` 本身只做产物完整性检查，
+不重复生成字节。
 
 ## build:data
 
@@ -100,6 +103,22 @@ esbuild 打两个入口：
 - **tar 是确定性的**：条目排序、mtime=0、uid/gid=0、USTAR，同一份源码得到同一个字节。
 - **摘要来自 CPython**：`editor-digests.json` 用内核 CPython runner 算，不是站点自己
   渲染的结果，这样「两端 IR 逐字节相同」才是可验收的断言。
+
+## build:guides
+
+`src/build/build_guides.py` 组装指南数据（SIL-1393），依赖 `sync:gg4py` 与 `build:data`：
+
+| 产物 | 内容 |
+| --- | --- |
+| `dist/data/guides.json` | `docs/guides/<family>.toml` 的 52 份族指南（summary / data_shape / columns / aesthetics / key_params / pitfalls / variants）+ 每族 case 的 insight（与 gallery.json 同一份口径） |
+| `dist/data/syntax.json` | 钉住内核的 `docs/guide/manifest.json` 透传：documents 的条数与顺序与 manifest 一致；构建期从 `.cache/gg4py/` 读取，指南内容不抄进本仓库 |
+| `dist/data/gallery.json` | 注入 `catalogVersion` |
+
+`catalogVersion` 是 sha256（指南内容 + 语法目录 + 内核 rev）前 16 位 hex，确定性：
+同一份输入永远得到同一个值（无时间戳）。`build:data` 每次重写 gallery.json，所以注入
+发生在 `build:guides`；`build` 门禁校验三个文件的 catalogVersion 同值、guides 与
+gallery.json 的族集合一致、variants 只含本族的真实 case id、syntax documents 与内核
+manifest 同条数同顺序。
 
 ## build:br
 

@@ -1,0 +1,20 @@
+# docs/guides/geom-dotplot.toml — geom-dotplot 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "点阵图族：把一个计数展开成 1..n 的整数点画在离散类别轴上，用点的排布表达数量；本族唯一案例是 SRplot 074 竖向点图，实现上是普通 geom_point 加数据侧展开的 step 列，内核没有 dotplot 统计节点。"
+data_shape = "展开式长表：每行一个点，列含 category（类别名，按计数重复）与 step（1..count 的整数，点的位置）；原始输入是「类别 → 计数」的映射，在 build() 里展开。量级极小（6 个类别、计数 3–8），数据内联在 plot.py。"
+required_columns = ["category", "step"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = []
+key_params = [
+    "geom_point(size=3.0, colour='#2C6E9B')",
+    "scale_y_discrete(limits=CATEGORIES)",
+    "scale_x_continuous(breaks=list(range(0, 10)))",
+    "theme(**{'panel.grid.major.y': element_blank(), 'panel.grid.minor': element_blank()})",
+]
+pitfalls = [
+    "本族没有 geom_dotplot 调用：点阵是数据侧把每行的计数展开成 1..count 的整数 step 列（category 重复 count 次）后用普通 geom_point 画的，内核不做 bin/stack 统计，别去找 dotplot 的 binwidth。",
+    "类别顺序靠 scale_y_discrete(limits=CATEGORIES) 钉住（limits 自上而下列出，保持参考页顺序）；离散轴默认按字典序会重排，点就会落到错的标签上。",
+    "点条图要去横向网格：theme 里把 panel.grid.major.y 与 panel.grid.minor 置 element_blank()，x 轴刻度用 breaks=range(0, 10) 显式给整数，否则横线跟点阵打架。",
+]
+variants = ["srplot-vertical-dot-plot"]

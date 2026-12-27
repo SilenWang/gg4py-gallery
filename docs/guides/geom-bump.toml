@@ -1,0 +1,23 @@
+# docs/guides/geom-bump.toml — geom-bump 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "凹凸图族：geom_bump 用 logistic 平滑连线把各序列在不同时间点的名次连起来，看排名随时间的升降；支持加名次节点、线末队伍标签，以及浅灰底线 + 高亮子集两层叠加来避免面条图。"
+data_shape = "长表：每行一个 (序列, 时间点) 的名次，列含 team（序列名）、year（时间点，2019–2023 五个赛季）、rank（名次，1 = 第一）；三例共用 data/ranks.csv 并逐值内联。量级小（6 队 × 5 季 = 30 行）。"
+required_columns = ["year", "rank", "team"]
+required_aesthetics = ["x", "y", "colour"]
+optional_aesthetics = ["label"]
+key_params = [
+    "geom_bump(linewidth=1.1)",
+    "geom_bump(linewidth=1.7)",
+    "geom_bump(colour='#CFCFCF', linewidth=1.4, show_legend=False)",
+    "scale_y_reverse(breaks=[1, 2, 3, 4, 5, 6])",
+    "scale_x_continuous(breaks=YEARS, limits=(2018.7, 2024.3), expand=(0, 0))",
+    "geom_text(mapping=aes(x='year', y='rank', label='team', colour='team'), hjust=0, size=3.0, show_legend=False)",
+]
+pitfalls = [
+    "y 轴必须反转：名次 1 = 第一要画在最上面，用 scale_y_reverse(breaks=[1, 2, 3, 4, 5, 6])；不反转名次就读反了。",
+    "高亮版是两层 geom_bump 叠加：先铺全部 6 条浅灰底线（colour='#CFCFCF'、show_legend=False 不进图例），再用 to_column_table(highlighted) 叠高亮子集（linewidth=2.0）；scale_colour_manual 要用 limits=HIGHLIGHT 把图例限制在两个高亮队伍，否则 6 条线全进图例又变回面条图。",
+    "x 轴右边界要给线末标签留位：无标签时 limits=(2018.7, 2023.3)，加 geom_text 队伍名（hjust=0 向右）时扩到 2024.3，否则标签被裁；刻度只在五个年份出（breaks=YEARS）并配 expand=(0, 0)。",
+    "geom_bump 是内核 v0.1.2 新增的 logistic 平滑连线（SIL-1221，对拍 ggbump ≤ 0.15 pt），不是 geom_line 的直折线；R Graph Gallery 原页是 ggbump 的 3 门店 2019–2021 销量版，本族按内核证据脚本口径改做 6 队伍名次版。",
+]
+variants = ["gallery-bump-basic", "gallery-bump-custom", "gallery-bump-highlight"]

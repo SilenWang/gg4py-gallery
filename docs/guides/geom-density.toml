@@ -1,0 +1,22 @@
+# docs/guides/geom-density.toml — geom-density 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "密度族：一维核密度估计——geom_density 画单组/多组分布曲线（含 after_stat('-density') 镜像），山脊图（ridgeline/joyplot）则先按组算 KDE 再闭合到各自基线、以 geom_polygon 层叠。"
+data_shape = "长表一列数值（每行一个观测，列名逐例不同：price/value/var1/var2/x 等），分组用 group 列；ridgeline 变体先算好 KDE 网格、以 x/y/group/fill 列出图；样本均为固定种子合成或确定性正态分位点，内联在脚本里、不读磁盘。"
+required_columns = ["x"]
+required_aesthetics = ["x"]
+optional_aesthetics = ["y", "fill", "colour", "group", "label", "angle"]
+key_params = [
+    "geom_density(adjust=1.0, alpha=0.6)",
+    "geom_density(y=after_stat('-density'))",
+    "geom_polygon(colour='black', linewidth=0.3)",
+    "geom_density(fill='transparent', colour=LINE_COLOUR, linewidth=0.8)",
+    "geom_linerange(linetype='dashed', colour='black', linewidth=0.65)",
+]
+pitfalls = [
+    "ridgeline/joyplot 变体不引入 ggridges：每组密度曲线闭合到自己的基线、用 geom_polygon 叠成山脊（T3 等价 geom 口径）；KDE 用固定带宽高斯核（0.9 × 组内标准差、下限 0.18；joyplot 取 0.8 且 spacing=0.72 让相邻山脊强重叠），样本为确定性正态分位点（无随机数、跨平台一致）。",
+    "镜像密度图：第二组用 y=after_stat('-density') 把密度翻到零线以下，两组名分别 annotate 在上下两侧。",
+    "沿曲线标签（geomtextpath 降级）：文字走内核 textpath 布局、按弧长排在峰顶平段并沿路径垂直偏移 -0.6 × 字高；图例必须在量面板几何之前关掉，且用 coord_cartesian() 锁死范围，否则面板变窄、布局坐标落不到最终图上。",
+    "srplot-kde 的 24 pt y 轴标题要补 margin(r=20)：内核把左侧标题锚点放在「刻度列左缘 − margin(r)」，24 pt 行高的一半会压进刻度列。",
+]
+variants = ["gallery-density-basic", "gallery-density-groups", "gallery-density-labels", "gallery-density-mirror", "gallery-ridgeline-basic", "gallery-ridgeline-double", "gallery-ridgeline-inset", "srplot-kde", "srplot-ridgeline-joy"]
