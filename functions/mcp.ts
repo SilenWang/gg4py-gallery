@@ -173,7 +173,8 @@ interface GuidesData {
   families: GuideFamily[];
 }
 
-/** syntax.json 是内核 docs/guide/manifest.json 的透传；document 字段以产物为准。 */
+/** syntax.json 是内核 docs/guide/manifest.json 的透传 + 构建期注入的每篇正文
+ * `content`（build_guides.load_syntax）；document 字段以产物为准。 */
 interface SyntaxData {
   catalogVersion: string;
   gg4pyRev: string;
@@ -426,32 +427,76 @@ function searchLimit(args: Record<string, unknown>): number {
 }
 
 function toolGetStarted({ data, origin }: ToolArgs): unknown {
-  // 依赖矩阵的词表来自构建产物的 needs（build_data.needs_for），不手写。
-  const needs = new Set<string>();
+  // 案例运行时预加载依赖的词表来自构建产物的 needs（build_data.needs_for），不手写。
+  const caseNeeds = new Set<string>();
   for (const item of data.gallery.cases) {
-    for (const need of item.needs) needs.add(need);
+    for (const need of item.needs) caseNeeds.add(need);
   }
   const installDoc = data.syntax.documents.find((doc) => doc["id"] === "install") ?? null;
   return {
     serverPolicy: INSTRUCTIONS,
     python: ">=3.12",
+    platform:
+      "Linux x86-64（桌面 / 服务端渲染；浏览器端走 Pyodide，见 get_syntax_guide doc=browser）",
     install: {
-      extras: [...needs].sort(),
-      note: "每个案例的 needs 由 search_cases / get_case 返回；按 needs 安装依赖后再运行。",
+      // gg4py 真实的 pip extras 矩阵（派生自上游 install.md 正文，钉在 gg4pyRev 版本；
+      // 全文见 installDoc.content）。
+      extras: [
+        {
+          extra: null,
+          command: "pip install gg4py",
+          purpose:
+            "语法 + IR：构图、.ggir.cbor / .ir.json 导出（核心依赖 numpy + contourpy + cbor2，不需要绘图库）",
+        },
+        {
+          extra: "render",
+          command: "pip install 'gg4py[render]'",
+          purpose:
+            "上述 + ggsave 出 PNG / SVG / PDF（skia-python + uharfbuzz）；带 ggsave 命令行入口",
+        },
+        {
+          extra: "data",
+          command: "pip install 'gg4py[data]'",
+          purpose: "pandas / Arrow 输入适配（from_pandas、from_arrow）；dict 输入不需要",
+        },
+        {
+          extra: "diff",
+          command: "pip install 'gg4py[diff]'",
+          purpose: "参考图与产物对比（gg4py.diff，需要 Pillow）",
+        },
+        {
+          extra: "all",
+          command: "pip install 'gg4py[all]'",
+          purpose: "render + data + diff",
+        },
+      ],
+      fonts: {
+        latin: "任一无衬线字体即可（Debian/Ubuntu 例：sudo apt install fonts-dejavu-core）",
+        cjk: "CJK 标签需要 CJK 字体（例：fonts-noto-cjk）；缺字体只在文本真含 CJK 时告警",
+        emoji:
+          "PNG 用彩色 Noto Color Emoji；SVG / PDF 把字形画成轮廓，需要单色的 fonts-noto-emoji，否则 emoji 从矢量输出省略并给 RuntimeWarning",
+      },
+      // search_cases / get_case 返回的 needs 是案例的 Pyodide 运行时预加载包，
+      // 不是 pip extras——两者不要混（SIL-1394 审计修复：不占 extras 这个名字）。
+      caseNeeds: [...caseNeeds].sort(),
+      caseNeedsNote:
+        "caseNeeds 是图库案例运行时预加载的包（Pyodide 环境），由 search_cases / get_case 的 needs 字段逐案返回；本地运行前按需安装。",
       installDoc,
-      fullIndexHint: "完整安装 / 语法文档见 get_syntax_guide（doc=install 等）。",
+      fullIndexHint:
+        "完整安装 / 语法文档见 get_syntax_guide（doc=install 等）；installDoc.content 为安装文档全文。",
     },
     selfCheck: [
-      "python --version 不低于 3.12",
-      "安装 gg4py 与案例 needs 里的依赖（见 install.extras / installDoc）",
-      "平台 / 字体依赖：按 installDoc 的平台说明准备（服务端不代装、不代跑）",
+      "python --version 不低于 3.12；pip show gg4py 确认安装",
+      "按 install.extras 矩阵装 gg4py：render 出图、data 为 pandas/Arrow 输入、diff 为参考图对比",
+      "字体：按 install.fonts 准备拉丁 / CJK / emoji 字体（服务端不代装、不代跑）",
+      "自检：import gg4py 后用 importlib.util.find_spec 逐个检查 skia / pandas / PIL，缺哪个 extra 报哪个",
     ],
     workflow: [
-      { step: 1, action: "装环境", how: "按安装矩阵装 Python 3.12+、gg4py 与依赖；详见 get_syntax_guide(doc=install)" },
+      { step: 1, action: "装环境", how: "按安装矩阵装 Python 3.12+、gg4py 所需 extras 与字体；详见 get_syntax_guide(doc=install)" },
       { step: 2, action: "选图", how: "search_cases（关键词 / 族 / 标签）或 list_families 选族" },
       { step: 3, action: "看要点", how: "get_drawing_guide 看族指南；get_case 看案例级 insight" },
       { step: 4, action: "取代码", how: "get_case 返回完整源码（data/code/<id>.py）" },
-      { step: 5, action: "本地运行", how: "服务端不执行代码；把源码存到本地、装好 gg4py 后运行" },
+      { step: 5, action: "本地运行", how: "服务端不执行代码；把源码存到本地、装好 gg4py 与案例 needs 依赖后运行" },
     ],
     site: origin,
     catalogVersion: data.catalogVersion,

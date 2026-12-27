@@ -3,7 +3,8 @@
 数据与站点分别由 `build:data` / `build:site` 产出（pixi 的 depends-on 保证顺序）；
 这里只做完整性检查，不重复生成任何一个字节。SIL-1393 起还校验指南产线：
 `build:guides` 的 guides.json / syntax.json 必须存在、族集合与 gallery.json 一致、
-variants 不悬空、syntax documents 与内核 manifest 同序、三个文件的 catalogVersion 同值。
+variants 不悬空、syntax documents 与内核 manifest 同序且每条有非空 content 正文、
+三个文件的 catalogVersion 同值。
 """
 
 from __future__ import annotations
@@ -113,6 +114,10 @@ def main() -> int:
             doc.get("id") for doc in manifest.get("documents", [])
         ]:
             problems.append("syntax.json 的 documents 与内核 manifest 不一致（条数或顺序）")
+        for doc in syntax.get("documents", []):
+            content = doc.get("content")
+            if not isinstance(content, str) or not content.strip():
+                problems.append(f"syntax.json document {doc.get('id')!r} 缺非空 content 正文")
     version = gallery.get("catalogVersion")
     if not version:
         problems.append("gallery.json 缺 catalogVersion（build:guides 没跑）")

@@ -6,14 +6,14 @@ SIL-1393（MCP 数据产线 Stage 1）。输入全部只读：
 | --- | --- |
 | `docs/guides/<family>.toml` | 52 份族指南，由 `docs/cases/*/{plot.py,meta.toml}` 逐族归纳 |
 | `dist/data/gallery.json` | case 元数据与 insight（`build:data` 产出，本任务只读不产） |
-| `.cache/gg4py/docs/guide/manifest.json` | 内核语法指南目录：构建期从钉住内核的检出读取，不抄进本仓库 |
+| `.cache/gg4py/docs/guide/manifest.json` | 内核语法指南目录与各文档正文：构建期从钉住内核的检出读取，不抄进本仓库 |
 
 输出：
 
 | 产物 | 内容 |
 | --- | --- |
 | `dist/data/guides.json` | 逐族指南（summary / data_shape / columns / aesthetics / key_params / pitfalls / variants）+ 每族 case 的 insight |
-| `dist/data/syntax.json` | 内核 `docs/guide/manifest.json` 透传：documents 的条数与顺序与 manifest 一致 |
+| `dist/data/syntax.json` | 内核 `docs/guide/manifest.json` 透传 + 构建期读取的每篇正文 `content`：documents 的条数与顺序与 manifest 一致 |
 | `dist/data/gallery.json` | 注入 `catalogVersion`（`build:data` 每次重写它，注入只能发生在这里） |
 
 `catalogVersion` = sha256（指南内容 + 语法目录 + 内核 rev）前 16 位 hex，确定性：
@@ -78,7 +78,12 @@ def load_guide(path: Path) -> dict:
 
 
 def load_syntax(kernel: Path) -> dict:
-    """内核语法指南目录：documents 原样透传（条数与顺序以 manifest 为准）。"""
+    """内核语法指南目录：manifest 字段透传 + 构建期读取每篇正文。
+
+    documents 的条数与顺序以 manifest 为准；每条 document 在透传字段之外追加
+    `content`（SIL-1394 审计修复：`get_syntax_guide(doc=<id>)` 要返回正文）。
+    正文只在构建期从 `.cache/gg4py/<path>` 读取，不提交进本仓库源码。
+    """
     path = kernel / "docs" / "guide" / "manifest.json"
     if not path.is_file():
         raise FileNotFoundError(f"{path} 不存在：先跑 `pixi run sync:gg4py`")
@@ -89,10 +94,25 @@ def load_syntax(kernel: Path) -> dict:
     ids = [str(doc.get("id")) for doc in documents]
     if len(ids) != len(set(ids)):
         raise ValueError(f"{path}: documents 的 id 重复")
+    kernel_root = kernel.resolve()
+    enriched: list[dict] = []
+    for doc in documents:
+        item = dict(doc)
+        rel = str(item.get("path") or "")
+        source = (kernel / rel).resolve()
+        if not source.is_file() or not source.is_relative_to(kernel_root):
+            raise ValueError(
+                f"{path}: document {item.get('id')} 的正文 {rel} 不存在或越出内核目录"
+            )
+        content = source.read_text(encoding="utf-8")
+        if not content.strip():
+            raise ValueError(f"{path}: document {item.get('id')} 的正文为空")
+        item["content"] = content
+        enriched.append(item)
     return {
         "schemaVersion": manifest.get("schemaVersion"),
         "locale": manifest.get("locale"),
-        "documents": documents,
+        "documents": enriched,
     }
 
 
