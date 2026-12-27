@@ -7,6 +7,9 @@
  * - 单 endpoint：每条 JSON-RPC 消息一次 `POST`，响应 JSON；无 session、无 GET 流、
  *   无 SSE 长连接（`GET /mcp` → 405 + `Allow: POST`；不接受批量数组）。
  * - `server/discover` 必做：返回协议版本、能力与服务端身份。
+ * - 向后兼容（SIL-1408）：接受旧版客户端的 `initialize` 握手与
+ *   `2024-11-05` / `2025-03-26` / `2025-06-18` / `2025-11-25` 版本头（单一来源
+ *   `LEGACY_PROTOCOL_VERSIONS`）；`server/discover` 语义与 2026-07-28 口径不变。
  * - `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name` 头：入站校验（与正文不一致、
  *   版本不受支持直接拒绝），出站一律回填。
  * - `OPTIONS` 按 Origin 白名单回 CORS；Origin 三态：白名单放行、无 Origin 的非浏览器
@@ -38,7 +41,22 @@ interface PagesContext {
 // ---------------------------------------------------------------------------
 
 const PROTOCOL_VERSION = "2026-07-28";
+/** `server/discover` 对外宣称的支持集：2026-07-28 无状态语义不变（SIL-1408 边界）。 */
 const SUPPORTED_PROTOCOL_VERSIONS: readonly string[] = [PROTOCOL_VERSION];
+/** 默认 legacy 版本：`initialize` 未带 / 带未知 `protocolVersion` 时协商到它。 */
+const DEFAULT_LEGACY_PROTOCOL_VERSION = "2025-06-18";
+/** 向后兼容支持的 legacy Streamable HTTP 版本（SIL-1408，单一来源）。 */
+const LEGACY_PROTOCOL_VERSIONS: readonly string[] = [
+  "2024-11-05",
+  "2025-03-26",
+  DEFAULT_LEGACY_PROTOCOL_VERSION,
+  "2025-11-25",
+];
+/** 入站接受的协议版本全集：`MCP-Protocol-Version` 头与 `_meta` 校验、400 报错口径。 */
+const ACCEPTED_PROTOCOL_VERSIONS: readonly string[] = [
+  PROTOCOL_VERSION,
+  ...LEGACY_PROTOCOL_VERSIONS,
+];
 const SERVER_NAME = "gg4py-gallery";
 const SERVER_VERSION = "1.0.0";
 
@@ -739,10 +757,15 @@ async function runTool(
 
 const CORS_HEADERS = "Content-Type, MCP-Protocol-Version, Mcp-Method, Mcp-Name";
 
-function baseHeaders(origin: string | null, toolName?: string, methodName?: string): Headers {
+function baseHeaders(
+  origin: string | null,
+  toolName?: string,
+  methodName?: string,
+  protocolVersion: string = PROTOCOL_VERSION,
+): Headers {
   const headers = new Headers({
     "Content-Type": "application/json",
-    "MCP-Protocol-Version": PROTOCOL_VERSION,
+    "MCP-Protocol-Version": protocolVersion,
     "Cache-Control": "no-store",
     Vary: "Origin",
   });
@@ -824,12 +847,12 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     );
   }
 
-  // MCP-Protocol-Version 头校验（回填在响应头统一做）。
+  // MCP-Protocol-Version 头校验（SIL-1408：2026-07-28 + legacy 版本都接受；回填在响应头统一做）。
   const headerVersion = request.headers.get("MCP-Protocol-Version");
-  if (headerVersion !== null && headerVersion !== "" && headerVersion !== PROTOCOL_VERSION) {
+  if (headerVersion !== null && headerVersion !== "" && !ACCEPTED_PROTOCOL_VERSIONS.includes(headerVersion)) {
     return new Response(
       rpcErrorBody(null, -32600, `Unsupported protocol version: ${headerVersion}`, {
-        supported: [...SUPPORTED_PROTOCOL_VERSIONS],
+        supported: [...ACCEPTED_PROTOCOL_VERSIONS],
       }),
       { status: 400, headers: baseHeaders(origin) },
     );
@@ -868,12 +891,30 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   const rpcMethod = msg["method"];
   const rpcId: RpcId = msg["id"] === undefined ? null : (msg["id"] as RpcId);
 
+  // 本次请求协商的协议版本（SIL-1408）：头优先（上面已保证在受支持集合内）；无头时
+  // `initialize` 按 params.protocolVersion 协商 legacy 版本（未知回落默认 legacy）；
+  // 其余方法一律 2026-07-28。响应头 `MCP-Protocol-Version` 回填它。
+  let effectiveVersion = PROTOCOL_VERSION;
+  if (headerVersion !== null && headerVersion !== "") {
+    effectiveVersion = headerVersion;
+  } else if (rpcMethod === "initialize") {
+    const initParams = msg["params"];
+    const requested =
+      initParams !== null && typeof initParams === "object" && !Array.isArray(initParams)
+        ? (initParams as Record<string, unknown>)["protocolVersion"]
+        : undefined;
+    effectiveVersion =
+      typeof requested === "string" && LEGACY_PROTOCOL_VERSIONS.includes(requested)
+        ? requested
+        : DEFAULT_LEGACY_PROTOCOL_VERSION;
+  }
+
   // Mcp-Method / Mcp-Name 头与正文一致性校验。
   const headerMethod = request.headers.get("Mcp-Method");
   if (headerMethod !== null && headerMethod !== "" && headerMethod !== rpcMethod) {
     return new Response(
       rpcErrorBody(rpcId, -32600, `Mcp-Method header (${headerMethod}) does not match body method (${rpcMethod})`),
-      { status: 400, headers: baseHeaders(origin, undefined, rpcMethod) },
+      { status: 400, headers: baseHeaders(origin, undefined, rpcMethod, effectiveVersion) },
     );
   }
 
@@ -887,7 +928,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     if (typeof name !== "string") {
       return new Response(
         rpcErrorBody(rpcId, -32602, "Invalid params: tools/call requires a string name"),
-        { status: 200, headers: baseHeaders(origin, undefined, rpcMethod) },
+        { status: 200, headers: baseHeaders(origin, undefined, rpcMethod, effectiveVersion) },
       );
     }
     toolName = name;
@@ -895,14 +936,14 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     if (headerName !== null && headerName !== "" && headerName !== name) {
       return new Response(
         rpcErrorBody(rpcId, -32600, `Mcp-Name header (${headerName}) does not match params.name (${name})`),
-        { status: 400, headers: baseHeaders(origin, name, rpcMethod) },
+        { status: 400, headers: baseHeaders(origin, name, rpcMethod, effectiveVersion) },
       );
     }
   }
 
   // 通知（无 id）：202 Accepted、无响应正文、不进分发（JSON-RPC 语义：通知没有响应）。
   if (msg["id"] === undefined) {
-    return new Response(null, { status: 202, headers: baseHeaders(origin, toolName, rpcMethod) });
+    return new Response(null, { status: 202, headers: baseHeaders(origin, toolName, rpcMethod, effectiveVersion) });
   }
 
   let data: LoadedData;
@@ -912,22 +953,22 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     console.error("mcp: failed to load dist/data", error);
     return new Response(
       rpcErrorBody(rpcId, -32603, `Internal error: dist data unavailable (${(error as Error).message})`),
-      { status: 500, headers: baseHeaders(origin, toolName, rpcMethod) },
+      { status: 500, headers: baseHeaders(origin, toolName, rpcMethod, effectiveVersion) },
     );
   }
 
-  // 请求 _meta 的协议版本校验（与头同口径）。
+  // 请求 _meta 的协议版本校验（与头同口径；SIL-1408：legacy 版本同样接受）。
   const metaVersion = metaProtocolVersion(msg);
-  if (metaVersion !== null && metaVersion !== PROTOCOL_VERSION) {
+  if (metaVersion !== null && !ACCEPTED_PROTOCOL_VERSIONS.includes(metaVersion)) {
     return new Response(
       rpcErrorBody(rpcId, -32600, `Unsupported protocol version: ${metaVersion}`, {
-        supported: [...SUPPORTED_PROTOCOL_VERSIONS],
+        supported: [...ACCEPTED_PROTOCOL_VERSIONS],
       }),
-      { status: 400, headers: baseHeaders(origin, toolName, rpcMethod) },
+      { status: 400, headers: baseHeaders(origin, toolName, rpcMethod, effectiveVersion) },
     );
   }
 
-  const headers = baseHeaders(origin, toolName, rpcMethod);
+  const headers = baseHeaders(origin, toolName, rpcMethod, effectiveVersion);
 
   try {
     let result: unknown;
@@ -975,12 +1016,27 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         result = { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }] };
         break;
       }
+      case "initialize": {
+        // 旧版 Streamable HTTP 握手（SIL-1408）：只回协议层字段（不带 tools 列表），
+        // 永不发 Mcp-Session-Id；protocolVersion 与响应头 MCP-Protocol-Version 同值
+        //（同一个 effectiveVersion）。
+        result = {
+          protocolVersion: effectiveVersion,
+          capabilities: { tools: { listChanged: false } },
+          serverInfo: { name: SERVER_NAME, version: SERVER_VERSION, title: "gg4py gallery" },
+          instructions: INSTRUCTIONS,
+          catalogVersion: data.catalogVersion,
+          gg4pyRev: data.rev,
+        };
+        break;
+      }
       case "ping": {
         result = {};
         break;
       }
       default: {
-        // 2026-07-28 已移除 initialize 握手；发现入口是 server/discover。
+        // 2026-07-28 无状态语义没有 initialize（发现入口是 server/discover）；
+        // legacy 客户端的 initialize 在上面处理（SIL-1408），其余未知方法仍 -32601。
         return new Response(
           rpcErrorBody(rpcId, -32601, `Method not found: ${rpcMethod} (stateless MCP: start with server/discover)`),
           { status: 200, headers },

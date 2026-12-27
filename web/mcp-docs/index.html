@@ -32,7 +32,7 @@
 </head>
 <body>
 <h1>gg4py gallery · MCP 服务说明</h1>
-<p class="sub">只读 HTTP MCP 端点：<code>https://gg4py.link/mcp</code> · MCP 2026-07-28 无状态规范</p>
+<p class="sub">只读 HTTP MCP 端点：<code>https://gg4py.link/mcp</code> · MCP 2026-07-28 无状态规范 · 兼容 2025-xx 旧客户端（<code>initialize</code> 握手）</p>
 
 <p class="policy"><strong>服务端不执行代码。</strong>本服务只检索与分发内容（案例源码、成图指南、
 安装/语法文档），不运行 gg4py、不渲染、不执行用户代码；所有运行由 Agent 在本地安装
@@ -43,6 +43,7 @@ gg4py（Python 3.12+）后完成。服务公开只读，无鉴权、无密钥。
   <li>单端点 <code>/mcp</code>：每条 JSON-RPC 消息一次 <code>POST</code>，响应 JSON；无 session、无 GET 流、无 SSE 长连接。</li>
   <li><code>server/discover</code> 为发现入口（返回协议版本、能力与服务端身份）；<code>GET /mcp</code> 返回 405（<code>Allow: POST</code>）。</li>
   <li>响应头回填 <code>MCP-Protocol-Version</code> / <code>Mcp-Method</code> / <code>Mcp-Name</code>；入站头与正文不一致会被拒绝。</li>
+  <li>旧版兼容（SIL-1408）：接受 <code>initialize</code> 握手与 <code>2024-11-05</code> / <code>2025-03-26</code> / <code>2025-06-18</code> / <code>2025-11-25</code> 版本头（未带版本时默认协商 <code>2025-06-18</code>）；不发 <code>Mcp-Session-Id</code>，<code>server/discover</code> 语义不变。</li>
   <li>Origin 白名单：<code>https://gg4py.link</code>、<code>https://gg4py-gallery.pages.dev</code>、<code>http://localhost:8788</code>；
       无 Origin 的非浏览器客户端（curl / Agent 直连）放行，其他 Origin 拒绝（403）。</li>
 </ul>

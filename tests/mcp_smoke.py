@@ -14,6 +14,8 @@
 - `GET /mcp` → 405 + `Allow: POST`；
 - `Origin` 三态（白名单放行 / 其他 403 / 无 Origin 放行）与 OPTIONS 预检；
 - 不支持的 `MCP-Protocol-Version` 头 → 400；批量数组 → 400；
+- 旧版兼容（SIL-1408）：`initialize` 握手（协商默认 2025-06-18、头优先、头回填、
+  无 `Mcp-Session-Id`）、legacy 版本头不再 400、完整 legacy 序列四步全通；
 - 版本一致性：`catalogVersion` 三处产物与响应同值，`gg4pyRev` == `pixi.toml` 的 pin；
 - 站点响应头不被 Function 破坏：COOP / COEP / nosniff，`/data/gallery.json` 仍可达。
 
@@ -42,6 +44,10 @@ WRANGLER = ROOT / "node_modules" / ".bin" / "wrangler"
 MCP_LOG = ROOT / ".cache" / "mcp-smoke.log"
 MCP_PATH = "/mcp"
 PROTOCOL_VERSION = "2026-07-28"
+#: SIL-1408 旧版兼容：默认 legacy 协商版本（functions/mcp.ts 同口径）。
+DEFAULT_LEGACY_VERSION = "2025-06-18"
+#: SIL-1408 旧版兼容：入站接受的 legacy 版本头全集（functions/mcp.ts 同口径）。
+LEGACY_HEADER_VERSIONS = ("2024-11-05", "2025-03-26", DEFAULT_LEGACY_VERSION, "2025-11-25")
 #: `tools/list` 必须恰好是这 6 个只读工具（SIL-1394 契约）。
 EXPECTED_TOOLS = {
     "get_started",
@@ -512,6 +518,139 @@ def run_checks(server: LocalPages, artifacts: dict[str, object], smoke: Smoke) -
         assert status == 200, f"GET /data/gallery.json 应 200，实际 {status}"
         assert json.loads(raw).get("catalogVersion") == catalog_version, "gallery.json 内容不对"
 
+    # --- SIL-1408 旧版兼容：initialize 握手与 legacy 版本头 -----------------------
+
+    def initialize_legacy_roundtrip() -> None:
+        """无版本头的 initialize：按正文协商 2025-06-18，头回填同值，不发 Mcp-Session-Id。"""
+        body = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": DEFAULT_LEGACY_VERSION,
+                "capabilities": {},
+                "clientInfo": {"name": "workbuddy", "version": "0.0.0"},
+            },
+        }
+        status, headers, raw = server.request("POST", MCP_PATH, body=body)
+        assert status == 200, f"initialize 应 200，实际 {status}"
+        result = json.loads(raw)["result"]
+        assert result["protocolVersion"] == DEFAULT_LEGACY_VERSION, (
+            f"initialize 应协商 {DEFAULT_LEGACY_VERSION}，得到 {result['protocolVersion']}"
+        )
+        assert headers.get("mcp-protocol-version") == DEFAULT_LEGACY_VERSION, "响应头未回填协商版本"
+        assert "mcp-session-id" not in headers, "initialize 不应发 Mcp-Session-Id"
+        assert "tools" not in result, "initialize 结果不应携带 tools 列表"
+        assert result["capabilities"]["tools"]["listChanged"] is False, "capabilities.tools.listChanged 不对"
+        assert result["serverInfo"]["name"] == "gg4py-gallery", "serverInfo.name 不对"
+        assert "不执行" in result["instructions"], "instructions 未声明服务端不执行代码"
+        versions_ok(result)
+
+    def initialize_header_wins() -> None:
+        """头与正文版本不一致时以头为准（传输层协商，头优先）。"""
+        body = {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "initialize",
+            "params": {"protocolVersion": DEFAULT_LEGACY_VERSION},
+        }
+        status, headers, raw = server.request(
+            "POST", MCP_PATH, body=body, headers={"MCP-Protocol-Version": "2025-03-26"}
+        )
+        assert status == 200, f"initialize 应 200，实际 {status}"
+        result = json.loads(raw)["result"]
+        assert result["protocolVersion"] == "2025-03-26", "头版本应优先于正文版本"
+        assert headers.get("mcp-protocol-version") == "2025-03-26", "响应头应回填头版本"
+        assert "mcp-session-id" not in headers, "initialize 不应发 Mcp-Session-Id"
+
+    def initialize_unknown_version_defaults() -> None:
+        """initialize 带未知 / 缺失 protocolVersion：协商到默认 legacy 2025-06-18。"""
+        for params in ({"protocolVersion": "1996-11-01"}, {}, None):
+            body: dict[str, object] = {"jsonrpc": "2.0", "id": 3, "method": "initialize"}
+            if params is not None:
+                body["params"] = params
+            status, headers, raw = server.request("POST", MCP_PATH, body=body)
+            assert status == 200, f"initialize 应 200，实际 {status}"
+            result = json.loads(raw)["result"]
+            assert result["protocolVersion"] == DEFAULT_LEGACY_VERSION, (
+                f"params={params} 应默认协商 {DEFAULT_LEGACY_VERSION}，得到 {result['protocolVersion']}"
+            )
+            assert headers.get("mcp-protocol-version") == DEFAULT_LEGACY_VERSION, "响应头未回填默认 legacy 版本"
+            assert "mcp-session-id" not in headers, "initialize 不应发 Mcp-Session-Id"
+
+    def legacy_sequence() -> None:
+        """旧客户端完整序列：initialize → notifications/initialized → tools/list → tools/call。"""
+        version = DEFAULT_LEGACY_VERSION
+        hdr = {"MCP-Protocol-Version": version}
+        # 1) initialize：协商版本 + 头回填，无 session 头。
+        status, headers, raw = server.request(
+            "POST",
+            MCP_PATH,
+            body={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": version,
+                    "capabilities": {},
+                    "clientInfo": {"name": "workbuddy", "version": "0.0.0"},
+                },
+            },
+            headers=hdr,
+        )
+        assert status == 200, f"initialize 应 200，实际 {status}"
+        init_result = json.loads(raw)["result"]
+        assert init_result["protocolVersion"] == version, "initialize 协商版本不对"
+        assert headers.get("mcp-protocol-version") == version, "initialize 响应头未回填版本"
+        assert "mcp-session-id" not in headers, "initialize 不应发 Mcp-Session-Id"
+        # 2) notifications/initialized：202、无正文（JSON-RPC 通知无响应）。
+        status, headers, raw = server.request(
+            "POST",
+            MCP_PATH,
+            body={"jsonrpc": "2.0", "method": "notifications/initialized"},
+            headers=hdr,
+        )
+        assert status == 202, f"notifications/initialized 应 202，实际 {status}"
+        assert raw.strip() == b"", "通知响应不应有正文"
+        assert headers.get("mcp-protocol-version") == version, "通知响应头未回填版本"
+        assert "mcp-session-id" not in headers, "通知响应不应发 Mcp-Session-Id"
+        # 3) tools/list：legacy 头下照常返回 6 个工具。
+        status, headers, raw = server.request(
+            "POST", MCP_PATH, body={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, headers=hdr
+        )
+        assert status == 200, f"tools/list 应 200，实际 {status}"
+        assert headers.get("mcp-protocol-version") == version, "tools/list 响应头版本不对"
+        assert "mcp-session-id" not in headers, "tools/list 不应发 Mcp-Session-Id"
+        names = {tool["name"] for tool in json.loads(raw)["result"]["tools"]}
+        assert names == EXPECTED_TOOLS, f"tools/list 不是恰好 6 个约定工具：{sorted(names)}"
+        # 4) tools/call：legacy 头下照常执行，payload 版本字段一致。
+        status, headers, raw = server.request(
+            "POST",
+            MCP_PATH,
+            body={
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "get_started", "arguments": {}},
+            },
+            headers=hdr,
+        )
+        assert status == 200, f"tools/call 应 200，实际 {status}"
+        assert headers.get("mcp-protocol-version") == version, "tools/call 响应头版本不对"
+        assert "mcp-session-id" not in headers, "tools/call 不应发 Mcp-Session-Id"
+        content = json.loads(raw)["result"]["content"]
+        assert isinstance(content, list) and content, "content 为空"
+        versions_ok(json.loads(content[0]["text"]))
+
+    def legacy_header_versions_accepted() -> None:
+        """legacy 版本头（2024-11-05 / 2025-03-26 / 2025-06-18 / 2025-11-25）不再 400，且原值回填。"""
+        for version in LEGACY_HEADER_VERSIONS:
+            status, headers, payload = server.rpc(
+                "ping", headers={"MCP-Protocol-Version": version}
+            )
+            assert status == 200, f"版本头 {version} 应被接受，实际 {status}"
+            assert headers.get("mcp-protocol-version") == version, f"版本头 {version} 未原值回填"
+
     smoke.case("server/discover 返回协议版本与身份", discover)
     smoke.case("tools/list 恰好 6 个约定工具", tools_list)
     smoke.case("6 个工具全部只读（无 render_* / validate_* / 写工具）", tools_readonly)
@@ -539,6 +678,11 @@ def run_checks(server: LocalPages, artifacts: dict[str, object], smoke: Smoke) -
     smoke.case("不支持的 MCP-Protocol-Version 头 → 400", bad_protocol_version)
     smoke.case("批量数组 → 400", batch_rejected)
     smoke.case("站点 COOP/COEP/nosniff 与 gallery.json 不被破坏", site_headers_intact)
+    smoke.case("initialize 旧版握手：协商 2025-06-18 + 头回填 + 无 session 头", initialize_legacy_roundtrip)
+    smoke.case("initialize 头与正文版本不一致：头优先", initialize_header_wins)
+    smoke.case("initialize 未知 / 缺失版本：默认 legacy 2025-06-18", initialize_unknown_version_defaults)
+    smoke.case("旧客户端完整序列：initialize → initialized → tools/list → tools/call", legacy_sequence)
+    smoke.case("legacy 版本头不再 400 且原值回填", legacy_header_versions_accepted)
 
 
 def main() -> int:
