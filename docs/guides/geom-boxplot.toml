@@ -1,0 +1,38 @@
+# docs/guides/geom-boxplot.toml — geom-boxplot 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "箱线图族：geom_boxplot 由内核自算五数概括画箱体、须与离群点，按类别比较分布；支持 viridis/manual 配色、varwidth 变宽、dodge 分组、叠抖动散点、标均值点、配对连线与显著性括号。"
+data_shape = "长表：每行一个观测，含分组列（x 轴类别或分箱）与数值列（y 轴）；分组箱线另给 fill 用的分组列。量级小（几组到几十组，每组几到上百行；diamonds 按 0.5 carat 右闭左开分箱后每箱 n≤120、超出按原始行序等距抽 120 行）。数据来自 load_dataset('mtcars'/'diamonds')、data/mpg.csv 或固定种子内联；配对连线图（SRplot 047）要摊成「每样本两行 cancer x=1 / normal x=2」的长表。"
+required_columns = [
+    "分组列（x 轴类别或分箱，各 case 命名不同：cyl/class/bin/variety/name/names/sample/x/group）",
+    "数值列（y 轴观测值，各 case 命名不同：mpg/hwy/price/note/value）",
+]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "group"]
+key_params = [
+    "geom_boxplot(alpha=0.2, fill='slateblue')",
+    "geom_boxplot(colour='blue', fill='blue', alpha=0.2, outlier_colour='red', outlier_fill='red', outlier_size=3)",
+    "geom_boxplot(varwidth=True, alpha=0.2)",
+    "geom_boxplot(width=0.62, position='dodge')",
+    "geom_jitter(position=position_jitter(width=0.12, height=0, seed=123), size=1.1, alpha=0.55)",
+    "geom_point(stat='summary', fun='mean', shape=19, size=7, colour='red')",
+]
+pitfalls = [
+    "五数概括由内核 geom_boxplot 自算，不用数据侧预算；但 gallery-boxplot-continuous-variable 暴露了 stat_boxplot 的多行组混排缺陷——只有 1 行的组（(5,5.5] 仅 1 行）混排在多行组里会报类型错，必须拆成独立 data 层单独画，单独成层的单行组会画成零高度扁平线（与原图一致）。",
+    "notch 无 IR 表达已去掉：gallery-boxplot-parameters 只保留描边、填充与离群点参数（outlier_colour/outlier_fill/outlier_size），不要指望 notch=True。",
+    "内核无统计检验节点：p 值在数据侧预计算并硬编码（Wilcoxon 秩和 / Mann–Whitney U，正态近似 + 结校正，双侧 p = 0.0019 → 文案 **），括号走 annotate_signif()（3 段 segment + 1 个 text）；抖动散点要用 position_jitter(seed=…) 钉住偏移（seed=89 / width=0.12, height=0, seed=123）保证 IR 确定性。",
+    "配对连线图（srplot-boxplot-connection）的连线要自己摊成长表再 geom_line(group=sample) 逐对画，箱线统计量仍由 geom_boxplot 自算；页面可选项 Wilcoxon / t 检验与 p 值标注、box width / 线色自定义不复刻（T3，宽 0.5、灰线缺省）。",
+]
+variants = [
+    "gallery-boxplot-basic",
+    "gallery-boxplot-colors",
+    "gallery-boxplot-continuous-variable",
+    "gallery-boxplot-grouped",
+    "gallery-boxplot-jitter",
+    "gallery-boxplot-mean-value",
+    "gallery-boxplot-parameters",
+    "gallery-boxplot-variable-width",
+    "srplot-box-plot-067",
+    "srplot-boxplot-connection",
+    "srplot-boxplot-jitter-pvalue",
+]

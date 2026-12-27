@@ -1,0 +1,22 @@
+# docs/guides/layout-edge.toml — layout-edge 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "层次边捆绑族：ggcore.layout.edge 的 edge_bundle_layout 把叶间连接按树结构捆绑成曲线、配合 tree 的 circular 投影摆叶，检查叶子之间的连接；覆盖入门、按来源簇定制着色 / 线宽、给边加标签三种版式。"
+data_shape = "两份确定性内联数据：层次树（24 个叶分 4 簇 A1–A6 … D1–D6，手工 balanced linkage、固定高度）与叶间边表（簇内全连接、权重 1..4 轮转，簇间每个首叶两两相连），无随机成分。布局输出捆绑边路径表（x / y / group）与叶坐标表。"
+required_columns = []
+required_aesthetics = ["x", "y", "group"]
+optional_aesthetics = ["colour", "linewidth", "label", "angle", "xend", "yend"]
+key_params = [
+    "edge_bundle_layout(tree, edges, strength=0.85, angle_smoothing=…, radius_pt=…, node_radius_pt=…)",
+    "edge_label_anchors(result, t=0.20 + 0.025 × 序号)",
+    "geom_path(alpha=0.3–0.55, lineend='round')（捆绑边）",
+    "geom_segment（树骨架）+ geom_point（叶）+ geom_text（叶标签）",
+    "coord_fixed() + theme_void() + scale_x/y_continuous(limits=(-LIMIT, LIMIT), expand=(0, 0))",
+]
+pitfalls = [
+    "捆绑强度默认 0.85，即 D3 curveBundle 的 beta 默认值；捆绑曲线形状不与 ggraph / igraph 逐像素对拍，只做端点 / 控制点 / 弦高的几何断言 + 人工视觉签收（T3 降级）。",
+    "叶标签放在圆周外 6 pt、按切线方向旋转（geom_text 映射 angle）；图内标题要去掉内核证据自带的行号前缀（如「37 · 」「39 · 」）。",
+    "边标签只贴跨簇的 6 条（66 条全贴会糊成一片）：6 条跨簇边都在圆心附近交汇，沿弧长错开 t = 0.20 + 0.025 × 序号，锚点取 edge_label_anchors 的弧长比例位置并按该处切线角旋转（逐 glyph 沿曲线排版的 textpath 未接线，属 T3 降级）。",
+    "定制配色 / 线宽走 aes + identity 标度（scale_colour_identity）：捆绑边按来源簇着色（4 簇 4 色）、线宽 = 0.24 + 0.16 × weight；alpha 0.3–0.55 半透明让重叠捆绑可辨。",
+]
+variants = ["gallery-edge-bundling-custom", "gallery-edge-bundling-intro", "gallery-edge-bundling-labels"]

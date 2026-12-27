@@ -1,0 +1,26 @@
+# docs/guides/geom-errorbarh.toml — geom-errorbarh 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "横向误差棒族：geom_errorbarh 在类别轴上画一条水平线段（xmin → xmax），本族唯一案例是 SRplot 077 点条图——height=0 的细横线从 0 拉到计数，再叠 1..count 的整数点做双编码。"
+data_shape = "长表：每行一个类别，含类别列 category、计数列 count 与零基线列 zero（常量 0）；点阵层另把每行的 count 展开成 1..count 的整数列 step（category 重复 count 次）。量级极小（7 行），数据内联在 plot.py 的计数字典里，build() 内派生 zero 与 step。"
+required_columns = [
+    "category（类别列，y 轴条目）",
+    "count（计数，横条终点 xmax）",
+    "zero（常量 0，横条起点 xmin；build() 内派生）",
+    "step（1..count 整数，点阵层 x；build() 内派生）",
+]
+required_aesthetics = ["xmin", "xmax", "y"]
+optional_aesthetics = ["x"]
+key_params = [
+    "geom_errorbarh(aes(xmin='zero', xmax='count', y='category'), height=0, linewidth=0.7, colour='#B9C8D6')",
+    "geom_point(mapping=aes(x='step', y='category'), size=3.0, colour='#2C6E9B')",
+    "scale_y_discrete(limits=CATEGORIES)",
+    "scale_x_continuous(breaks=list(range(0, 14)))",
+    "theme(**{'panel.grid.major.y': element_blank(), 'panel.grid.minor': element_blank()})",
+]
+pitfalls = [
+    "height=0 是点条图的关键：它去掉两端的小帽只留一条横线（linewidth=0.7、浅蓝 #B9C8D6），再叠 1..count 的整数点；height 非 0 每行会多出上下两个帽，就不是点条图了。",
+    "横条起点不自动归零：xmin 要显式映射到数据列 zero（常量 0），xmax 映射 count；漏掉 zero 列横线就没有起点。",
+    "离散 y 轴顺序必须与数据行序一致：CATEGORIES 按字母序生成、scale_y_discrete(limits=CATEGORIES) 同序，两边不同序时横条和点会落到错的标签上。",
+]
+variants = ["srplot-dot-bar-plot"]

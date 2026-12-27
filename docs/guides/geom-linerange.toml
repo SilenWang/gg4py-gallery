@@ -1,0 +1,27 @@
+# docs/guides/geom-linerange.toml — geom-linerange 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "线段范围族：geom_linerange 从一个零基线拉一条线到数值（横向 xmin → xmax 或纵向 ymin → ymax），本族是 SRplot 的相关性点线图、GO/KEGG 富集点线图与火柴杆图——线段表显著性或负荷，末端点表大小与颜色。"
+data_shape = "长表：每行一个条目（基因/通路/细胞名），含条目位置列、数值列与零基线列 zero；点层另带大小列与颜色列。量级小（8–21 行），数据内联在 plot.py，-log10(p)、|r| 等统计量在数据侧算好。朝向决定映射哪一对端点：横向点线图用 xmin/xmax（y 轴承载条目位置），纵向火柴杆图用 ymin/ymax（x 轴承载条目位置），两对二选一、不混用。"
+required_columns = [
+    "zero（常量 0 基线列，三例都有；线段起点）",
+    "条目位置列（各 case 命名不同：pos/gene）",
+    "数值列（各 case 命名不同：r/logp/value）",
+]
+required_aesthetics = ["xmin", "xmax", "ymin", "ymax"]
+optional_aesthetics = ["x", "y", "size", "colour", "label"]
+key_params = [
+    "geom_linerange(aes(xmin='zero', xmax='r'), colour='black', linewidth=0.94)",
+    "geom_linerange(aes(ymin='zero', ymax='value'), linewidth=0.9, colour='#4A6FA5')",
+    "geom_point(aes(size='abs_r', colour='pvalue'))",
+    "scale_size_area(max_size=4.92, limits=(0.0, 0.8), breaks=[0.2, 0.4, 0.6, 0.8])",
+    "scale_colour_gradient2(low='#00FF00', mid='#000000', high='#FF0000', midpoint=0.5)",
+    "coord_cartesian(xlim=(-0.575, 1.0), expand=False, clip='off')",
+]
+pitfalls = [
+    "线段起点不自动归零：xmin/xmax（或 ymin/ymax）要显式映射到数据列 zero（常量 0），相关系数为负时线段自动向左画；本族三个 case 的数据表都带 zero 列就是为这个。",
+    "线宽与横轴范围是从参考 PNG 实测反推的，不是表单默认值：srplot-corr-dot-line 的页面只给位图，实测黑线 2 px → linewidth 0.94；x 轴按 PNG 的 8 个刻度反推（间距 38.14 px、190.7 px/单位、0 在 x=273.3）取 xlim=(-0.575, 1.0)，用表单默认的 -1…1 会把 0.2 的刻度间距压到 30 px。",
+    "画到面板外的文本要 coord_cartesian(clip='off')：p 值列在 x=1.105（面板右侧外），不开 clip 会被裁掉；图例标题取 9 pt，11 pt 会把底板撑到 510 压住 p 列末位数字。",
+    "点的大小映射走面积口径 scale_size_area 而不是 scale_size：corr 版 max_size=4.92 mm、limits=(0, 0.8)、图例 4 档 0.2/0.4/0.6/0.8 映射 |r|；gokegg 版 max_size=12.0、breaks=[30, 60, 90, 120, 180] 映射 Count，颜色再按 Up/Down 分两档。",
+]
+variants = ["srplot-corr-dot-line", "srplot-gokegg-dot-line", "srplot-stem-plot"]

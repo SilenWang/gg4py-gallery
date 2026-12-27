@@ -1,0 +1,19 @@
+# docs/guides/guide.toml — guide 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "图例族：guides() + guide_legend() 固定图例块的次序，theme 的 legend.text 元素定制图例标签文字的字号与颜色，图例标题按 R 的映射表达式用 labs() 显式给出。"
+data_shape = "mtcars 的 wt / mpg / cyl / vs 长表（32 行，R 行序）；cyl 与 vs 按 factor 落成字符串列（水平 4 → 6 → 8 与 0 → 1，与 R 的因子顺序一致），分别映射 colour 与 shape 形成两组图例；基础 geom 为 geom_point。"
+required_columns = ["cyl", "mpg", "vs", "wt"]
+required_aesthetics = ["x", "y", "colour", "shape"]
+optional_aesthetics = []
+key_params = [
+    "guides(shape=guide_legend(order=1), colour=guide_legend(order=2))",
+    "theme(**{'legend.text': element_text(size=8, colour='red')})",
+    "labs(colour='factor(cyl)', shape='factor(vs)')",
+]
+pitfalls = [
+    "R 对同 order 的 guide 按 rlang::hash() 排，ggcore 按美学顺序排（colour 在 shape 前），图例块默认会翻；必须显式给 order：guides(shape=guide_legend(order=1), colour=guide_legend(order=2))，才能保持原文自上而下 factor(vs) → factor(cyl) 的次序。",
+    "R 的图例标题取自映射表达式（factor(cyl) / factor(vs)）；ggcore 需用 labs(colour=…, shape=…) 显式给出同值，否则标题不一致。",
+    "legend.text 管图例右侧的标签文字（4/6/8 与 0/1 水平），element_text() 给颜色与字号（8 pt 红字，逐项照原文）；theme() 元素名带点，必须走关键字展开（**{…}）。",
+]
+variants = ["gallery-legend"]

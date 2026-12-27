@@ -1,0 +1,45 @@
+# docs/guides/geom-col.toml — geom-col 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "条形族：geom_col 用柱高/柱长比较类别数值，横向条形经 coord_flip() 翻转、环形条与圆环用 coord_polar() 折成极坐标；支持分组（dodge）、堆叠（stack）、双向正负着色、双 Y 轴与带参考圆的环形条形图等形态。"
+data_shape = "长表：每行一根条，类别列（x 轴位置，如 term / pathway / gene / sample / id）+ 数值列（柱高/柱长）+ 可选分组列（fill 着色）；横向条形用同一份长表经 coord_flip() 翻转，环形/圆环图把类别等距排满一圈（id 1..N）并用 y 轴负下界挖出中心孔；数据量小（几行到几十行），全部内联在 plot.py。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "colour"]
+key_params = [
+    "geom_col(width=0.7)",
+    "geom_col(position=position_stack())",
+    "position_dodge(width=…)",
+    "coord_flip()",
+    "coord_polar(start=0)",
+    "scale_fill_manual(values=…)",
+]
+pitfalls = [
+    "环形条形图的中心孔靠 coord_polar + y 轴负下界挖出：limits=(-100, 120)（basic/grouped/labels）或 -150（stacked），polar-bar 中心孔 10；圆环图用 coord_polar(theta='y') + width=0.75 留孔，白色细描边（colour='white'、linewidth=0.6/2.845276）分隔两环，两环占比各自归一。",
+    "极坐标下画线有坑：内核 geom_linerange 在极坐标走 segments 不细分、端点落成直线弦，组内基线要用 geom_path 喂两点走 coord_munch 弯成弧；参考圆用 scale_y_continuous(breaks) + panel.grid.major.y 画整圈同心圆，不逐组 geom_segment 拼弧。",
+    "堆叠/分组要显式声明位置：srplot 两个堆叠例用 geom_col(position=position_stack())，circular-stacked 靠 geom_col 对同 x 多行默认堆叠（同 id 的 3 段）；分组柱用 position='dodge' + position_dodge(width=…)，误差棒与数值标签必须用同一 position，否则与柱错位。",
+    "横向条形用 coord_flip() 翻转，长标签会越出画布：horizontal-bar-062 两条最长 GO 名越过左缘 −3.75pt / −0.85pt，需 plot.margin 左侧补 24pt；enrich-hbar 不能用内核 facet free_y（块会被压到面板一隅），改单面板 + 数值位置手工分块并以 coord_cartesian(clip='off') 防裁剪。",
+]
+variants = [
+    "gallery-circular-barplot",
+    "gallery-circular-basic",
+    "gallery-circular-groups",
+    "gallery-circular-labels",
+    "gallery-circular-stacked",
+    "gallery-diverging-barplot",
+    "gallery-hbar-annotate",
+    "srplot-bar-with-trend-061",
+    "srplot-donut-two-layer",
+    "srplot-dual-y-axis",
+    "srplot-enrich-hbar",
+    "srplot-gene-fold-change-bar",
+    "srplot-go-three-bar",
+    "srplot-grouped-bar-plot",
+    "srplot-horizontal-bar-062",
+    "srplot-horizontal-stack-bar",
+    "srplot-left-right-bar",
+    "srplot-pathway-bar",
+    "srplot-polar-bar",
+    "srplot-population-pyramid",
+    "srplot-vertical-stack-bar",
+]

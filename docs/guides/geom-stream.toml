@@ -1,0 +1,21 @@
+# docs/guides/geom-stream.toml — geom-stream 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "河流图族：geom_stream 做居中堆叠 + 核平滑基线，把多个组随时间的构成变化汇成「河流」，可在带内最厚处放内标签。"
+data_shape = "长表：每行一个组 × 一个时间点，列含 year（年份）、组名列（本族两例分别叫 channel/character）、数值列（revenue/appearances）；数据逐值内联。"
+required_columns = ["year"]
+required_aesthetics = ["x", "y", "fill"]
+optional_aesthetics = ["label"]
+key_params = [
+    "geom_stream(linewidth=0.3, colour='white')",
+    "scale_y_continuous(limits=(-edge, edge), expand=(0, 0))",
+    "scale_x_continuous(limits=(2011.5, 2022.5), expand=(0, 0))",
+    "scale_fill_manual(values=…, name=None)",
+]
+pitfalls = [
+    "y 轴范围由 stream_bands 的带子包络对称展开：镜像堆叠关于 0 对称、留 6% 余量；手工写死的 limits 不对称会让整条河偏移。",
+    "geom_stream 是内核 v0.1.2 新增的居中堆叠 + 核平滑基线：y 直接给每行原始数值，不要自己预计算堆叠偏移。",
+    "内标签放在每个带子最厚的一点并夹在版心之内（T3 降级口径），标签层单独建表、复用同一份 x/y aes。",
+    "两例图例都不画（scale_fill_manual name=None）；x 轴 limits 在数据范围两侧各留 0.5 的边距（2011.5–2022.5 / 1974.5–2019.5）。",
+]
+variants = ["gallery-stream-inline-labels", "gallery-stream-xmen"]

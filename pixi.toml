@@ -61,11 +61,12 @@ test-py = "python -m pytest -q tests"
 default = { features = ["dev"], solve-group = "default" }
 
 [activation.env]
-# 内核钉版本：release tag（形如 `v0.x.x`）优先；SIL-1356 迁移需要尚未发版的
-# `ggio.datasets.load_dataset`（gg4py PR #197 / #198），所以临时钉 PR #198 的
-# merge commit `8527f98`。该 commit 就是「同一提交」的双端对比口径；gg4py 发
-# v0.1.3 后换回 tag，并重跑 `pixi run parity` 全量。
-GG4PY_REV = "8527f98d6c9511abaf800ecd25a7c86003b944eb"
+# 内核钉版本：release tag（形如 `v0.x.x`）优先；SIL-1393 的 MCP 数据产线需要
+# 上游 `docs/guide/manifest.json`（gg4py PR #199），所以临时钉 PR #199 的
+# merge commit `681db5d`（它包含 SIL-1356 用的 `ggio.datasets.load_dataset`，
+# 即 PR #197 / #198 的全部改动）。该 commit 就是「同一提交」的双端对比口径；
+# gg4py 发 v0.1.3 后换回 tag，并重跑 `pixi run parity` 全量。
+GG4PY_REV = "681db5df65135d45dbf59b9a7c4f231ff889bf03"
 GG4PY_REPO = "https://github.com/SilenWang/gg4py"
 # 站点产物根；脚本与测试都读它，避免各处硬编码。
 GALLERY_DIST = "dist"
@@ -84,6 +85,10 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 "sync:gg4py" = "python src/build/sync_gg4py.py"
 # docs/cases/*/ → dist/data/{ir,thumb,gallery.json}；跌破基线或漏 case 就直接失败。
 "build:data" = { cmd = "python src/build/build_data.py", depends-on = ["sync:gg4py"] }
+# SIL-1393：docs/guides/ 的 52 份族指南 + 内核语法目录（.cache/gg4py/docs/guide/manifest.json，
+# 构建期读取、不抄进本仓）→ dist/data/{guides.json,syntax.json}，并把 catalogVersion
+# 注入 gallery.json（build:data 每次重写 gallery.json，注入只能发生在这一步之后）。
+"build:guides" = { cmd = "python src/build/build_guides.py", depends-on = ["sync:gg4py", "build:data"] }
 # 本仓库的图形示例（docs/cases/*/，R Graph Gallery / SRplot 复刻）→ dist/examples/。
 # 只做「示例 → IR + 缩略图」，不碰共享索引；批次收口后由 leader 统一并入 gallery。
 "examples:build" = { cmd = "python src/build/examples.py", depends-on = ["sync:gg4py"] }
@@ -98,7 +103,7 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 # 浏览器运行时：Pyodide 314.0.7 + wheels（按需）+ gg4py.tar（.pyc 预编译，
 # 由 GG4PY_REV 的内核构建）+ 9 例 CPython IR 摘要。产物只落 dist/runtime/。
 "build:runtime" = { cmd = "python src/build/build_runtime.py", depends-on = ["sync:gg4py", "build:data"] }
-build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site", "build:runtime"] }
+build = { cmd = "python src/build/build.py", depends-on = ["build:data", "build:site", "build:runtime", "build:guides"] }
 # 站点壳层资源的 `.br` 预压缩（index/assets/gallery.json）；运行时的那份由
 # build:runtime 自己写。bytes:check 与 serve.py 只认这里产出的旁路文件。
 "build:br" = { cmd = "python src/build/precompress.py", depends-on = ["build"] }

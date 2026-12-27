@@ -1,0 +1,20 @@
+# docs/guides/geom-circle.toml — geom-circle 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "比例圆面积族：geom_circle 画整圆、geom_arc 画半圆，半径按 sqrt(value/max) 缩放使面积正比于数值，直观比较各类别的占比大小。"
+data_shape = "每行一个类别：列含 category（类别名）、r（已按 sqrt(value/max) 折算好的半径，面积比 = 数值比）、x/y（圆心位置）；5 个类别，数据内联。"
+required_columns = ["category", "r", "x", "y"]
+required_aesthetics = ["x", "y", "r", "fill"]
+optional_aesthetics = ["label"]
+key_params = [
+    "geom_circle(colour='white', linewidth=0.6)",
+    "geom_arc(start=0.0, end=pi, colour='white', linewidth=0.6, key_glyph='polygon')",
+    "coord_fixed()",
+    "geom_segment(mapping=aes(x='xmin', y='y', xend='xmax', yend='y'), colour='#4D4D4D', linewidth=0.4)",
+]
+pitfalls = [
+    "半径必须按 sqrt(value/max) 缩放，圆（半圆）面积比才等于数值比；若按数值线性放大半径会破坏这一口径、夸大差距。",
+    "coord_fixed 必须加：否则坐标轴不等比，圆会被拉成椭圆；两例都配 scale_x/y_continuous(limits=…, expand=(0, 0)) 与 theme_void 钉住画布。",
+    "半圆版（geom_arc start=0.0、end=pi）底部是敞开的，需要 geom_segment 用 xmin/xmax 补一条基线弦；图例 glyph 用 key_glyph='polygon'。",
+]
+variants = ["srplot-proportional-area", "srplot-proportional-half-circle"]

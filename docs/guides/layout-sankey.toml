@@ -1,0 +1,23 @@
+# docs/guides/layout-sankey.toml — layout-sankey 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "桑基 / 冲积图族：ggcore.layout.sankey 的 sankey_layout / alluvial_layout 从连接数据或列式分类表算出节点矩形与贝塞尔流量带，geom_rect 画节点、geom_polygon 画流量带，覆盖能源流向、名次 bump、逐节点配色与桑基+点图组合等版式。"
+data_shape = "两种输入：① source / target / value 三列连接数据框（12–24 条逐值内联、级级流量平衡，三到四级版式）；② 列式分类表（如 Class / Sex / Survived / n，权重列 n 驱动节点高度与流量带粗细）。布局输出节点表（xmin / xmax / ymin / ymax / name）与流量带表（x / y / group / key）。"
+required_columns = []
+required_aesthetics = ["xmin", "xmax", "ymin", "ymax", "fill"]
+optional_aesthetics = ["x", "y", "group", "key", "label", "size", "colour"]
+key_params = [
+    "sankey_layout(links, xlim=(0.0, 0.87), node_width=0.10, node_gap=0.025, labels={})",
+    "sankey_layout(links, nodes=…, layers=…, ylim=(0.0, 0.94), node_width=0.05, node_gap=0.012)",
+    "alluvial_layout(table, ['Class', 'Sex', 'Survived'], weight='n', xlim=…, order='input')",
+    "geom_rect(colour=PAPER, linewidth=0.35)（节点）",
+    "geom_polygon(colour=PAPER, linewidth=0.0, alpha=0.45–0.6)（流量带）",
+    "coord_fixed() + theme_void() + scale_x/y_continuous(expand=(0.0, 0.0))",
+]
+pitfalls = [
+    "三段版式的标签排版：前两列节点中心内嵌白色粗体字；末列节点右缘贴着流量场右边界（x=0.87），白字会越到白页上，故末列标签放右侧标签槽（深色字左对齐），x 标度右界 1.07 = 布局右界 0.87 + 标签槽；四级版式各列不贴边，全部内嵌即可。",
+    "冲积图布局 x 铺 [-0.30, 1.18]，x 标度要再外扩到 [-0.42, 1.30] 留两侧标签槽：首列标签放节点左缘外、末列放右缘外、中间列类别名内嵌进节点。",
+    "bump 图（名次随时间变化）：节点名带年份（如 Alpha@2017），layers 把节点钉到对应年份列、order='input' 锁定列内名次，y 铺 [0, 0.94] 顶部留年份标签槽；同一队伍跨年同色形成 bump 的线条。",
+    "节点 y 坐标与 R / networkD3 / ggsankey 不逐点对齐（分层与排序算法不同，T3 降级）；桑基+点图组合走 wrap_plots(widths=(2.35, 1.0)) 折成 gtable，原页悬停高亮交互不实现。",
+]
+variants = ["gallery-sankey-basic", "gallery-sankey-bump", "gallery-sankey-colors", "gallery-sankey-energy", "srplot-alluvial", "srplot-sankey-dot"]

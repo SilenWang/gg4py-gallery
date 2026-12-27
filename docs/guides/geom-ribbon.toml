@@ -1,0 +1,20 @@
+# docs/guides/geom-ribbon.toml — geom-ribbon 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "带宽族：geom_ribbon 在 ymin/ymax 之间填充色带，常与 geom_line 搭配画误差/置信区间包络；本族案例为带误差包络的星团温度剖面折线图，双轴 log10。"
+data_shape = "长表：x 列（半径 r_r500）、y 列（sckT）、数据侧预计算的上下界列 sckT_lo/sckT_up，以及 type 分组列；双轴 log10，故 x/y/ymin/ymax 均须为正。"
+required_columns = ["r_r500", "sckT", "sckT_lo", "sckT_up", "type"]
+required_aesthetics = ["x", "y", "ymin", "ymax"]
+optional_aesthetics = ["fill", "linetype", "group"]
+key_params = [
+    "geom_ribbon(alpha=0.5)",
+    "scale_x_log10()",
+    "scale_y_log10()",
+    "aes(x='r_r500', y='sckT', ymin='sckT_lo', ymax='sckT_up', fill='type', linetype='type', group='type')",
+]
+pitfalls = [
+    "误差带上下界列（sckT_lo/sckT_up）须预先算好放进数据：geom_ribbon 只填充 ymin/ymax 之间的带，不自行计算区间。",
+    "fill/linetype/group 要映射到同一个 type 列，不同类别才各得自己的颜色与线型，且连线不会跨类别错连。",
+    "双轴都用 scale_x_log10 + scale_y_log10（同原图），数据须全为正；原页 URL 已 404，数据取自 Wayback 2020 快照。",
+]
+variants = ["gallery-line-error-envelope"]

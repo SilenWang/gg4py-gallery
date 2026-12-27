@@ -1,0 +1,19 @@
+# docs/guides/coord.toml — coord 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "坐标系族：coord_polar 把常规直角坐标图折成极坐标，配合 x 轴范围留白可以挖出圆环图等效果。"
+data_shape = "长表：每行一个类别，列含 cls（类别名）、value（数值）、x（固定位置，如常量 2）；数据量小（几条到几十条）。"
+required_columns = ["x", "y"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill"]
+key_params = [
+    "coord_polar(theta='y', start=0, direction=-1)",
+    "scale_x_continuous(limits=(0.5, 2.5), expand=(0, 0))",
+    "geom_col(width=1)",
+]
+pitfalls = [
+    "圆环的孔靠 x 轴范围留白挖出：柱固定在 x=2、范围 0.5–2.5，coord_polar 后中心 1 个单位宽成为孔；改 limits 会直接改变孔的大小。",
+    "coord_polar 的 theta 决定哪根轴变成角向：柱状/圆环类用 theta='y'，用错轴图形会折向错误方向。",
+    "极坐标下通常配 theme_void 去掉直角坐标的轴与背景，否则刻度线会跟着折成放射状。",
+]
+variants = ["srplot-donut-chart"]

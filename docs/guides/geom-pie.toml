@@ -1,0 +1,21 @@
+# docs/guides/geom-pie.toml — geom-pie 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "饼图族：geom_pie 按权重把数据划成扇区，支持整饼、甜甜圈（inner_radius）、半饼（sweep）与饼图矩阵等形态。"
+data_shape = "构成数据的长表：每行一个扇区，列含 category（扇区名）、value（权重）；多张饼并排/成矩阵时用 x、y 给每张饼定位。"
+required_columns = ["category", "value"]
+required_aesthetics = ["value", "fill"]
+optional_aesthetics = ["x", "y", "radius", "inner_radius", "sweep", "label"]
+key_params = [
+    "geom_pie(start=0, direction=-1, colour='white', linewidth=0.3)",
+    "geom_pie(radius=0.42)",
+    "coord_fixed()",
+    "scale_fill_manual(values=…)",
+]
+pitfalls = [
+    "coord_fixed 必须加：否则坐标轴不等比，饼会被拉成椭圆而不是正圆。",
+    "扇区之间用白色细描边（colour='white', linewidth=0.3）分隔，不加会糊成一片同色。",
+    "半饼（sweep=π）下方是空的，需要 geom_segment 补一条平边基线，否则图形看起来缺了一块。",
+    "多张饼共享同一份图例：fill 映射同一列类别并用 scale_fill_manual 固定调色板，图例键才不会重复。",
+]
+variants = ["srplot-pie-2d-multi", "srplot-pie-matrix"]

@@ -1,0 +1,39 @@
+# docs/guides/geom-violin.toml — geom-violin 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "小提琴图族：geom_violin 按组画核密度轮廓看分布形状，常内嵌窄箱线、叠抖动散点与显著性括号做组间比较；横向版加 coord_flip，半小提琴与云雨图则绕开 geom_violin 用手搓多边形。"
+data_shape = "长表：每行一个观测，含分组列（x 轴类别）与数值列（y 轴）；分组/着色另给一列映射 fill 或 colour。量级小（3–8 组 × 10–30 观测；SRplot 068 是 10 基因 × A1..B3 的宽表转长表），数据来自 load_dataset、data/*.csv 或固定种子内联。例外：srplot-half-violin / srplot-raincloud 不调 geom_violin，密度多边形（3×128 顶点）、IQR 箱线矩形、须/中位线/两端帽与抖动点全部在数据侧预计算成几何列逐值内联。"
+required_columns = [
+    "分组列（每行观测所属的组，各 case 命名不同：class/myaxis/day/text/x/sample/group）",
+    "数值列（观测值，各 case 命名不同：hwy/value/tip）",
+    "预计算几何列（仅 srplot-half-violin / srplot-raincloud：x/y/xend/yend/xmin/xmax/ymin/ymax/group）",
+]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "colour", "group"]
+key_params = [
+    "geom_violin(width=0.8, scale='width', trim=False, colour='#686868', linewidth=1.0)",
+    "geom_violin(position='dodge', alpha=0.5)",
+    "geom_violin(width=2.1, size=0.2)",
+    "geom_boxplot(width=0.1, colour='grey', alpha=0.2)",
+    "annotate_signif(height=…)",
+    "scale_x_continuous(breaks=[1, 2, 3], labels=…, limits=(0.35, 3.65), expand=(0, 0))",
+]
+pitfalls = [
+    "trim 口径：ggviolin/ggpubr 默认 trim=False，内核按 3×bw 把密度延伸到数据范围外（SRplot 页面 cut=2.0 是 2×bw，会多一点留白）；且 srplot-violin-advanced 明确不设 y 轴硬 limits——显式 limits 会把 trim=False 延伸出数据范围的密度网格裁掉并触发 BuildWarning，改用 scale_y_continuous(expand=(0.05, 0.22)) 顶部留白放括号。",
+    "内核没有统计节点：显著性括号不做检验也不做多重比较，p 值与文案（*** / * / ns / p = 0.041）由调用方数据侧预计算后给定，走 annotate_signif()（3 段现有 segment + 1 个 text）；抖动用固定偏移 ((index % 5) - 2) × 0.06 代替随机数保证 IR 逐字节可复现，两组 violin 手动错开 ±0.21 而不用 position dodge（便于抖动点落回各自中轴）。",
+    "字符串列水平按字典序编码，scale_x_discrete(limits=) 只改断点顺序不改位置，fct_reorder（按中位数排序）在当前内核不生效：gallery-violin-grouped 的星期显示为 Fri/Sat/Sun/Thur、gallery-violin-horizontal 的 8 个说法按字典序（内核待补齐）。要钉住组序就改用连续 x 轴 1/2/3 + breaks/labels（srplot-violin-advanced / ggpubr 的做法）。",
+    "半小提琴与云雨图不是 geom_violin：srplot-half-violin / srplot-raincloud 只用核心 geom_polygon / geom_rect / geom_segment / geom_point，密度为高斯核、带宽 max(0.16, 0.55 × pstdev)、按组自身峰值归一，分位数按 R quantile(type = 7) 线性插值，抖动偏移用黄金比低差异序列 (i × 0.618…) mod 1。",
+]
+variants = [
+    "gallery-reorder-violin",
+    "gallery-violin-boxplot-sample-size",
+    "gallery-violin-grouped",
+    "gallery-violin-horizontal",
+    "gallery-violin-signif",
+    "gallery-violin-stats",
+    "srplot-half-violin",
+    "srplot-raincloud",
+    "srplot-violin",
+    "srplot-violin-advanced",
+    "srplot-violin-ggpubr",
+]

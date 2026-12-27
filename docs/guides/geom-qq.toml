@@ -1,0 +1,21 @@
+# docs/guides/geom-qq.toml — geom-qq 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "QQ 图族：样本分位数对理论正态分位数作图检验正态性；geom_point 画样本点，geom_abline 画过 Q1/Q3 的参考线，离群点用 geom_text 按行号标注。"
+data_shape = "长表：每行一个样本点，列含 theoretical（理论分位数，qnorm(ppoints(100, a=1/2)) 口径）、sample（升序样本值）、label（离群点标注文本）；约 100 个点，数据内联。"
+required_columns = ["theoretical", "sample"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["label"]
+key_params = [
+    "geom_point(shape=1, size=…, stroke=…, colour='#CC5B58')",
+    "geom_abline(slope=…, intercept=…, colour='#FF0000', linewidth=…)",
+    "scale_x_continuous(expand=(0.04, 0.0, 0.04, 0.0))",
+    "geom_text(hjust=1, vjust=0.5, nudge_x=-0.11, size=…)",
+]
+pitfalls = [
+    "参考线不是最小二乘拟合，而是过 Q1/Q3（base R car::qqPlot 口径，线上 5 个采样点与数据差 < 0.07）；用拟合线会系统性偏移参考线。",
+    "理论分位数取 qnorm(ppoints(100, a=1/2))，端点 ±2.576、面板 4% 外扩；scale_x/y_continuous(expand=(0.04, 0.0, 0.04, 0.0)) 配套，刻度位置才与示例图逐像素对齐。",
+    "离群点才标注、按原表行号（1 = 32.91、29 = 34.17），geom_text 用 hjust=1、vjust=0.5、nudge_x=-0.11 把文字放在点左侧；正常点不打标。",
+    "已知未复刻差异：base R 标题居中于面板，钉住的内核把 plot.title 画在单元格左缘（x = box.x_cm），只能左对齐到面板左缘。",
+]
+variants = ["srplot-qq"]

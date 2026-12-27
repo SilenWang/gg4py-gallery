@@ -1,0 +1,19 @@
+# docs/guides/geom-bin2d.toml — geom-bin2d 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "二维分箱密度族：geom_bin2d 把 x-y 平面划成 bins × bins 个方格、按落格计数着色（2D histogram），展示两个连续变量的联合分布。"
+data_shape = "长表两列数值 x、y（散点级原始观测）；本例三簇各 20,000 行双变量正态样本由固定种子 2202 在 data() 里现场生成（浏览器编辑器不读磁盘）。"
+required_columns = ["x", "y"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = []
+key_params = [
+    "geom_bin2d(bins=70)",
+    "scale_fill_viridis_c()",
+    "labs(fill='count')",
+    "theme_bw()",
+]
+pitfalls = [
+    "上游的 scale_fill_continuous(type='viridis') 在核心里不读 type（会落回默认蓝渐变），必须改用等价的 scale_fill_viridis_c()。",
+    "原页三簇 rnorm(20000) 无种子，本例固定种子 2202 在 data() 里现场生成（三簇各 20,000 行，浏览器不读磁盘）；bins=70 与 theme_bw() 照上游保留。",
+]
+variants = ["gallery-2d-density"]

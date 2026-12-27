@@ -1,0 +1,22 @@
+# docs/guides/layout-pack.toml — layout-pack 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "圆形打包族：pack_circles 装单层命名气泡、pack_hierarchy 装多层级树（内部节点圆 = 子圆包围半径 × 1.03），全部圆含于半径 1 的根圆、半径 ∝ √value；每圆离散成 72 个顶点的 geom_polygon 绘制。"
+data_shape = "内联数据：单层是（名称, 值）对（15–20 项、值约 1.2–42）；多层是 label/parent/value 扁平视图（内部节点的值由叶子求和，3 组 / 7 子组 / 16 叶）；布局输出圆心坐标 + 半径 + 标签。"
+required_columns = []
+required_aesthetics = ["x", "y", "group", "fill", "label"]
+optional_aesthetics = []
+key_params = [
+    "pack_circles(values, labels=…)",
+    "pack_hierarchy(tree, padding=0.03)",
+    "geom_polygon(mapping=aes(x='x', y='y', group='group', fill='fill'), colour='#555555', linewidth=0.25)",
+    "coord_fixed()",
+    "theme_void()",
+]
+pitfalls = [
+    "半径 ∝ √value（面积 ∝ value）而不是半径 ∝ value；布局是 front-chain 初排 + 排斥松弛的确定性迭代解，位置不唯一、与 R 的 packcircles 无共同像素基准——验收靠包含于根圆 / 不重叠 / 半径比 ∝ √value 三条几何断言。",
+    "coord_fixed 必须加，否则圆被拉成椭圆；配 theme_void 与 legend.position='none'（原页口径）。",
+    "每圆离散成 72 个顶点的 geom_polygon 行（原页 packcircles 用 npoints=50），用 group 区分各个圆：白色根圆先画垫底；多层打包父圆先画、子圆盖在上面。",
+    "标签只画半径达标的圆（各例门槛 0.02–0.075 不等，与内核证据同口径）防小圆溢出；多层例按 depth 过滤行来隐显层级——hidden-level 隐藏组/子组圆只留 depth ≥ 2 的叶子，zoomable 静态首帧只画最外两层（depth 0/1）。",
+]
+variants = ["gallery-circlepack-basic", "gallery-circlepack-custom-a", "gallery-circlepack-custom-b", "gallery-circlepack-ggraph", "gallery-circlepack-hidden-level", "gallery-circlepack-hierarchy", "gallery-circlepack-zoomable", "srplot-circle-pack"]

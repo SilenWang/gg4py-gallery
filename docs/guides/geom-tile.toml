@@ -1,0 +1,23 @@
+# docs/guides/geom-tile.toml — geom-tile 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "瓦片族：geom_tile 用单位方格铺满平面，既做华夫图（计数按最大余数展开成 side² 网格表达占比），也做热图（矩阵/聚合值着连续色标）。"
+data_shape = "长表、每行一个格点：华夫图逐值内联最大余数展开后的网格中心（x/y）与 fill 类别列；热图内联矩阵值（value/r2 等）、x/y 为行列索引；除相关系数图（load_dataset('mtcars') 现算 11×11 Pearson 矩阵）外各例绘图数据均内联、不读磁盘。"
+required_columns = ["x", "y"]
+required_aesthetics = ["x", "y", "fill"]
+optional_aesthetics = ["label", "group", "xmin", "xmax", "ymin", "ymax", "xend", "yend"]
+key_params = [
+    "geom_tile(width=1.0, height=1.0, colour='white', linewidth=0.5)",
+    "geom_tile(colour='#FFFFFF', linewidth=1.0)",
+    "coord_fixed()",
+    "scale_fill_manual(values=FILLS)",
+    "scale_fill_gradientn(colours=COLOURS, limits=(0.0, 1.0))",
+    "theme_void()",
+]
+pitfalls = [
+    "华夫图格数由计数做最大余数展开后逐值内联：先 floor、余数降序补齐到 side²（如合计 134 归一到 144 格），填格按行从上到下、每行从左到右；coord_fixed() 必须加以保证格子是正方形，华夫轴限 0–side 且 expand=(0, 0)（矩阵热图用 (0.5, n+0.5)）。",
+    "coord_cartesian 只裁剪显示范围、不删数据：晶圆图数据 X 到 49、Y 到 30，显示只取 0–20；且内联的是上游 875,429 行原始测量按 (X, Y, Group) 聚合后的 2,650 个格点均值，不是原始行。",
+    "相关系数图（corrplot 形态）圆半径固定 0.48 格（|r|=1 满格口径）、系数文本固定 3.5 mm，填充色映射 r（gradient2 三色、midpoint 0、limits (-1, 1)），不与 R 包逐像素对拍（T3 降级）。",
+    "日历热图缺测日留白：demo 730 行缺 2020-02-29（闰年缺测日），该日与年度边界缺测日都留白；格子之间是 #BEBEBE 灰缝，月份分隔黑线在两个年份块内各画一段。",
+]
+variants = ["gallery-waffle-basic", "gallery-waffle-energy-mix", "gallery-waffle-evolution-rich", "gallery-waffle-ggplot2", "gallery-waffle-groups", "gallery-waffle-intro", "gallery-waffle-map", "srplot-calendar-heatmap", "srplot-correlation-coef", "srplot-matrix-heatmap", "srplot-snp-ld-heatmap", "srplot-waffle"]

@@ -1,0 +1,20 @@
+# docs/guides/patterns.toml — patterns 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "纹理填充族：geom_bar_pattern 画黑白纹理条形（复刻 ggpattern 的 stripe / crosshatch / circle 形态），纹理种类、角度与疏密逐柱映射。"
+data_shape = "长表 5 行：name（类别）、val（柱高），外加逐柱映射的纹理种类/角度/疏密列（kind/angle/spacing）；数据内联在脚本里（源站 sample(seq(7, 15), 5) 无种子，取内核已核验的 5 个值）。"
+required_columns = []
+required_aesthetics = ["x", "y", "pattern", "pattern_angle", "pattern_spacing"]
+optional_aesthetics = []
+key_params = [
+    "geom_bar_pattern(stat='identity', width=0.45, fill='white', colour='black')",
+    "pattern_density=0.5, pattern_fill='black', pattern_fill2='black', pattern_colour='darkgrey'",
+    "show_legend=False",
+    "theme_bw()",
+]
+pitfalls = [
+    "柱体是白底黑边（fill='white'、colour='black'），纹理由 pattern 三元组控制：pattern_density=0.5、pattern_fill='black'、pattern_fill2='black'、pattern_colour='darkgrey'，pattern / pattern_angle / pattern_spacing 三个 aes 逐柱映射；show_legend=False 不出图例。",
+    "ggpattern 不在 refs-ext 参考清单，不与 R 包逐点数值对拍；以内核几何夹具（tile 尺寸 / 原点 / 内容 bbox ≤ 0.1 pt）+ 双渲染器门槛 + 人工视觉签收为准（T3 降级）。",
+    "源站数据 sample(seq(7, 15), 5) 无种子，本例取内核已核验的 5 个值内联，保证可复现。",
+]
+variants = ["gallery-pattern-barchart"]

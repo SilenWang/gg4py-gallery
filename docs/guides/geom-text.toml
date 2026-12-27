@@ -1,0 +1,19 @@
+# docs/guides/geom-text.toml — geom-text 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "文字标签族：geom_text 把每行数据标成文字（label 列），用 nudge 相对点偏移、check_overlap 丢弃重叠项，另配 annotate 加单个标注框。"
+data_shape = "散点数据 + 标签列：本例为 mtcars 前 30 行（车名 car、重量 wt、油耗 mpg），经 load_dataset('mtcars') 载入、非全内联；x/y 取 wt/mpg（画在 ggplot 顶层 aes），文字取 car。"
+required_columns = ["car", "mpg", "wt"]
+required_aesthetics = ["x", "y", "label"]
+optional_aesthetics = []
+key_params = [
+    "geom_text(aes(label='car'), nudge_x=0.25, nudge_y=0.25, check_overlap=True, size=3.0)",
+    "annotate('label', x=4.1, y=20, label='Look at this!', fill='#69b3a2', colour='black', size=4)",
+    "geom_point()",
+]
+pitfalls = [
+    "check_overlap=True 只丢弃重叠的标签、不做位移（无 ggrepel 排斥）；需要全部标签可读时必须换方案。",
+    "标签用 nudge_x=nudge_y=0.25 相对散点偏移，避免文字压住点。",
+    "标注框走 annotate('label', …)：x/y/label 都是字面常量、不经数据表，fill='#69b3a2' 设底色。",
+]
+variants = ["gallery-scatterplot-labels"]

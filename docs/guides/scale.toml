@@ -1,0 +1,22 @@
+# docs/guides/scale.toml — scale 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "标度族：一张图上叠两套色阶——堆叠面积按系列取 fill（Brewer 离散），折线/散点按连续值取 colour（渐变），用内核 new_scale_colour() 分开，等价原页的 ggnewscale；两代图例各一个（legend + colourbar）。"
+data_shape = "内联确定性长表（to_column_table）：x（月份 1–12）、series（三系列名）、value（月度堆叠高度）、temp（月度平均气温），每行一个（月份 × 系列）组合；面积层按 series 堆叠，折线层取 temp。"
+required_columns = ["x", "series", "value", "temp"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "colour", "group"]
+key_params = [
+    "new_scale_colour()",
+    "scale_fill_brewer(palette='Set2', guide=guide_legend(order=1))",
+    "scale_colour_gradient(low='#2C7BB6', high='#D7191C', guide=guide_colourbar(order=2))",
+    "geom_area(position='stack') / geom_line(position='identity')",
+    "scale_x_continuous(breaks=list(range(1, 13)), labels=list(MONTHS))",
+]
+pitfalls = [
+    "ggnewscale 不在内核，两套色阶用内核 new_scale_colour() 分隔：它要插在第一代 fill 标度之后、第二代 colour 的折线/散点层之前（见本 case 的层序），否则两套标度会互相顶掉。",
+    "两代图例各带 order 固定：scale_fill_brewer 用 guide_legend(order=1)、scale_colour_gradient 用 guide_colourbar(order=2)，标题分别用 labs(fill='Series', colour='Temperature') 给出。",
+    "折线/散点层 colour 取连续值 temp，position 必须用 'identity'；面积层才用 position='stack'，并以 colour='white'、linewidth=0.3、alpha=0.9 分隔色块。",
+    "T3 降级口径（SIL-1248 seq 20）：原例的 shadowtext 描边文字不在复刻范围（本图不带文字标注），原页的 patchwork 上下拼版也不复刻，只取「双色阶同图」的教学点。",
+]
+variants = ["gallery-multiscale-line-area"]

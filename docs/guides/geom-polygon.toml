@@ -1,0 +1,21 @@
+# docs/guides/geom-polygon.toml — geom-polygon 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "梯形漏斗族：每层一只 geom_polygon 梯形，上沿宽 = 本层数值、下沿宽 = 下一层数值，逐层收窄成漏斗，左侧标注阶段名与数值。"
+data_shape = "原始数据是阶段名 + 数值（5 层，内联）；出图前按数值算出每层梯形四个顶点拼成长表：列含 x/y（顶点坐标）、group（每层一组）、fill（每层一色）；标签 label/label_x/label_y 另建一张文字表。"
+required_columns = ["x", "y", "group", "fill"]
+required_aesthetics = ["x", "y", "group", "fill"]
+optional_aesthetics = ["label"]
+key_params = [
+    "geom_polygon(mapping=aes(x='x', y='y', group='group', fill='fill'), colour='white', linewidth=0.6/2.845276)",
+    "scale_fill_manual(values=STAGE_COLOURS)",
+    "geom_text(mapping=aes(x='label_x', y='label_y', label='label'), hjust=1, colour='#333333', size=3.5)",
+    "scale_x_continuous(limits=(-0.92, 0.92), expand=(0, 0))",
+]
+pitfalls = [
+    "geom_polygon 靠 group 列切分图形：每层梯形必须有独立的 group 值（stage0–stage4），不映射 group 会把五层 20 个顶点连成一片。",
+    "梯形顶点要手工折算：上沿宽 = 本层数值 / 最大值 × 0.9，下沿宽 = 下一层数值（最后一层收到自身宽度的 0.5），关于 x=0 对称。",
+    "白色描边分隔层与层（colour='white'，linewidth=0.6/2.845276 即 px 折算成 mm）；fill 列存阶段名、颜色表显式给出，不做阶段名到颜色的自我映射。",
+    "theme_void + legend.position='none'：漏斗不画坐标轴与图例；标签放在梯形左侧外（label_x=-0.55、hjust=1），x/y limits 钉住画布。",
+]
+variants = ["srplot-funnel-trapezoid"]

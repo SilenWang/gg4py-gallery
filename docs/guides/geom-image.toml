@@ -1,0 +1,21 @@
+# docs/guides/geom-image.toml — geom-image 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "图片铺底族：annotation_raster 把位图当背景铺在数据坐标区域上，再叠趋势线与散点，用于在图片背景上展示数据。"
+data_shape = "散点数据仅 6 个点（x/y 落在 0..4 × 0..3），内联；背景图是 16×12 的 137 B PNG，以 base64 内联进 plot.py（解码后与 data/bg.png 逐字节相同）。"
+required_columns = ["x", "y"]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = []
+key_params = [
+    "annotation_raster(xmin=0, xmax=4, ymin=0, ymax=3)",
+    "scale_x_continuous(limits=(0, 4), expand=(0, 0))",
+    "scale_y_continuous(limits=(0, 3), expand=(0, 0))",
+    "geom_line(colour='#203040', linewidth=1.2)",
+    "geom_point(colour='#FFFFFF', fill='#203040', shape=21, size=3.2, stroke=0.8)",
+]
+pitfalls = [
+    "背景图必须以 base64 内联进 plot.py：浏览器编辑器没有磁盘，raster+blob 走 base64 才能保证同一条 case 在 CPython 与 Pyodide 上给出同一份 IR。",
+    "图片范围参与标度训练、自己就会把坐标轴撑开；必须用 scale_x/y_continuous(limits=(0,4)/(0,3), expand=(0, 0)) 钉住面板。",
+    "annotation_raster 用字面 xmin/xmax/ymin/ymax（不是 aes 映射）把图钉在数据坐标 0..4 × 0..3 上；配 theme_void 去掉直角坐标背景。",
+]
+variants = ["gallery-image-background"]

@@ -1,0 +1,23 @@
+# docs/guides/layout-venn.toml — layout-venn 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "集合交集族：venn_layout 画 2–3 集合比例圆 Venn（交集半透明叠色），≥4 集合用 chow_ruskey_layout 矩形划分或 upset_layout 频次柱 + 点阵，flower_layout 画花瓣图；输入是区域计数或集合成员。"
+data_shape = "内联区域计数 / 集合成员：{掩码: 计数}，掩码 LSB 在前（bit0=第一个集合），3–4 个集合、7–17 个非空交集；upset 例是交集频次，flower 例是 8 个样本大小 + 共享核心元素数；小量级。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill", "label", "group", "xend", "yend", "xmin", "xmax", "ymin", "ymax"]
+key_params = [
+    "venn_layout(sets)",
+    "chow_ruskey_layout(sets)",
+    "flower_layout(sets)",
+    "upset_layout(members)",
+    "geom_polygon(alpha=0.45, colour='#333333', linewidth=0.6)",
+    "coord_fixed()",
+]
+pitfalls = [
+    "比例 Venn / 花瓣图的交集叠色靠半透明：geom_polygon alpha=0.45（chow-ruskey 用 0.85），并要 coord_fixed 锁比例；区域计数与集合名用 geom_text 标注、图例不画。",
+    "集合超过 3 个时圆形 Venn 画不下全部交集：chow_ruskey_layout 按位递归二分整块正方形（面积严格正比计数、固定顺序无随机数），upset_layout 柱高与频次严格相等、交集按频次降序；掩码 LSB 在前（bit0=第一个集合），计数与输入逐位可核对。",
+    "flower_layout 的花瓣面积 ∝ 计数、相邻花瓣不重叠（内核断言误差 ≤ 0.5%）；花瓣多（8 片）会触发环放大（ring_scale > 1），花瓣与中心圆之间的缝用 stems 层的细线段连接。",
+    "venn 系布局（venn_layout / chow_ruskey_layout / flower_layout）吃的是 {集合名: 元素 id} 成员表，{掩码: 计数} 的区域计数要先展开成逐集合的元素列表再喂入（同一元素出现在掩码命中的每个集合）；SRplot 原页的 chow-ruskey 矩形按嵌套环排布，与本族按位切分不同——只承诺区域面积 / 标签 / 计数，不承诺排布与集合轮廓（T3）。",
+]
+variants = ["gallery-upset-plot", "srplot-chow-ruskey-venn", "srplot-flower-plot", "srplot-upset-six", "srplot-venn-3set"]

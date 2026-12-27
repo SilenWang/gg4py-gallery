@@ -1,0 +1,49 @@
+# docs/guides/geom-point.toml — geom-point 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "点族：geom_point 用两个数值变量的平面位置画散点、气泡与蜂群图，可叠 colour/size/fill 映射、拟合线、置信椭圆、阈值线与标签避让；覆盖相关散点、单变量分组分布、富集气泡、PCA、曼哈顿图与火山图等形态。"
+data_shape = "长表：每行一个点，点层必须映射 x、y 两列数值（列名随领域各异，如 sepal_length / gdpPercap / pc1 / log2fc，或预计算好的布局坐标 x/y）；colour/fill/size 映射来自附加列（group、continent、value、count 等）；数据量几条到上万行，大 demo 取确定性子集或抽样内联（Manhattan 13421 个 SNP 取 5029、火山图 19350 行改 250 个确定性基因），数据多内联在 plot.py 或由 load_dataset（iris 等）提供。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["colour", "fill", "size"]
+key_params = [
+    "geom_point(size=1.6, shape=19)",
+    "geom_point(shape=21, colour='black', stroke=0.6)",
+    "scale_colour_manual(values=…)",
+    "scale_size_continuous(range=(2.0, 6.0))",
+    "geom_smooth(method='lm', formula='y ~ x', se=True)",
+    "stat_ellipse(level=0.68)",
+]
+pitfalls = [
+    "蜂群图无 r-ggbeeswarm 参考环境，布局由显式贪心算法给出：按值排序占位、保证任两点中心距 ≥ 2×点半径（点直径 1.6 mm、shape=19 实心圆），样本为确定性正态分位点，不与 ggbeeswarm 的列算法逐值对拍。",
+    "气泡/气球图的 shape=21 可填充圆要 fill 与 colour 配套设置（如 fill='#4C78A8'、colour='black'、stroke=0.6）；气球图 size 与 fill 映射同一 value 列时用 guides(size='none') 抑制大小图例、只保留填充图例。",
+    "富集/气泡类图的 y 轴用数值行号钉住数据顺序：scale_y_continuous(breaks=[float(i)], labels=list(reversed(terms)))、首条在最上，否则离散轴会按字母序重排条目。",
+    "统计分两类：lm 拟合线由 geom_smooth(method='lm') 现场画；Pearson r 与 PCA 得分内核无统计节点，须数据侧预计算后硬编码（PCA 逐指标 ddof=1 标准化再 SVD 取 PC1/PC2，r 用 annotate 标在面板左上），椭圆用 stat_ellipse(level=0.68) 现场计算。",
+]
+variants = [
+    "gallery-beeswarm-basic",
+    "gallery-beeswarm-grouped",
+    "gallery-bubble-basic",
+    "gallery-mariokart-records",
+    "gallery-scatter-repel",
+    "gallery-scatter-repel-regression",
+    "gallery-scatterplot-basic",
+    "gallery-scatterplot-custom",
+    "gallery-scatterplot-marker",
+    "gallery-scatterplot-rug",
+    "rgg-custom-fonts-lollipop",
+    "srplot-balloon-plot",
+    "srplot-beeswarm-boxplot",
+    "srplot-binary-category",
+    "srplot-go-bubble",
+    "srplot-m6a-scatter",
+    "srplot-manhattan",
+    "srplot-multi-group-enrichment",
+    "srplot-pca",
+    "srplot-pca-biplot",
+    "srplot-pearson-scatter",
+    "srplot-scatter-fold-change-lines",
+    "srplot-scatter-four-quadrant",
+    "srplot-scatter-plot",
+    "srplot-volcano",
+]

@@ -1,0 +1,23 @@
+# docs/guides/layout-treemap.toml — layout-treemap 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "矩形树图族：ggcore.layout.treemap.treemapify（squarified，口径对齐 R treemapify）把名称 + 数值表划成面积严格正比数值的矩形，subgroup 参数支持两级嵌套；用于展示构成占比与层级。"
+data_shape = "内联构成表：每行一个条目，含名称列（国家/部门/条目）、数值列（gdp/share/value）与可选分组列（continent/group/region）；小量级（6–20 行）；布局输出归一化到 [0,1] 的 tile 坐标（xmin/xmax/ymin/ymax）。"
+required_columns = []
+required_aesthetics = ["xmin", "xmax", "ymin", "ymax", "fill"]
+optional_aesthetics = ["cx", "cy", "x", "y", "label"]
+key_params = [
+    "treemapify(table, 'gdp')",
+    "treemapify(table, 'gdp', subgroup='continent')",
+    "treemapify(table, 'share', start='topright', layout='scol')",
+    "coord_fixed()",
+    "scale_x_continuous(limits=(0.0, 1.0), expand=(0.0, 0.0))",
+    "geom_rect(colour='white', linewidth=0.8)",
+]
+pitfalls = [
+    "treemapify 把 tile 归一化进 [0,1]（面积误差 ≤ 0.5%、无重叠、面积比 = 数值比），轴必须 scale_x/y_continuous(limits=(0.0, 1.0), expand=(0.0, 0.0)) 加 coord_fixed 锁死，否则矩形被拉伸或留白。",
+    "两级嵌套用 treemapify(subgroup=…) 表达（等价 R treemap 的 index=c(组, 条目)）；父组矩形要另画一圈 border 层（fill=None、colour='white'、linewidth=1.4、inherit_aes=False）标嵌套，tile 标签只写条目名。",
+    "放不下的标签要剔除：interactive 例把短边 < 0.12 npc 的 tile 从文字层剔掉（tile 照画）；rich-text 例用 fit_labels() 自适应字号 4–10 pt、步长 0.25 加省略号截断（富文本 rich=True：未截断标签加粗、省略号不被标记切断）。",
+    "图例一律不画（legend.position='none'），分组颜色由色块与标签直接呈现、scale_fill_manual 用固定调色板；块与块用白色描边分隔（geom_rect colour='white'）。",
+]
+variants = ["gallery-treemap-basic", "gallery-treemap-custom", "gallery-treemap-interactive", "gallery-treemap-rich-text", "gallery-treemap-subgroups", "srplot-treemap"]

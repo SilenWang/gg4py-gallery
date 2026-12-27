@@ -1,0 +1,32 @@
+# docs/guides/geom-area.toml — geom-area 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "面积图族：geom_area 填充 y 与基线之间的区域，用于累积量与构成趋势，支持单区域叠加折线/点、白→红渐变填充与多序列堆叠形态。"
+data_shape = "长表：x 列为时间/序数（xValue、time、x），y 列为数值（yValue、value、counts）；堆叠图另有 group/series 列；SRplot 堆叠面积页面输入是「列=x、行=序列」的宽表，示例在代码里显式转置展开为长表。"
+required_columns = [
+    "x 列（时间/序数，各 case 命名不同：xValue/time/x）",
+    "y 列（数值，各 case 命名不同：yValue/value/counts）",
+    "group 列（堆叠图必需：group/series）",
+]
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["fill"]
+key_params = [
+    "geom_area(fill='#69b3a2', alpha=0.4)",
+    "geom_area(alpha=0.6, colour='white', linewidth=0.5)",
+    "geom_area(position=position_stack(reverse=True))",
+    "geom_area_pattern(pattern='gradient', pattern_fill='white', pattern_fill2='red', colour='black', linewidth=0.5)",
+    "scale_fill_manual(values=…)",
+]
+pitfalls = [
+    "宽表输入须先转长表：SRplot 059 页面输入是「列=x、行=序列」，示例把转置规则显式写在代码里（展开出 series 列 + value 列）再绘图。",
+    "fill 映射分组列时 geom_area 默认即堆叠，层间用白色分隔线（colour='white'、linewidth=0.5，R 的 size=0.5 为 mm 口径直传 0.5）；要反转堆叠顺序用 position=position_stack(reverse=True)（SRplot 059 以此对齐页面默认顺序）。",
+    "渐变填充是 T3 降级：内核没有 R r-ggpattern 的嵌套 gradient 图案，语义等价映射成白→红的 LinearGradient（自下而上、裁剪面相同、黑色描边 linewidth=0.5），不与原实现逐值对拍。",
+    "面积图叠加折线与点时三层共用同一颜色（geom_area/geom_line/geom_point 同为 '#69b3a2'），填充用 alpha=0.4 半透明；SRplot 057 则是灰填充（fill='#CCCCCC'）+ 黑色折线 + 实心点的默认样式。",
+]
+variants = [
+    "gallery-area-chart",
+    "gallery-area-gradient",
+    "gallery-stacked-area",
+    "srplot-area-line-057",
+    "srplot-area-stack-059",
+]

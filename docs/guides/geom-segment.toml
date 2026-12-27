@@ -1,0 +1,39 @@
+# docs/guides/geom-segment.toml — geom-segment 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "线段族：geom_segment 画一条 (x, y) → (xend, yend) 的任意向线段，本族主体是哑铃图（两期数值用灰线相连、两端各一个点）与棒棒糖图（从 0 拉一根杆到数值点），环形棒棒糖再经 coord_polar 折成放射状。"
+data_shape = "长表：每行一个类别/条目。哑铃图给类别列 + 两期数值列（或先摊成 x0/x1 端点列 + 共用类别列），棒棒糖给类别列 + 数值列 + 零基线列 zero；数据量小（6–50 行），全部内联在 plot.py 或 data/*.csv 后经 to_column_table 入图。段层映射的是端点对：x → xend 走长度轴、y → yend 走类别轴；径向棒棒糖把 y 钉成常量 0.0（圆心），其余 case 都映射类别列。"
+required_columns = [
+    "类别列（每行一个条目，各 case 命名不同：month/country/label/gene/pos/x）",
+    "数值列（杆长或端点值，各 case 命名不同：value/y/pval/ymax）",
+    "端点列（哑铃图的两期值，各 case 命名不同：x0/x1、dem/rep、deletion/amplification）",
+]
+required_aesthetics = ["x", "xend", "yend"]
+optional_aesthetics = ["y", "colour", "label", "hjust", "xmin", "xmax", "ymin", "ymax"]
+key_params = [
+    "geom_segment(aes(x='x0', xend='x1', y='country', yend='country'), colour='#9AA0A6', linewidth=1.1)",
+    "geom_segment(aes(x='month', xend='month', y=0.0, yend='value'), linewidth=0.9)",
+    "geom_linerange(aes(xmin='zero', xmax='pval'), linewidth=0.7)",
+    "geom_point(aes(x='value', y='country', colour='when'), size=3.2)",
+    "coord_polar(theta='x')",
+    "scale_y_discrete(limits=tuple(reversed(GENES)))",
+]
+pitfalls = [
+    "内核 v0.1.1 的 geom_segment 在线性坐标下对端点做两次标度变换：30 行时 30 段全压到面板底部（实测 Δy 11.3pt，应为 342.3pt，x 终点只到 236.7 而非 459.4），x == xend 的零宽竖线则全部错位塌在左下角，n=1 才正常。所以本族 6 个棒棒糖 case 的杆改用语义等价的 geom_linerange（xmin/xmax 或 ymin/ymax），只有横向哑铃连接线仍走 geom_segment。",
+    "geom_text 的 nudge 不认数据列，且分类轴上用数值 y 覆盖时内核会把 nudge 图层参数叠加两次：gallery-dumbbell-gap-column 把 R 的 nudge_x=±0.6 / nudge_y=0.5 直接加进坐标列（顶行 7 + 0.5 = 7.5），hjust 也改走 aes 映射列。",
+    "类别顺序要显式钉住：离散轴默认按字典序会重排，哑铃图用 scale_y_discrete(limits=…) 按原始行序倒排或按 |gap| 升序 factor，SRplot 065/066 用连续轴 breaks=range(1, n+1) + labels 配 limits=(0.4, n+0.6) 保序。",
+    "coord_polar 下离散月份刻度标签内核不渲染（与内核证据 plot_117() 的 IR 一致），环形棒棒糖的杆从圆心 0 拉到 value、数值标签用 nudge_y=4.0 放在杆外侧；原页 ggtext 富文本一律压平为单一字重/单一颜色的 geom_text 或 annotate（T3 降级）。",
+]
+variants = [
+    "gallery-circular-lollipop-anno",
+    "gallery-dumbbell-annotate",
+    "gallery-dumbbell-extended",
+    "gallery-dumbbell-gap-column",
+    "gallery-lollipop-basic",
+    "gallery-lollipop-conditional",
+    "gallery-lollipop-highlight",
+    "gallery-lollipop-horizontal",
+    "srplot-dumbbell-chart",
+    "srplot-horizontal-lollipop-066",
+    "srplot-vertical-lollipop-065",
+]

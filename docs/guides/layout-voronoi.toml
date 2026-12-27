@@ -1,0 +1,21 @@
+# docs/guides/layout-voronoi.toml — layout-voronoi 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "Voronoi 树图族：voronoi_treemap 由种子递归二分空间（Bowyer–Watson Delaunay + 半平面裁剪 + 固定轮数 Lloyd），画类别 → 条目两级嵌套的有机形状单元图；无权口径下单元面积只由种子位置决定、近似相等。"
+data_shape = "内联两级表：类别 → 条目 → 计数（4 类 × 5 条目、20 行），值刻意取相近量级；count 只用于标签、不驱动单元面积（无权 Voronoi 口径）。"
+required_columns = []
+required_aesthetics = ["x", "y", "group", "fill", "label"]
+optional_aesthetics = []
+key_params = [
+    "voronoi_treemap(table, 'count', levels=('class', 'compound'), xlim=(0.0, 1.0), ylim=(0.0, 1.0))",
+    "geom_polygon(colour='#FFFFFF', linewidth=0.35)",
+    "geom_path(mapping=aes(x='x', y='y', group='group'), colour='#2F2F2F', linewidth=0.55)",
+    "coord_fixed()",
+    "scale_x_continuous(limits=(0.0, 1.0), expand=(0.0, 0.0))",
+]
+pitfalls = [
+    "无权 Voronoi 口径（SIL-1226）：单元面积只由种子位置决定、近似相等，count 只用于标签、不驱动单元大小——源站用加性加权 Voronoi，加权版不在复刻范围；数据值刻意取相近量级，值差太大时图上会明显不成比例。",
+    "边界分两层两种描边：白色细描边（geom_polygon linewidth=0.35）是单元边界，深色轮廓（geom_path colour='#2F2F2F'、linewidth=0.55）是类别轮廓；类别标签放父区域左上角内缩位置（hjust=0.0、vjust=1.0、内缩 0.03），条目名在单元中心、用短名避免小单元溢出。",
+    "布局纯 numpy、无随机、跨进程一致（每次 build 重算）；轴锁 (0,1) 且 expand=(0.0, 0.0) 加 coord_fixed；单元面积不与 count 成比例（T3 口径），验收靠几何断言（面积和 / 凸性 / 种子包含）+ 人工视觉签收。",
+]
+variants = ["srplot-voronoi-treemap"]

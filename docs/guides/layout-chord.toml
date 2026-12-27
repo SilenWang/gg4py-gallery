@@ -1,0 +1,23 @@
+# docs/guides/layout-chord.toml — layout-chord 族指南（SIL-1393）
+# 由本族 docs/cases/*/{plot.py,meta.toml} 归纳；src/build/build_guides.py 消费。
+
+summary = "弦图 / 环状图族：ggcore.layout.chord 的 chord_layout / circular_layout 把流量矩阵或轨道数据摆成圆环扇区与流量带，复刻 circlize 的弦图、环形散点 / 折线 / 直方图 / 刻度与多轨道版式。"
+data_shape = "两类输入：① 邻接 / 流量矩阵（行 = 起点 × 列 = 终点，4×4 到 20×5 量级，逐值内联）配扇区名；② 单轨道「扇区 × 数值」点数据（8 扇区 × 100–125 点的确定性合成数据）。布局输出扇区环、流量带、刻度与标签各 layer，全部走现有 geom。"
+required_columns = []
+required_aesthetics = ["x", "y"]
+optional_aesthetics = ["group", "fill", "label", "angle", "xend", "yend"]
+key_params = [
+    "chord_layout(matrix, names=…, start_degree=90.0, gap_degree=…, track_height=…, label_pad=…)",
+    "circular_layout(sectors, tracks=(…), track_gap=0.02, gap_degree=1.0)",
+    "link_ribbons(layout, links, link_height=0.7)",
+    "circular_points(layout, name, values, y=…, track=…)",
+    "circular_axis(layout, track=0, major=…, minor=…, direction='inside'|'outside')",
+    "coord_fixed() + theme_void() + scale_x/y_continuous(limits=(-1.0, 1.0))",
+]
+pitfalls = [
+    "chord_layout 的 reduce 阈值是「≥」口径，R 原页 subset(m > quantile(m, 0.6)) 是严格大于；折算时用 np.nextafter 把阈值抬到分位值下一个浮点数，否则会多保留流量条数。",
+    "coord_fixed + theme_void 是固定配套，x / y 标度 limits=(-1.0, 1.0) 锁画布；「只画局部环」（如只露第一象限一个扇区）靠把 limits 裁到 (0.0, 1.06) 并只留目标扇区的弧多边形实现，等价于 circlize 的视口裁剪。",
+    "流量带半透明对应 circlize 的 transparency（alpha=0.5 / 0.55），扇区环用 colour='#333333'、linewidth=0.35 勾边；ribbon 贝塞尔形状不与 circlize 逐点数值对拍，只做几何断言 + 人工视觉签收（T3 降级）。",
+    "R 的 set.seed / sample / runif 抽样无跨语言等价，一律换 default_rng(seed) 固定种子的确定性数据；原页悬停高亮等交互能力在静态站降级为静态首帧。",
+]
+variants = ["gallery-chord-advanced", "gallery-chord-circlize-adv", "gallery-chord-interactive", "gallery-chord-intro", "gallery-chord-multi-panel", "gallery-chord-multi-track", "gallery-chord-partial", "gallery-circlize-chart-types", "gallery-circlize-custom", "gallery-circlize-intro"]
