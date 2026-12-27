@@ -8,6 +8,7 @@
     assets/worker.js   # Pyodide worker（module worker，从 web/worker.js 复制）
     assets/app.css     # tokens + 原型 CSS + 生产增量
     assets/fonts/*.woff2
+    mcp-docs/          # /mcp-docs 静态说明页（SIL-1394，从 web/mcp-docs/ 原样复制）
     data/              # 由 build:data 产出，这里不碰
     runtime/           # 由 build:runtime 产出，这里不碰
 
@@ -71,6 +72,12 @@ def main() -> int:
     # 静态托管的响应头配置（COOP/COEP、缓存）：与 dist/ 一起发布，任意支持
     # `_headers` 的托管（Cloudflare Pages / Netlify）直接生效。
     shutil.copyfile(WEB / "_headers", DIST / "_headers")
+    # SIL-1394：/mcp-docs 静态说明页（端点介绍、客户端配置、本地 dev:mcp 用法）。
+    # 原样复制、不做资产打桩（页面不引用 assets/*，`?v=` 口径不涉及）；/mcp 路径
+    # 本身由根目录 functions/mcp.ts 接管，两者互不占用。
+    mcp_docs = WEB / "mcp-docs"
+    if mcp_docs.is_dir():
+        shutil.copytree(mcp_docs, DIST / "mcp-docs", dirs_exist_ok=True)
     # worker 由浏览器按 `new URL("./worker.js", import.meta.url)` 直接加载：
     # 它是 module worker，esbuild 不打包它（否则 `import.meta.url` 与
     # `new Worker(...)` 的语义会被改写）。

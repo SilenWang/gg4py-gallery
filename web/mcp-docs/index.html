@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>gg4py gallery · MCP 服务说明</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem;
+    line-height: 1.65; color: #1a1a1a; background: #fafafa;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e8e8e8; background: #16181d; }
+    code, pre { background: #23262e !important; color: #e8e8e8; }
+    th, td { border-color: #3a3f4a !important; }
+    a { color: #8ab4f8; }
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.2rem; border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+  .sub { color: #666; margin-top: 0; }
+  code { background: #eee; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  pre { background: #f0f0f0; padding: 0.9rem 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { border: 1px solid #ccc; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: rgba(127,127,127,0.12); }
+  .policy { border-left: 4px solid #d97706; background: rgba(217,119,6,0.08); padding: 0.6rem 0.9rem; border-radius: 0 8px 8px 0; }
+</style>
+</head>
+<body>
+<h1>gg4py gallery · MCP 服务说明</h1>
+<p class="sub">只读 HTTP MCP 端点：<code>https://gg4py.link/mcp</code> · MCP 2026-07-28 无状态规范</p>
+
+<p class="policy"><strong>服务端不执行代码。</strong>本服务只检索与分发内容（案例源码、成图指南、
+安装/语法文档），不运行 gg4py、不渲染、不执行用户代码；所有运行由 Agent 在本地安装
+gg4py（Python 3.12+）后完成。服务公开只读，无鉴权、无密钥。</p>
+
+<h2>协议形态（2026-07-28 无状态）</h2>
+<ul>
+  <li>单端点 <code>/mcp</code>：每条 JSON-RPC 消息一次 <code>POST</code>，响应 JSON；无 session、无 GET 流、无 SSE 长连接。</li>
+  <li><code>server/discover</code> 为发现入口（返回协议版本、能力与服务端身份）；<code>GET /mcp</code> 返回 405（<code>Allow: POST</code>）。</li>
+  <li>响应头回填 <code>MCP-Protocol-Version</code> / <code>Mcp-Method</code> / <code>Mcp-Name</code>；入站头与正文不一致会被拒绝。</li>
+  <li>Origin 白名单：<code>https://gg4py.link</code>、<code>https://gg4py-gallery.pages.dev</code>、<code>http://localhost:8788</code>；
+      无 Origin 的非浏览器客户端（curl / Agent 直连）放行，其他 Origin 拒绝（403）。</li>
+</ul>
+
+<h2>客户端配置</h2>
+<p>Claude Code：</p>
+<pre><code>claude mcp add --transport http gg4py-gallery https://gg4py.link/mcp</code></pre>
+<p>其他支持 Streamable HTTP 的客户端（Cursor / Claude Desktop 等），JSON 配置片段：</p>
+<pre><code>{
+  "mcpServers": {
+    "gg4py-gallery": {
+      "type": "http",
+      "url": "https://gg4py.link/mcp"
+    }
+  }
+}</code></pre>
+
+<h2>工具（恰好 6 个，全部只读）</h2>
+<table>
+  <tr><th>工具</th><th>行为</th></tr>
+  <tr><td><code>get_started</code></td><td>安装矩阵（各 extra、Python 3.12+、平台/字体依赖）、环境自检、标准工作流（装环境 → 选图 → 看要点 → 取代码 → 本地运行）。</td></tr>
+  <tr><td><code>get_syntax_guide</code></td><td>钉住内核的安装 / 基本语法文档（上游 <code>docs/guide/manifest.json</code>）；带 <code>gg4pyRev</code>。</td></tr>
+  <tr><td><code>list_families</code></td><td>52 族的 key / 中英文名 / case 数 / <code>guideStatus</code>。</td></tr>
+  <tr><td><code>search_cases</code></td><td>按关键词 / 族 / 标签检索 248 个案例；精简摘要（id、title、family、desc、geoms、needs、站点链接）；默认 8 条、上限 20。</td></tr>
+  <tr><td><code>get_case</code></td><td>完整源码（<code>data/code/&lt;id&gt;.py</code>）、元数据、依赖、运行命令、案例级成图要点、预览图 URL、站点深链；不返回 SVG 原文 / IR 二进制。</td></tr>
+  <tr><td><code>get_drawing_guide</code></td><td>某族的数据形态、必选/可选美学映射、关键参数、常见坑、代表变体案例；未知或未覆盖族返回可选族列表与 <code>missing</code> 说明。</td></tr>
+</table>
+<p>所有响应带 <code>catalogVersion</code> / <code>gg4pyRev</code>；未知 id / family 返回结构化错误。</p>
+
+<h2>快速验证</h2>
+<pre><code># 发现（无 Origin 的 curl 直接放行）
+curl -s https://gg4py.link/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover"}'
+
+# 工具列表
+curl -s https://gg4py.link/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+
+# 调一个工具
+curl -s https://gg4py.link/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_cases","arguments":{"query":"density","limit":3}}}'</code></pre>
+<p>也可以用 MCP Inspector 连 <code>https://gg4py.link/mcp</code>（Transport 选 Streamable HTTP）。</p>
+
+<h2>本地开发（dev:mcp）</h2>
+<p>同一个 handler 可以在本地用 wrangler 跑（Pixi 管理依赖，见仓库 <code>pixi.toml</code>）：</p>
+<pre><code>pixi run build      # 产出 dist/（首次会同步钉住的内核，需要网络）
+pixi run dev:mcp    # = node_modules/.bin/wrangler pages dev dist（自动装 node 依赖）
+# 端点：http://localhost:8788/mcp（Origin 白名单已含 http://localhost:8788）</code></pre>
+<p>本地冒烟与线上同一条 curl 口径，把 URL 换成 <code>http://localhost:8788/mcp</code> 即可；
+MCP Inspector 同样可以连本地端点。</p>
+
+<h2>数据与版本口径</h2>
+<ul>
+  <li>数据来源是构建产物 <code>dist/data/{gallery,guides,syntax}.json</code> 与 <code>dist/data/code/&lt;id&gt;.py</code>（经 <code>env.ASSETS.fetch()</code> 读取）。</li>
+  <li><code>catalogVersion</code> 由构建注入（内容确定性摘要）；<code>gg4pyRev</code> 为钉住的内核提交（仓库 <code>pixi.toml</code> 的 <code>GG4PY_REV</code>）。</li>
+  <li>站点本体与 <code>/mcp</code> 同域同部署；本站其他路径的响应头（COOP/COEP 等）不受影响。</li>
+</ul>
+</body>
+</html>

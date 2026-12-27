@@ -7,6 +7,9 @@
 # 站点产物
 dist/
 
+# wrangler 本地开发缓存（dev:mcp / wrangler pages dev 生成，不入库）
+.wrangler/
+
 # node 依赖与 Playwright
 node_modules/
 .playwright-browsers/

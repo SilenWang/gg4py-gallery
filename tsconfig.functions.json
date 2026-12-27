@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Pages Function（functions/）跑在 workerd：没有 DOM 运行时，但 Request/Response/
+    // Headers/URL/console 这些 Web 标准由 runtime 提供，lib 里保留 DOM 的声明口径。
+    // 不引 @cloudflare/workers-types（仓里没装），Function 侧只写结构类型。
+    "types": [],
+    "lib": ["ES2022", "DOM"],
+    "noEmit": true
+  },
+  "include": ["functions/**/*.ts"]
+}
