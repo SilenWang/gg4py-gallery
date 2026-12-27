@@ -111,14 +111,14 @@ esbuild 打两个入口：
 | 产物 | 内容 |
 | --- | --- |
 | `dist/data/guides.json` | `docs/guides/<family>.toml` 的 52 份族指南（summary / data_shape / columns / aesthetics / key_params / pitfalls / variants）+ 每族 case 的 insight（与 gallery.json 同一份口径） |
-| `dist/data/syntax.json` | 钉住内核的 `docs/guide/manifest.json` 透传：documents 的条数与顺序与 manifest 一致；构建期从 `.cache/gg4py/` 读取，指南内容不抄进本仓库 |
+| `dist/data/syntax.json` | 钉住内核的 `docs/guide/manifest.json` 透传 + 构建期读取的每篇正文 `content`：documents 的条数与顺序与 manifest 一致；正文从 `.cache/gg4py/` 构建期读取，不抄进本仓库 |
 | `dist/data/gallery.json` | 注入 `catalogVersion` |
 
 `catalogVersion` 是 sha256（指南内容 + 语法目录 + 内核 rev）前 16 位 hex，确定性：
 同一份输入永远得到同一个值（无时间戳）。`build:data` 每次重写 gallery.json，所以注入
 发生在 `build:guides`；`build` 门禁校验三个文件的 catalogVersion 同值、guides 与
 gallery.json 的族集合一致、variants 只含本族的真实 case id、syntax documents 与内核
-manifest 同条数同顺序。
+manifest 同条数同顺序且每条有非空 `content` 正文。
 
 ## build:br
 

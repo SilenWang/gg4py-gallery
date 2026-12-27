@@ -5,6 +5,7 @@
 
     lint  = ruff（src/build、tests、tools/datasets）+ tsc --noEmit（src/site、tests）
           + tsc --noEmit -p tsconfig.render.json（渲染器单独开 noUncheckedIndexedAccess）
+          + tsc --noEmit -p tsconfig.functions.json（Pages Function，SIL-1394）
     单测  = pytest tests/
 """
 
@@ -33,6 +34,8 @@ def main() -> int:
         ("tsc", ["node_modules/.bin/tsc", "--noEmit"]),
         # 渲染器单独一遍：noUncheckedIndexedAccess 只在它身上开（tsconfig.render.json）。
         ("tsc:render", ["node_modules/.bin/tsc", "--noEmit", "-p", "tsconfig.render.json"]),
+        # Pages Function（functions/mcp.ts，SIL-1394）：worker 侧口径单独一遍。
+        ("tsc:functions", ["node_modules/.bin/tsc", "--noEmit", "-p", "tsconfig.functions.json"]),
         ("pytest", [sys.executable, "-m", "pytest", "-q", "tests"]),
         # 文档口径：README / docs 的相对链接、分篇命名与 `pixi run` 命令约定。
         ("docs:check", [sys.executable, "src/build/check_docs.py"]),
