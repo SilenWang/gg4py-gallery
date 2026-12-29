@@ -35,6 +35,7 @@ variants = [
     "gallery-parallel-coords",
     "gallery-parallel-ggally",
     "gallery-time-series",
+    "sbim-spaghetti",
     "srplot-basic-line-plot-055",
     "srplot-expression-connection-lines",
     "srplot-metagene-plot",
