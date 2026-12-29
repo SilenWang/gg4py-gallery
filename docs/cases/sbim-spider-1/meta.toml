@@ -1,0 +1,7 @@
+family = "geom-line"
+features = ["geom-line", "geom-point", "aes-grouping", "colour-aes", "scale-colour-manual", "theme-bw"]
+ci = false
+title = "Spider plot 1: change from baseline by patient"
+source = "SBIM Graph Gallery: Spider Plot · 1_spider（基础蜘蛛图）(https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/spider_plot/1_spider.html)"
+data = "页面数据侧为内联 45 行长表（ID、sum、RECIST、lesion、week），changebsl = 100*(sum-first(sum))/first(sum) 按 ID 分组预算；本例复刻示意数据：25 名患者 × 周 0/4/8 共 75 行，CSV 内联在 plot.py（id,week,sum,baseline,recist,lesion）。"
+notes = "SBIM Graph Gallery Spider Plot · 1_spider（基础蜘蛛图）复刻；本例复刻示意数据：25 名患者 × 周 0/4/8 共 75 行内联在 plot.py。数据口径：基线 = 90 + 2×患者编号（92–140），week 8 变化百分比按 RECIST 类别（CR×4、PR×7、SD×6、PD×5、NE×3）以 6 个百分点等距铺开，week 4 = 0.45×week 8 值加小幅确定性扰动，sum = baseline×(1+change/100) 保留 1 位小数；变化百分比数据侧按 100*(sum-baseline)/baseline 计算（week 0 恒为 0）。图形口径：aes(group=ID, colour=RECIST) + geom_line(linewidth=0.7) + geom_point(size=2.0)；scale_colour_manual 五色——页面注明 RECIST 五色系（PD/SD/PR 等）但未给出色值，本例取 Okabe-Ito 系色（CR #009E73 / PR #56B4E9 / SD #E69F00 / PD #D55E00 / NE #7F7F7F）；theme_bw + 去网格（panel.grid = element_blank()），轴刻度与图例字号 12pt；图幅 6 × 5 in。"
