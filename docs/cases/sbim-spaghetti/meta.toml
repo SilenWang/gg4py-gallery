@@ -1,0 +1,7 @@
+family = "geom-line"
+features = ["geom-line", "geom-point", "aes-grouping", "scale-x-continuous", "theme-bw"]
+ci = false
+title = "Spaghetti plot：个体轨迹的意大利面图"
+source = "SBIM Graph Gallery: Spaghetti Plot (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/spaghetti_plot/spaghetti_plot.html)"
+data = "复刻示意数据：18 个被试 × 10 天（7 + 6 + 5 分三组），固定种子合成后内联在 plot.py"
+notes = "复刻示意数据：不载 lme4::sleepstudy，按页面同形（Subject / Days / Reaction / Group）合成反应时内联在 plot.py，纯图形映射、不含拟合 / 统计。页面主图为彩色版（color = Group 三组着色），本例复刻彩色版；页面另给灰版（无 color = Group 的基础 geom_point + geom_line + theme_bw），仅作背景说明，不再单独出图。"
