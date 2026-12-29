@@ -1,0 +1,6 @@
+family = "geom-rect"
+features = ["geom-rect", "geom-hline", "aes-mapping", "fill-aes", "scale-fill-manual", "scale-limits", "theme-minimal"]
+ci = false
+title = "Waterfall plot: percent change from baseline"
+source = "SBIM Graph Gallery: Waterfall Plot (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/waterfall_plot/waterfall_plot.html)"
+notes = "SBIM Graph Gallery 复刻（复刻示意数据）。原页四张图只取一张为主图：第 4 张「按 BOR 着色 + h=20 / h=-30 两条 lty=5 参考线」，把第 3 张的 BOR 配色与第 4 张的阈值线并进同一张 plot；第 1 张（纯灰柱 + ylim ±50）、第 2 张（按剂量着色）、第 3 张（仅 BOR 着色）作为独立变体略过——剂量着色不并入的原因：fill 只能映射一套配色，BOR 与剂量二选一，主图保留临床语义更强的 BOR，剂量列仍保留在数据里备查。数据是复刻示意数据（原页 demo 用 runif/sample 现生成，不可复现）：56 行按 value 降序内联，形态对齐原页（顶部 30、中段 -12..18、尾部负值）；BOR 覆盖图例全部四色（PD×1、SD×52、PR×2、CR×1——原页BOR 赋值只有 PD/SD/PR 三色却有四色图例，这里补齐 CR 使图例与数据一致）。每根条是「从 0 到变化值」的区间，用 geom_rect 显式给 xmin/xmax/ymin/ymax 跨 0；配色照原页 8 位 hex（B2 ≈ 70% alpha）；ylim 覆盖 -100..100。原页 x 轴无标签，这里保留每 5 个患者的稀疏刻度作 ggplot 适配。expected.svg 无独立参考：由站点渲染器对同一份 IR 现场渲染得到（白底快照），ci=false 不参与像素对拍抽样口径的 R 参考图链路。"
