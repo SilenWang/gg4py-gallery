@@ -1,8 +1,11 @@
 """SBIM Graph Gallery Spider Plot · 3_spider（显示患者 ID）复刻：基础蜘蛛图上对每位患者取最大 week 的记录加 ID 标签。
 
-geom_text(hjust = -1) 把标签放在终点右侧，x 轴 limits 右侧留白防裁切。
-页面数据侧 changebsl = 100*(sum - first(sum))/first(sum) 按 ID 分组在数据侧预算。
-本例复刻示意数据：25 名患者 × 周 0/4/8 共 75 行，CSV 内联在本文件（编辑器在浏览器里运行，无磁盘可读）。"""
+数据直接照抄参考页 3_spider 的 45 行内联长表（ID、sum、RECIST、lesion、week），
+changebsl = 100*(sum - first(sum))/first(sum) 按 ID 分组在数据侧预算（NaN 置 0）。
+标签表在数据侧过滤出每位患者 week == max(week) 的记录，geom_text(hjust = -1) 放在终点右侧（默认 size = 3.88）；
+基础图形口径同 1_spider：labs(x="Time", y="Change from Baseline (%)", colour=" ")；
+scale_colour_manual(PD/PR/SD = #1d4f91 / #FF9800 / #228848)；theme_bw + 去次/主网格与面板底色；
+标题、轴文字、图例文字 16pt；标题 "Spider Plot" 居中于面板上方（内核 plot.title hjust=0.5 锚点缺陷，按仓库先例改用 annotate 绘制，见 notes）；图幅 7 × 5 in。"""
 
 import csv
 from io import StringIO
@@ -10,6 +13,8 @@ from io import StringIO
 from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
+    annotate,
+    coord_cartesian,
     geom_line,
     geom_point,
     geom_text,
@@ -17,165 +22,125 @@ from ggcore.plot import (
     labs,
     scale_colour_manual,
     scale_x_continuous,
+    scale_y_continuous,
 )
-from ggcore.theme import element_blank, element_text, theme, theme_bw
+from ggcore.theme import element_blank, element_text, margin, theme, theme_bw
 
-SIZE = [6, 5]
+SIZE = [7, 5]
 
-RECIST_LEVELS = ("CR", "PR", "SD", "PD", "NE")
-RECIST_COLOURS = {
-    "CR": "#009E73",
-    "PR": "#56B4E9",
-    "SD": "#E69F00",
-    "PD": "#D55E00",
-    "NE": "#7F7F7F",
-}
+RECIST_LEVELS = ("PD", "PR", "SD")
+RECIST_COLOURS = {"PD": "#1d4f91", "PR": "#FF9800", "SD": "#228848"}
 
-DATA_CSV = """id,week,sum,baseline,recist,lesion
-P01,0,92.0,92,CR,0
-P01,4,52.3,92,CR,0
-P01,8,3.7,92,CR,0
-P02,0,94.0,94,PR,0
-P02,4,66.0,94,PR,0
-P02,8,26.3,94,PR,0
-P03,0,96.0,96,SD,0
-P03,4,89.6,96,SD,0
-P03,8,84.5,96,SD,0
-P04,0,98.0,98,SD,0
-P04,4,96.6,98,SD,0
-P04,8,92.1,98,SD,0
-P05,0,100.0,100,PR,0
-P05,4,67.7,100,PR,0
-P05,8,34.0,100,PR,0
-P06,0,102.0,102,PD,0
-P06,4,113.0,102,PD,1
-P06,8,126.5,102,PD,1
-P07,0,104.0,104,SD,0
-P07,4,106.7,104,SD,0
-P07,8,104.0,104,SD,0
-P08,0,106.0,106,PD,0
-P08,4,118.9,106,PD,1
-P08,8,137.8,106,PD,1
-P09,0,108.0,108,CR,0
-P09,4,65.7,108,CR,0
-P09,8,10.8,108,CR,0
-P10,0,110.0,110,SD,0
-P10,4,110.1,110,SD,0
-P10,8,116.6,110,SD,0
-P11,0,112.0,112,PR,0
-P11,4,81.8,112,PR,0
-P11,8,44.8,112,PR,0
-P12,0,114.0,114,PD,0
-P12,4,135.4,114,PD,1
-P12,8,155.0,114,PD,1
-P13,0,116.0,116,SD,0
-P13,4,120.8,116,SD,0
-P13,8,129.9,116,SD,0
-P14,0,118.0,118,PR,0
-P14,4,90.9,118,PR,0
-P14,8,54.3,118,PR,0
-P15,0,120.0,120,PD,0
-P15,4,139.6,120,PD,1
-P15,8,170.4,120,PD,1
-P16,0,122.0,122,SD,0
-P16,4,131.9,122,SD,0
-P16,8,144.0,122,SD,0
-P17,0,124.0,124,CR,0
-P17,4,80.4,124,CR,0
-P17,8,19.8,124,CR,0
-P18,0,126.0,126,NE,0
-P18,4,107.4,126,NE,1
-P18,8,88.2,126,NE,1
-P19,0,128.0,128,PR,0
-P19,4,102.0,128,PR,0
-P19,8,66.6,128,PR,0
-P20,0,130.0,130,NE,0
-P20,4,112.6,130,NE,1
-P20,8,98.8,130,NE,1
-P21,0,132.0,132,PD,0
-P21,4,160.5,132,PD,1
-P21,8,195.4,132,PD,1
-P22,0,134.0,134,CR,0
-P22,4,90.5,134,CR,0
-P22,8,29.5,134,CR,0
-P23,0,136.0,136,PR,0
-P23,4,108.5,136,PR,0
-P23,8,78.9,136,PR,0
-P24,0,138.0,138,NE,0
-P24,4,128.6,138,NE,1
-P24,8,113.2,138,NE,1
-P25,0,140.0,140,PR,0
-P25,4,113.7,140,PR,0
-P25,8,89.6,140,PR,0
+DATA_CSV = """id,sum,recist,lesion,week
+1,45,PD,0,0
+1,56,PD,0,9
+2,28,PD,1,0
+2,28,PD,1,9
+3,79,PD,1,0
+3,72,PD,1,9
+3,67,PD,1,18
+3,75,PD,1,27
+3,77,PD,1,36
+3,77,PD,1,45
+3,75,PD,1,54
+3,71,PD,1,63
+3,74,PD,1,72
+3,74,PD,1,81
+3,71,PD,1,90
+3,72,PD,1,99
+5,69,PD,1,0
+5,79,PD,1,9
+6,27,SD,0,0
+6,28,SD,0,9
+7,15,PD,1,0
+7,21,PD,1,9
+15,43,PD,1,0
+15,43,PD,1,9
+17,27,SD,0,0
+17,32,SD,0,9
+19,32.6,SD,0,0
+19,38,SD,0,9
+20,131,PD,1,0
+20,142,PD,1,9
+21,27,SD,0,0
+21,26,SD,0,9
+21,31,SD,0,18
+22,90,PD,0,0
+22,109,PD,0,9
+24,83,PD,1,0
+24,71,PD,1,9
+25,166,PR,0,0
+25,45,PR,0,9
+25,46,PR,0,18
+25,46,PR,0,27
+25,44,PR,0,36
+25,46,PR,0,45
+25,48,PR,0,54
+25,47,PR,0,63
 """
 
 
-def _factor(values, levels, na=None):
-    """R 的 factor(values, levels = levels)；na 给出时 True 的行置 NA（对应图层剔除）。"""
+def _factor(values, levels):
     index = {level: number for number, level in enumerate(levels)}
-    return Column(
-        "categorical",
-        [index[value] for value in values],
-        levels=tuple(levels),
-        na_mask=[False] * len(values) if na is None else list(na),
-    )
+    return Column("categorical", [index[value] for value in values], levels=tuple(levels))
 
 
 def _rows():
-    """内联 CSV → dict 行列表（week/sum/baseline/lesion 数值化）。"""
     rows = []
     for row in csv.DictReader(StringIO(DATA_CSV)):
         rows.append(
             {
                 "id": row["id"],
-                "week": float(row["week"]),
                 "sum": float(row["sum"]),
-                "baseline": float(row["baseline"]),
                 "recist": row["recist"],
                 "lesion": int(row["lesion"]),
+                "week": float(row["week"]),
             }
         )
     return rows
 
 
+def _baselines(rows):
+    """R 的 group_by(ID) %>% arrange(ID, week) %>% first(sum)：每个 ID 最小 week 的 sum。"""
+    base = {}
+    for row in sorted(rows, key=lambda item: (item["id"], item["week"])):
+        base.setdefault(row["id"], row["sum"])
+    return base
+
+
+def _pct(row, base):
+    """changebsl = 100*(sum - first(sum))/first(sum)；分母为 0 时按参考页把 NaN 置 0。"""
+    first = base[row["id"]]
+    if first == 0:
+        return 0.0
+    return 100.0 * (row["sum"] - first) / first
+
+
 def _table():
-    """主表：id（分组）/ week（x）/ pct（y）/ recist（颜色）/ lesion（形状，变体 4 用）。"""
     rows = _rows()
+    base = _baselines(rows)
     ids = [row["id"] for row in rows]
-    # 数据侧的基线变化百分比：100*(sum - baseline)/baseline；week 0 恒为 0。
-    pct = [100.0 * (row["sum"] - row["baseline"]) / row["baseline"] for row in rows]
     return ColumnTable(
         [
-            ("id", _factor(ids, sorted(set(ids)))),
+            ("id", _factor(ids, sorted(set(ids), key=float))),
             ("week", Column("float", [row["week"] for row in rows])),
-            ("pct", Column("float", pct)),
+            ("pct", Column("float", [_pct(row, base) for row in rows])),
             ("recist", _factor([row["recist"] for row in rows], RECIST_LEVELS)),
-            (
-                "lesion",
-                _factor(
-                    [str(row["lesion"]) for row in rows],
-                    ("0", "1"),
-                    na=[row["lesion"] == 0 for row in rows],
-                ),
-            ),
+            ("lesion", _factor([str(row["lesion"]) for row in rows], ("0", "1"))),
         ]
     )
 
 
 def _label_table():
-    """标签表：每位患者取最大 week 的记录（对应 R 的 group_by(ID) %>% slice_max(week, n = 1)）。
-
-    id 列用字符串列承载水平名（categorical 列在 label 位置会渲染成编码而非水平名）。
-    """
-    best: dict[str, tuple[float, float]] = {}
-    for row in _rows():
+    """每位患者 week == max(week) 的记录（R 的 group_by(ID) %>% filter(week == max(week))）。"""
+    rows = _rows()
+    base = _baselines(rows)
+    best = {}
+    for row in rows:
         pid = row["id"]
         if pid not in best or row["week"] > best[pid][0]:
-            best[pid] = (
-                row["week"],
-                100.0 * (row["sum"] - row["baseline"]) / row["baseline"],
-            )
-    ids = sorted(best)
+            best[pid] = (row["week"], _pct(row, base))
+    ids = sorted(best, key=float)
     return ColumnTable(
         [
             ("id", Column("str", ids)),
@@ -188,25 +153,36 @@ def _label_table():
 def build():
     p = (
         ggplot(_table(), aes(x="week", y="pct", group="id", colour="recist"))
-        + geom_line(linewidth=0.7)
-        + geom_point(size=2.0)
+        + geom_point()
+        + geom_line()
         + geom_text(
             data=_label_table(),
             mapping=aes(x="week", y="pct", label="id"),
             hjust=-1.0,
-            size=3.5,
             inherit_aes=False,
         )
         + scale_colour_manual(values=RECIST_COLOURS)
-        + scale_x_continuous(limits=(-0.5, 10.5))
-        + labs(x="Week", y="Change from baseline (%)", colour="RECIST")
+        + labs(
+            x="Time",
+            y="Change from Baseline (%)",
+            colour=" ",
+        )
+        + annotate(
+            "text", x=49.5, y=51.0, label="Spider Plot", size=5.625, colour="black"
+        )
+        + scale_x_continuous(expand=(0, 0))
+        + scale_y_continuous(expand=(0, 0), breaks=[-75, -50, -25, 0, 25])
+        + coord_cartesian(xlim=(-4.95, 103.95), ylim=(-80.75, 45.75), clip="off")
         + theme_bw()
         + theme(
             **{
-                "panel.grid": element_blank(),
-                "axis.text": element_text(size=12),
-                "legend.text": element_text(size=12),
-                "legend.title": element_text(size=12),
+                "panel.grid.minor": element_blank(),
+                "panel.grid.major": element_blank(),
+                "panel.background": element_blank(),
+                "plot.margin": margin(25.3, 5.5, 5.5, 5.5),
+                "axis.text": element_text(size=16),
+                "axis.title": element_text(size=16),
+                "legend.text": element_text(size=16),
             }
         )
     )
