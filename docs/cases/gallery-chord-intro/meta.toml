@@ -3,4 +3,4 @@ features = ["geom-polygon", "coord-fixed", "theme-void"]
 ci = false
 title = "Chord diagram: 8 个扇区圆环之间的三条手动连线"
 source = "local:r-graph-gallery/228-add-links-between-regions"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/228-add-links-between-regions.html，页面标题「Introduction to chord diagram」）；circlize 的 circos.link() 教学例：8 个扇区 a–h 的单轨道环（外半径 0.865，轨道高为半径的 0.4 倍、无描边），三条手动连线（点—点 a→b 黑色细曲线、点—区间 e→g 绿底黑虚线边、区间—区间 c→d 红底蓝边）。原页 set.seed(123) 的抽样无跨语言等价，扇区 x 改用 default_rng(1233) 的 60 个标准正态值内联（与内核 examples/sil1209/layout_chord.py 的 plot_33 同一条复刻）；扇区底色是 rgb(0.1, 0.1, seq(0, 1, 0.1), 0.4) 的白底混色，plot.py 逐值算成十六进制。布局在 ggcore.layout.chord（circular_layout + link_ribbons），只走现有 geom_polygon；连线曲率按原图换算为 link_height 0.90 / 0.62 / 0.31（端点半径取环内缘的 0.964），颜色用原页的纯绿 / 纯红 / 纯蓝，lty = 2 走 geom_polygon(linetype=2) 虚线描边。T3 降级：ribbon 贝塞尔形状与 circlize 不逐点数值对拍（几何断言 + 人工视觉签收）。"
+notes = "R Graph Gallery #228 复刻：8 扇区环 + 3 条 circos.link 连线，半径/环厚/曲率按原图校准；抽样用 default_rng(1233) 替代 set.seed(123)，T3 降级不与 circlize 逐点对拍。"
