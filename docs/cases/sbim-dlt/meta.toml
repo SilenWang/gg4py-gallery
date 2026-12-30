@@ -1,0 +1,6 @@
+family = "geom-point"
+features = ["aes-mapping", "colour-aes", "geom-point", "scale-x-date", "scale-colour-manual", "guide-legend", "theme-light"]
+ci = false
+title = "DLT plot: assigned dose level over enrollment time"
+source = "SBIM Graph Gallery: Dose finding DLT Plot (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/4_dose_finding/DLT_plot/dlt_plot.html)"
+notes = "SBIM Graph Gallery「Dose finding · DLT Plot」复刻（https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/4_dose_finding/DLT_plot/dlt_plot.html）：24 名患者按入组日期（x 轴日期）与分配剂量等级（y 轴离散 2/3/4/5）画点，colour 按是否 DLT 分色（scale_colour_manual：0=#1d4f91「Non-DLT」、1=#D14124「DLT」），geom_point(size=2)（mm，与 R 同单位），theme_light() + theme() 清掉横向/纵向网格并缩字号（照原页 theme 调用逐项对应）。日期轴按 gallery-time-series 口径：数据侧转 datetime.date，scale_x_date(date_breaks='2 months', date_labels='%b \\n %Y') 出每 2 月刻度与「月份缩写+换行+年份」标签；scale_x_date() 不接受 Date limits，可视范围由数据决定（2014-11 至 2017-09）。原页 x 轴标题走 scale_x_date(name=...)，内核 scale 不消费 name，改用 labs(x='Treatment date')，等价。页面文字提到点会自动抖动，但原页 R 代码未调用 jitter；本例同剂量相邻入组间隔均 ≥ 20 天、点互不重叠，故保持原样不加 position_jitter。数据为复刻示意数据（非原页数据）：24 行内联合成，剂量递增与 DLT 分布沿用原页模式、日期为示意值，未使用内置数据集。"
