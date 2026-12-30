@@ -1,0 +1,6 @@
+family = "geom-likert"
+features = ["geom-likert", "geom-text", "scale-fill-manual", "scale-x-continuous", "scale-y-discrete", "guide-legend", "theme-minimal"]
+ci = false
+title = "Likert plot: one group, 3 items x 11 response levels"
+source = "SBIM Graph Gallery: Most basic likert plot (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/likert_plot/likert_1groupe.html)"
+notes = "复刻示意数据：3 题 × 11 档响应（0=非常不同意 … 10=非常同意）的固定合成计数（每题 500 人，与两组页面同数据源合并），非随机采样，保证重跑一致。复刻要点与降级口径：(1) 方向——原图为 likert 包的竖向发散堆叠条（x=题目、y=百分比），gg4py 的 geom_likert 为横向条（y=题目、x=百分比），按仓库既有 gallery-likert-barplot 口径横向复刻；(2) 居中——geom_likert 以中间档（第 6 档）中点为 0 向两侧展开，11（奇数）档时等价于 R include.center 把中性档拆到 0 两侧的做法；(3) 条内百分比在数据侧计算（likert_offsets 取各段中点作文本位置），占比取整、低于 5% 的段不标注——R 的 plot.percents 对分组数据本就不支持条内百分比，且小字号下窄段会重叠，此为降级口径；(4) 题干用数据侧 str_wrap(20) 折行作 y 轴标签（对应原图 str_wrap 20 的轴标签）；(5) 颜色为 RdBu 五锚点（#B2182B/#EF8A62/#D9D9D9/#67A9CF/#2166AC）按 11 档线性插值，中间档=#D9D9D9、负端红正端蓝，近似 likert 包默认发散配色；(6) egg::theme_article() 按仓库既有口径降级为 theme_minimal()，原图单独设定的轴字号从简；(7) 图例底部 11 栏（guide_legend(ncol=11)）、无图例标题（scale_fill_manual(name=None)，对应原图 legend.title=element_blank()）；(8) 条内文字 2.0mm（约 5.7pt），原图 text.size=4（mm）——为防窄段文字重叠收窄，降级口径。"

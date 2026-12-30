@@ -1,0 +1,6 @@
+family = "geom-likert"
+features = ["geom-likert", "geom-text", "facet-wrap", "scale-fill-manual", "scale-x-continuous", "scale-y-discrete", "guide-legend", "theme-minimal"]
+ci = false
+title = "Likert plot with two groups (faceted by group)"
+source = "SBIM Graph Gallery: Likert plot with two groups v1 (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/likert_plot/likert_2groupes_v1.html)"
+notes = "复刻示意数据：2 组 × 3 题 × 11 档响应的固定合成计数（每组每题 250 人，与单组页面同数据源），非随机采样，保证重跑一致。复刻要点与降级口径：(1) 分面——facet_wrap('group') 分成 Group 1 / Group 2 两个 strip 面板，共享题序（y 轴 limits 统一），对应原图按组分面的两个面板；(2) 居中——已验证 geom_likert 在 facet_wrap 下按面板分别居中（内核 setup_data 按 PANEL 分组后再按题目计算各段宽度与中心），无需 geom_rect 手工减基线；(3) strip 背景——theme_minimal 已将 strip.background 置空，与原图 strip.background=element_blank() 一致，无需额外覆盖；(4) 方向——原图为 likert 包竖向发散堆叠条，gg4py geom_likert 为横向条，按仓库既有 gallery-likert-barplot 口径横向复刻；(5) 条内百分比在数据侧计算（likert_offsets 取各段中点），占比取整、低于 5% 的段不标注——R 的 plot.percents 对分组数据本就不支持条内百分比，此为降级口径；(6) 题干用数据侧 str_wrap(20) 折行作 y 轴标签；(7) 颜色为 RdBu 五锚点（#B2182B/#EF8A62/#D9D9D9/#67A9CF/#2166AC）按 11 档线性插值，中间档=#D9D9D9，近似 likert 包默认发散配色；(8) egg::theme_article() 按仓库既有口径降级为 theme_minimal()；(9) 条内文字 1.7mm（约 4.8pt），原图 text.size=3（mm）——为防窄段文字重叠收窄，降级口径；图例底部 11 栏、无标题。"
