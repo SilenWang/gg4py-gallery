@@ -20,4 +20,4 @@ pitfalls = [
     "bump 图（名次随时间变化）：节点名带年份（如 Alpha@2017），layers 把节点钉到对应年份列、order='input' 锁定列内名次，y 铺 [0, 0.94] 顶部留年份标签槽；同一队伍跨年同色形成 bump 的线条。",
     "节点 y 坐标与 R / networkD3 / ggsankey 不逐点对齐（分层与排序算法不同，T3 降级）；桑基+点图组合走 wrap_plots(widths=(2.35, 1.0)) 折成 gtable，原页悬停高亮交互不实现。",
 ]
-variants = ["gallery-sankey-basic", "gallery-sankey-bump", "gallery-sankey-colors", "gallery-sankey-energy", "srplot-alluvial", "srplot-sankey-dot"]
+variants = ["gallery-sankey-basic", "gallery-sankey-bump", "gallery-sankey-colors", "gallery-sankey-energy", "sbim-sankey-alluvial", "sbim-sankey-ggsankey", "srplot-alluvial", "srplot-sankey-dot"]
