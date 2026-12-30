@@ -1,0 +1,6 @@
+family = "geom-tile"
+features = ["geom-tile", "aes-mapping", "scale-fill-manual", "scale-y-continuous", "guide-legend", "theme-minimal"]
+ci = false
+title = "Missing data matrix: SBIM vis_miss heatmap"
+source = "SBIM Graph Gallery: Missing Data (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/missing_plot/missing_plot.html)"
+notes = "复刻示意数据：airquality 非 gg4py 内置，按页面形态离线合成固定缺失掩码（150 观测 × 50 变量，固定种子生成后内联在 plot.py：VAR_1 无缺失、VAR_2 一例、VAR_3..VAR_50 按 2%–20% 循环，共 769/7500 ≈ 10.3%），瓦片只编码 missing/present 两态，不复制任何内置数据集。主图复刻 naniar::vis_miss1(flip=TRUE)（页面主图）：geom_tile 热图 + 右侧变量轴「VAR_n (缺失率)」（VAR_1 在顶，sec_axis 恒等变换实现，左轴文字隐藏）+ x 轴 Observations（0/50/100/150，theme_minimal 无刻度线）+ 底部图例按 miss_guide_label 给总体缺失率（10.3% / 89.7%）。未复刻及理由：(1) vis_miss 非 flip 形态——同一数据转置（变量为列），属同一图的另一种朝向，超出单例范围；(2) geom_miss_point、gg_miss_var、gg_miss_case、gg_miss_span、gg_miss_case_cumsum、gg_miss_var_cumsum、gg_miss_upset、gg_miss_fct、gg_miss_which——页面其余子图形态，本任务只落 1 例；(3) n_var_miss、miss_var_summary、miss_case_summary、miss_var_span——表格式汇总而非图形，任务允许转 geom_text 文本表展示但不要求，未单独出图；(4) vis_miss1 的 cluster / sort_miss 参数——页面主示例未启用（sort_miss=FALSE、无聚类），obs= 参数在页面示例中被注释；varassoc / codassoc 只影响取值文本，对 NA 掩码无视觉差异。"

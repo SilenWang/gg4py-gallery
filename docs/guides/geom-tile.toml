@@ -20,4 +20,4 @@ pitfalls = [
     "相关系数图（corrplot 形态）圆半径固定 0.48 格（|r|=1 满格口径）、系数文本固定 3.5 mm，填充色映射 r（gradient2 三色、midpoint 0、limits (-1, 1)），不与 R 包逐像素对拍（T3 降级）。",
     "日历热图缺测日留白：demo 730 行缺 2020-02-29（闰年缺测日），该日与年度边界缺测日都留白；格子之间是 #BEBEBE 灰缝，月份分隔黑线在两个年份块内各画一段。",
 ]
-variants = ["gallery-waffle-basic", "gallery-waffle-energy-mix", "gallery-waffle-evolution-rich", "gallery-waffle-ggplot2", "gallery-waffle-groups", "gallery-waffle-intro", "gallery-waffle-map", "srplot-calendar-heatmap", "srplot-correlation-coef", "srplot-matrix-heatmap", "srplot-snp-ld-heatmap", "srplot-waffle"]
+variants = ["gallery-waffle-basic", "gallery-waffle-energy-mix", "gallery-waffle-evolution-rich", "gallery-waffle-ggplot2", "gallery-waffle-groups", "gallery-waffle-intro", "gallery-waffle-map", "sbim-missing-data", "srplot-calendar-heatmap", "srplot-correlation-coef", "srplot-matrix-heatmap", "srplot-snp-ld-heatmap", "srplot-waffle"]
