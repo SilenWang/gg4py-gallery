@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+import { decodeNos } from "../src/site/nos";
 import { decodeScene } from "../src/site/render/ir";
 import type { IrNode } from "../src/site/render/ir";
 
@@ -20,7 +21,7 @@ const VIEWPORTS = [
 /** 卡片 / 族 / 标签数随 `docs/cases/` 变化，一律从构建产物读，不写死（SIL-1172）。 */
 const GALLERY_DATA = JSON.parse(
   readFileSync(new URL("../dist/data/gallery.json", import.meta.url), "utf8"),
-) as { cases: unknown[]; families: unknown[]; tags: unknown[] };
+) as { cases: unknown[]; families: unknown[]; tags: unknown[]; nos: number[] };
 const TOTAL_CASES = GALLERY_DATA.cases.length;
 const TOTAL_FAMILIES = GALLERY_DATA.families.length;
 const TOTAL_TAGS = GALLERY_DATA.tags.length;
@@ -568,6 +569,70 @@ test.describe("图库", () => {
     await page.keyboard.insertText("   ");
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-status")).toHaveText(/不能为空|empty/i);
+  });
+});
+
+/** SIL-1452 稳定编号：卡片 / 详情 / `?case=<编号>` 深链都走 meta.toml 的 `no`。
+ *  编号线上以顶层 `nos`（zigzag 差值）打包，这里用与站点同一解码端还原后核对；
+ *  页面级用例走站点真实加载路径，隐含覆盖「解码→回填→渲染」整条链。 */
+test.describe("稳定编号（SIL-1452）", () => {
+  const decodedNos = decodeNos(GALLERY_DATA.nos);
+  const numberedCases = GALLERY_DATA.cases.map((item, index) => ({
+    id: (item as { id: string }).id,
+    no: decodedNos[index],
+  }));
+
+  test("编号唯一、从 1 起、无重复占号", () => {
+    const nos = numberedCases.map((item) => item.no);
+    expect(nos).toHaveLength(TOTAL_CASES);
+    expect(new Set(nos).size).toBe(nos.length);
+    expect(Math.min(...nos)).toBe(1);
+    for (const no of nos) expect(no).toBeGreaterThanOrEqual(1);
+  });
+
+  test("线上不逐案例存 `no`，编号走顶层 `nos` 打包", () => {
+    expect(GALLERY_DATA.nos).toHaveLength(TOTAL_CASES);
+    for (const item of GALLERY_DATA.cases) {
+      expect(item as Record<string, unknown>).not.toHaveProperty("no");
+    }
+  });
+
+  test("卡片右上角是稳定编号，不是展示位次", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGallery(page);
+    const actual = await page.$$eval(".card", (els) =>
+      els.map((el) => [
+        el.getAttribute("data-id"),
+        el.querySelector(".card-idx")?.textContent ?? "",
+      ]),
+    );
+    const expected = new Map(
+      numberedCases.map((item) => [item.id, String(item.no).padStart(3, "0")]),
+    );
+    expect(actual).toHaveLength(TOTAL_CASES);
+    for (const [id, idx] of actual) {
+      const want = expected.get(id ?? "");
+      expect(want, `卡片 ${id} 应有稳定编号`).toBeDefined();
+      expect(idx, `卡片 ${id} 的编号`).toBe(want);
+    }
+  });
+
+  test("?case=<编号> 深链打开对应案例，详情头显示编号", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const target = numberedCases.reduce((a, b) => (b.no > a.no ? b : a));
+    await page.goto(`/?case=${target.no}`, { waitUntil: "networkidle" });
+
+    await expect(page.locator("#detail")).toHaveAttribute("open", "");
+    await expect(page.locator("#d-no")).toHaveText(`#${String(target.no).padStart(3, "0")}`);
+    // 打开后深链被改写为 case id（writeDeepLink 的口径），编号仍在详情头可见。
+    await expect(page).toHaveURL(new RegExp(`\\?case=${target.id}`));
+  });
+
+  test("按 id 打开的案例，详情头同样显示编号", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const target = numberedCases[0];
+    await page.goto(`/?case=${target.id}`, { waitUntil: "networkidle" });
+    await expect(page.locator("#d-no")).toHaveText(`#${String(target.no).padStart(3, "0")}`);
   });
 });
 

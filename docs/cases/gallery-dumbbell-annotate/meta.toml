@@ -1,3 +1,4 @@
+no = 60
 family = "geom-segment"
 features = ["aes-mapping", "colour-aes", "geom-segment", "geom-point", "annotate", "scale-colour-manual", "theme-minimal"]
 ci = false

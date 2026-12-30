@@ -1,3 +1,4 @@
+no = 71
 family = "geom-histogram"
 features = ["geom-histogram", "binwidth", "theme-minimal"]
 ci = false

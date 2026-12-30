@@ -1,3 +1,4 @@
+no = 69
 family = "geom-col"
 features = ["geom-col", "geom-text", "coord-flip", "fontface-bold", "theme-minimal"]
 ci = false

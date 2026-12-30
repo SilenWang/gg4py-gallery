@@ -92,6 +92,12 @@ PLAYWRIGHT_BROWSERS_PATH = ".playwright-browsers"
 # 本仓库的图形示例（docs/cases/*/，R Graph Gallery / SRplot 复刻）→ dist/examples/。
 # 只做「示例 → IR + 缩略图」，不碰共享索引；批次收口后由 leader 统一并入 gallery。
 "examples:build" = { cmd = "python src/build/examples.py", depends-on = ["sync:gg4py"] }
+# SIL-1452 案例稳定编号：给缺号案例领新号（assign）、把已删案例的编号归档进
+# [retired] 占位（sync）、校验编号体系（check）。编号提交进仓库、随代码评审；
+# build:data 与 tests/test_case_numbers.py 跑同一套校验，编号不合法拒绝出图。
+"numbers:assign" = "python src/build/case_numbers.py assign"
+"numbers:sync" = "python src/build/case_numbers.py sync"
+"numbers:check" = "python src/build/case_numbers.py check"
 
 # --- 站点 -------------------------------------------------------------------
 # 渲染器的字族名 / 回退栈来自钉住的内核（`ggcore.metrics.rules`），构建期生成；

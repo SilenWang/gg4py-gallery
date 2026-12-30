@@ -23,6 +23,8 @@ export class Gallery {
   private data: GalleryData | null = null;
   private cases: GalleryCase[] = [];
   private byId = new Map<string, GalleryCase>();
+  /** SIL-1452 稳定编号 → 案例：`?case=<编号>` 深链与编号搜索用。 */
+  private byNumber = new Map<number, GalleryCase>();
   private cards = new Map<string, HTMLElement>();
   private tag = ALL;
   private query = "";
@@ -90,10 +92,16 @@ export class Gallery {
     return this.byId.get(id);
   }
 
+  /** SIL-1452：按稳定编号取案例（`?case=<纯数字>` 深链）。 */
+  caseByNumber(no: number): GalleryCase | undefined {
+    return this.byNumber.get(no);
+  }
+
   setData(data: GalleryData): void {
     this.data = data;
     this.cases = data.cases;
     this.byId = new Map(data.cases.map((item) => [item.id, item]));
+    this.byNumber = new Map(data.cases.map((item) => [item.no, item]));
     this.featurePool = data.featured.filter((id) => this.byId.has(id));
     if (!this.featurePool.length) {
       this.featurePool = data.cases.map((item) => item.id);
@@ -410,7 +418,7 @@ export class Gallery {
     host.innerHTML = "";
     this.cards.clear();
     const fragment = document.createDocumentFragment();
-    this.cases.forEach((item, index) => {
+    this.cases.forEach((item) => {
       const card = document.createElement("article");
       card.className = "card";
       card.dataset.id = item.id;
@@ -418,7 +426,8 @@ export class Gallery {
       const geom = item.geoms[0] ?? item.family;
       card.innerHTML = [
         `<button class="card-cover" type="button" data-open="${escapeHtml(item.id)}" aria-label="${escapeHtml(open)}"></button>`,
-        `<div class="card-top"><div class="card-tags">${this.tagsMarkup(item)}</div><span class="card-idx">${String(index + 1).padStart(3, "0")}</span></div>`,
+        // SIL-1452：卡片右上角是 meta.toml 的稳定编号（补零 3 位），不是展示位次。
+        `<div class="card-top"><div class="card-tags">${this.tagsMarkup(item)}</div><span class="card-idx">${String(item.no).padStart(3, "0")}</span></div>`,
         `<div class="card-chart">${this.thumbMarkup(item, "lazy")}</div>`,
         `<div class="card-body"><h3>${escapeHtml(pick(item.title))}</h3><p>${escapeHtml(pick(item.desc))}</p></div>`,
         `<div class="card-foot"><code>${escapeHtml(geom)}</code><div class="card-actions"><span class="go">${escapeHtml(t("card.viewCode"))}<svg class="od-icon go-arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span></div></div>`,
@@ -501,6 +510,9 @@ export class Gallery {
     const tags = item.tags?.length ? item.tags : [item.family];
     const parts: string[] = [
       item.id,
+      // SIL-1452：稳定编号可搜索（`42` / `#042` 都能命中）。
+      String(item.no),
+      `#${String(item.no).padStart(3, "0")}`,
       item.family,
       ...tags,
       ...tags.map((key) => this.tagLabelFor(key)),

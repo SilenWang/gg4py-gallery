@@ -29,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import case_numbers  # noqa: E402
 import case_source  # noqa: E402
 from family_labels import (  # noqa: E402
     FAMILY_LABELS,
@@ -203,6 +204,12 @@ def _source(meta: dict) -> dict[str, str | None] | None:
     return {"label": raw, "url": None}
 
 
+def _zigzag(value: int) -> int:
+    """zigzag 编码（与 `src/site/nos.ts` 的解码端一一对应）：把带符号整数映到
+    非负，绝对值越小码值越小——编号差值多为小值，利于 brotli 压缩。"""
+    return value << 1 if value >= 0 else (-value << 1) - 1
+
+
 def main() -> int:
     kernel = kernel_root()
     sys.path.insert(0, str(kernel / "src"))
@@ -230,6 +237,18 @@ def main() -> int:
         print(
             f"case 数 {len(cases)} < 基线 {BASELINE_CASES}："
             f"{cases_dir} 被删/漏读，拒绝出图（不静默少图）",
+            file=sys.stderr,
+        )
+        return 1
+
+    # SIL-1452 稳定编号：编号不合法（缺号 / 重复占号 / 台账对不上）直接拒绝出图。
+    # 门禁与 `pixi run numbers:check`、tests/test_case_numbers.py 同一套校验。
+    number_errors = case_numbers.validate(ROOT)
+    if number_errors:
+        for line in number_errors:
+            print(f"  {line}", file=sys.stderr)
+        print(
+            f"案例编号校验失败（{len(number_errors)} 个问题）：先跑 `pixi run numbers:check`",
             file=sys.stderr,
         )
         return 1
@@ -291,6 +310,10 @@ def main() -> int:
         entries.append(
             {
                 "id": case.name,
+                # SIL-1452 稳定编号：meta.toml 的 `no`（validate 已保证是正整数且
+                # 与台账一致）。排序后会被摘出、打包进顶层 `nos`（zigzag 差值），
+                # 线上不逐案例落盘——见下方 entries.sort 之后的打包处。
+                "no": int(meta["no"]),
                 "family": family,
                 "tags": tags_for(family, list(meta.get("features", []))),
                 "source": _source(meta),
@@ -323,6 +346,17 @@ def main() -> int:
     # 内核那条产线只服务 gg4py 自己的 532 条回归语料）。未登记的族追加在后面。
     order = {family: index for index, family in enumerate(FAMILY_LABELS)}
     entries.sort(key=lambda item: (order.get(item["family"], 10_000), item["family"], item["id"]))
+
+    # SIL-1452 编号线上开销收敛：逐案例写 `"no":<编号>`（269 条）brotli 后仍占
+    # 数百字节，500 KB 首屏预算放不下。改为顶层 `nos`：与 `cases` 同序的 zigzag
+    # 差值（首值以 0 为基线），站点加载时由 `src/site/nos.ts` 解回。编号本身仍
+    # 来自 meta.toml、经台账校验，页面 / 深链 / 台账行为不变。
+    numbers = [int(entry.pop("no")) for entry in entries]
+    packed_nos: list[int] = []
+    previous = 0
+    for no in numbers:
+        packed_nos.append(_zigzag(no - previous))
+        previous = no
 
     counts: dict[str, int] = {}
     families: list[dict] = []
@@ -364,6 +398,7 @@ def main() -> int:
         "families": families,
         "tags": tags,
         "featured": featured,
+        "nos": packed_nos,
         "cases": entries,
     }
     gallery = DATA / "gallery.json"
