@@ -1,0 +1,6 @@
+family = "geom-line"
+features = ["geom-line", "geom-segment", "aes-grouping", "scale-colour-hue", "scale-x-continuous", "theme-bw"]
+ci = false
+title = "Basic parallel coordinates chart with iris"
+source = "SBIM Graph Gallery: Basic parallel coordinates chart (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/parallel_plot/1_parallel.html)"
+notes = "SBIM Graph Gallery「Basic parallel coordinates chart」页复刻：ggparcoord(data, columns = 1:4, groupColumn = 5) + theme_bw()——iris 4 个数值变量各占一条纵轴，150 个观测各一条折线，按 Species 着色。内核无平行坐标节点，缩放在数据侧预计算：ggparcoord 默认 scale = \"std\"（每变量 z 标准化，减均值除以样本标准差 n-1）、默认 order = columns（轴按原始列序）；ggparcoord 内部总追加 labs(x = \"variable\", y = \"value\") 且从不设 y 轴范围，y 轴即 ggplot2 默认连续轴对数据全距两端各留 5% 边距，此处数据侧算好后以 scale_y_continuous(limits=…, expand=(0,0)) 固定。x 轴在 R 里是因子离散轴，复刻以数值轴 1..4 + breaks/labels + 固定 limits（与 gallery-parallel-ggally 同口径）；纵轴小刻度记号不画，轴用 geom_segment 画出。showPoints 默认 FALSE 故不画点。iris 由 load_dataset(\"iris\") 提供（R 列名，Species 图例标题与 R 一致）。"
