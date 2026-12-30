@@ -32,6 +32,7 @@ variants = [
     "gallery-scatterplot-marker",
     "gallery-scatterplot-rug",
     "rgg-custom-fonts-lollipop",
+    "sbim-dlt",
     "srplot-balloon-plot",
     "srplot-beeswarm-boxplot",
     "srplot-binary-category",
