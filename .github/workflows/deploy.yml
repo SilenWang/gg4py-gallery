@@ -1,62 +1,51 @@
 name: Deploy
 
-# 推送 main 即构建并发布到 Cloudflare Pages（Direct Upload）。
-# 与 ci.yml 分工：ci.yml 只管门禁，这里只管发布；`bytes:check` 作为发布前的
-# 传输预算闸门，超预算就停在部署之前。
+# 生产发布：**只由人触发**，push 到 main 不再上线生产。
+#
+# 两条触发入口，都是一次操作：
+#   1. Actions → Deploy → Run workflow（ref 默认 main；note 写本次审核范围）；
+#   2. 推一个 `release-*` tag（`git tag release-2026-12-30-batch04 && git push origin ...`）。
+#
+# 合入 main 的改动由 `.github/workflows/preview.yml` 先发到预发分支 `staging`
+# （https://staging.gg4py-gallery.pages.dev），人审完预发再走这里上线。这样
+# Agent 每完成一个图形、每合一个 PR，线上（gg4py.link）都不会跟着变。
 #
 # 为什么不用 Pages 的 Git 集成：构建需要 pixi（897 MB 环境 + 内核克隆 +
 # Pyodide 轮子），Pages 构建镜像没有 pixi，也不缓存 `.cache/pyodide-*`
 # 与 `.cache/brotli`；而且 Git 集成与 Direct Upload 双向不可逆。
 #
-# 为什么用 `paths` 白名单而不是 `paths-ignore` 黑名单：构建输入面小且稳定，
-# 可以逐项枚举；黑名单则要枚举「所有与产物无关的路径」，顶层每新增一个这样
-# 的目录都会白跑一次 30 分钟部署，也没有收口点。
-# 白名单的代价是**漏项即静默跳过部署**（不会报错），所以维护约定见下面注释
-# 与 docs/deployment.md：新增任何构建输入（目录或顶层文件）必须同步本列表；
-# 漏了用 workflow_dispatch 手动补一次。
+# 为什么发布目标必须校验在 main 历史里：tag 或 dispatch 的 ref 可以是任意
+# 分支 / 提交，生产只允许从已合入 main 的历史里发；回滚到旧 tag 同样满足
+# 「是 main 的祖先」。校验不通过就停在构建之前。
 #
-# 白名单按 pixi.toml 的构建链反推（build → build:data / build:site /
-# build:runtime → build:br）：
-#   src/**        构建脚本 + 站点 TS/CSS（esbuild 入口）；build:fonts 还读
-#                 src/build/{family_labels,title_heads}.py 与 src/site/i18n.ts
-#   web/**        index.html、_headers、worker.js、woff2 字体
-#   functions/**  MCP Pages Function（functions/mcp.ts）；wrangler 部署时转译
-#                 打包，直接进线上产物（SIL-1395 起）
-#   docs/cases/** 图库唯一数据源（IR / 缩略图 / gallery.json / 编辑器源码）
-#   docs/guides/** 52 族成图指南 TOML（build:guides 的输入 → dist/data/guides.json）
-#   pixi.toml     GG4PY_REV 与全部依赖；内核 pin 在 activation.env
-#   pixi.lock     环境精确版本
-#   package.json  codemirror / typescript / wrangler（esbuild 另由 pixi 提供）
-#   tsconfig.json esbuild 读的 TS 转译选项
-#   deploy.yml    改部署流程本身，值得跑一次验证
+# 回滚方式见 docs/deployment.md「回滚」：Cloudflare 控制台对上一次 production
+# deployment 点 Rollback 是瞬时的；也可用本工作流把 ref 填成上一个发布 tag /
+# commit 重新构建部署（pixi.lock + GG4PY_REV 钉死，可复现）。
 #
-# 明确不触发：README*.md、docs 顶层 *.md（cases/ 与 guides/ 除外）、tests/**、
-# ci.yml、design/**、ruff.toml、tsconfig.render.json、tsconfig.functions.json
-# ——它们只影响文档、门禁或类型检查，不改变 dist/ 的任何字节。
-# `design/prototype/` 是视觉契约，站点加载的是
-# src/site/style/ 下的移植副本，改原型不会自动进产物。
-# 纯文档 / 测试 push 合入 main 后线上不会更新，这是有意的；需要时手动
-# workflow_dispatch。详见 docs/deployment.md「哪些改动会触发自动部署」。
+# 传输预算闸门：`bytes:check` 超预算就停在部署之前；部署后跑响应头与 MCP 冒烟。
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'web/**'
-      - 'functions/**'
-      - 'docs/cases/**'
-      - 'docs/guides/**'
-      - 'pixi.toml'
-      - 'pixi.lock'
-      - 'package.json'
-      - 'tsconfig.json'
-      - '.github/workflows/deploy.yml'
+    tags:
+      - 'release-*'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: '要发布的 main 历史里的分支 / tag / commit SHA（默认 main；回滚填上一个 release tag）'
+        required: false
+        default: 'main'
+        type: string
+      note:
+        description: '本次发布审核说明（批次 / issue / PR 列表），写入运行摘要'
+        required: false
+        default: ''
+        type: string
 
+# 生产发布串行化：不同 ref（main 与回滚 tag）共用一个组，且不互相取消——
+# 发布中途被取消会把线上留在半成品状态。
 concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  group: deploy-production
+  cancel-in-progress: false
 
 # 部署需要写 deployments 记录；其余只读。
 permissions:
@@ -68,13 +57,51 @@ env:
 
 jobs:
   deploy:
-    name: 构建并部署到 Cloudflare Pages
+    name: 构建并部署到 Cloudflare Pages（生产）
     # 与 ci.yml 同口径：Playwright 不需要，但 pixi 的 linux-64 环境与
     # `setup:node` 依赖的系统库在 24.04 上最稳。
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # GitHub Environment 留作可选的第二道人工闸：在仓库 Settings → Environments
+    # → production 配 Required reviewers 后，手动触发的发布还要人点一次批准；
+    # 不配也不影响「只能人手触发」这一层。URL 让 Actions 页直接给线上入口。
+    environment:
+      name: production
+      url: https://gg4py.link
     steps:
+      - name: 记录发布信息
+        env:
+          RELEASE_NOTE: ${{ inputs.note }}
+          TRIGGER: ${{ github.event_name }}
+          REQUESTED_REF: ${{ inputs.ref || github.ref }}
+        run: |
+          {
+            echo "### 生产发布"
+            echo ""
+            echo "- 触发方式：\`$TRIGGER\`"
+            echo "- 请求的 ref：\`$REQUESTED_REF\`"
+            echo "- 审核说明：${RELEASE_NOTE:-（未填写）}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/checkout@v4
+        with:
+          # workflow_dispatch 用表单里的 ref；tag 触发用触发它的 tag。
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+          # 需要完整历史做「发布目标必须是 main 祖先」的校验。
+          fetch-depth: 0
+
+      - name: 校验发布目标在 main 历史里
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          head=$(git rev-parse HEAD)
+          echo "发布目标 commit: $head"
+          git log -1 --format='%h %s'
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "发布目标不在 main 历史里：$head（生产只能发布已合入 main 的提交）"
+            exit 1
+          fi
+          echo "校验通过：发布目标是 origin/main 的祖先"
 
       - name: 安装 pixi 环境（pixi.lock）
         uses: prefix-dev/setup-pixi@v0
