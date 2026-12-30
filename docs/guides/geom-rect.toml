@@ -18,4 +18,4 @@ pitfalls = [
     "fill 调色板按类别名用 dict 绑定：离散 fill 轴按字母序排列，按行序绑列表会错配色（半圆华夫例的教训）。",
     "漏斗图把阶段名与数值放在块两侧（geom_text hjust=1 / hjust=0、size 3.5），避免窄块裁字；矩形漏斗与 005 同数据，区别是块间无间隙、矩形等高、宽度线性递减。",
 ]
-variants = ["gallery-donut-basic", "gallery-variable-width-barplot", "sbim-swimmer-advanced", "sbim-swimmer-basic", "srplot-bullet-chart", "srplot-funnel-basic", "srplot-funnel-rectangle", "srplot-stack-bars-with-fill", "srplot-waffle-chart", "srplot-x4-proportional-squares"]
+variants = ["gallery-donut-basic", "gallery-variable-width-barplot", "sbim-swimmer-advanced", "sbim-swimmer-basic", "sbim-waterfall", "srplot-bullet-chart", "srplot-funnel-basic", "srplot-funnel-rectangle", "srplot-stack-bars-with-fill", "srplot-waffle-chart", "srplot-x4-proportional-squares"]
