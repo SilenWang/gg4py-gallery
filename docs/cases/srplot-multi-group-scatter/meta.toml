@@ -1,3 +1,4 @@
+no = 226
 family = "geom-smooth"
 features = ["aes-grouping", "colour-aes", "shape-aes", "scale-discrete", "stat-smooth"]
 ci = true

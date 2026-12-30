@@ -34,7 +34,7 @@
 ```
 docs/cases/gallery-line-basic/
 ├── plot.py        # 浏览器可运行的源码：build() 返回 {"plot": ggplot(...), "size": [宽, 高]}
-├── meta.toml      # family / features / title / source / notes / ci / tolerance（预留）
+├── meta.toml      # no / family / features / title / source / notes / ci / tolerance（预留）
 ├── expected.svg   # 参考图，根节点尺寸是 pt，与 IR 的 Scene.size 一致
 └── data/          # 可选：原始数据 CSV（只作文档 / 追溯；plot.py 走 load_dataset）
 ```
@@ -43,6 +43,7 @@ docs/cases/gallery-line-basic/
 
 | 字段 | 含义 |
 | --- | --- |
+| `no` | 稳定编号（SIL-1452）：全局唯一、只增不减；卡片角标、详情头与 `?case=<编号>` 深链都引用它。由 `pixi run numbers:assign` 分配、`numbers:check` 校验，不在构建/运行时临时生成 |
 | `family` | 图形族，决定卡片归类与筛选标签（未登记的族会退回 API 名） |
 | `features` | 用到的特性词，构建期折成能力标签并生成筛选标签 |
 | `title` | 标题；`head：tail` 形式会拆成中英两组 |
@@ -83,23 +84,55 @@ taxonomy 没有对应词的 2D 统计词（`stat-bin-2d` / `stat-density-2d`）�
    使用内置数据集时必须走 `ggio.datasets.load_dataset("name" | "https://…")`：
    内置小数据集随运行时 tar / 大数据集走同源 `datasets/`，浏览器编辑器不读磁盘，
    也没有 `_fixtures`；不要逐值抄内置数据集或其子集（防回归测试会拦）。
-2. 跑 `pixi run build:data`：会把源码转成编辑器版本、算出 IR、生成缩略图，并校验
+2. 跑 `pixi run numbers:assign`：给新案例取稳定编号（SIL-1452，见「稳定编号」一节）；
+   不要手写 `no`。
+3. 跑 `pixi run build:data`：会把源码转成编辑器版本、算出 IR、生成缩略图，并校验
    英文标题不含中文；任何一条失败都会列出文件名和原因。
-3. 不需要改计数：条数、family、标签都从 `docs/cases/` 和 `gallery.json` 推导（SIL-1172）。
+4. 不需要改计数：条数、family、标签都从 `docs/cases/` 和 `gallery.json` 推导（SIL-1172）。
    只有案例总数跌破 `case_source.BASELINE_CASES` 时构建才会失败（防止误删/漏读）。
-4. 跑 `pixi run check`；涉及新标签或新字形时确认 `pixi run build:fonts` 通过（缺字会失败）。
-5. 一个新字形没进 CJK 子集时页面会出现豆腐块——子集由全部案例文本与 UI 文案生成，
+5. 跑 `pixi run check`；涉及新标签或新字形时确认 `pixi run build:fonts` 通过（缺字会失败）。
+6. 一个新字形没进 CJK 子集时页面会出现豆腐块——子集由全部案例文本与 UI 文案生成，
    所以重跑 `build:fonts` 即可，不需要手工改字体文件。
 
 `pixi run examples:build` 是给批次并行用的轻量任务：只把 `docs/cases/*/` 转成
 `dist/examples/{ir,thumb}`，不写共享的 `gallery.json`。批次收口后仍由 `build:data`
 出正式索引。
 
+## 稳定编号（SIL-1452）
+
+每条案例的 `meta.toml` 里有一个 `no` 字段，是它在图库里的**稳定编号**：卡片右上角、
+详情页头部的 `#NNN`、以及 `?case=<编号>` 深链引用的都是它。编号解决的是「同一张图
+在文档/讨论里被反复引用」的问题——编号一旦发出就跟着这张图走，不随增删重排。
+
+编号台账是 `docs/case_numbers.toml`，**进仓库、走代码评审**，不在构建或运行时临时
+分配。三条规则：
+
+- **只增不减**：新案例的编号从 `max_assigned` 往后发，永不回收、永不重排已有编号。
+- **删除留占位**：删掉一个案例后跑 `pixi run numbers:sync`，它的编号进台账的
+  `[retired]` 段占位（记录案例名与删除日期），**不复用**，后续编号继续往后发。
+- **机器校验**：`pixi run numbers:check` 校验编号唯一、不重复占号、台账与
+  `meta.toml` 双向一致、退役编号不被占用；`build:data` 与 `pixi run check` 都会先跑
+  这套校验，编号不合法直接拒绝出图。
+
+日常命令（都幂等，重复跑不改动已合法的编号）：
+
+| 命令 | 作用 |
+| --- | --- |
+| `pixi run numbers:assign` | 给缺 `no` 的案例发号（存量案例首次编号、新增案例取号） |
+| `pixi run numbers:sync` | 把已删除案例的编号归档进 `[retired]` 占位 |
+| `pixi run numbers:check` | 只校验不改动；CI / `pixi run check` 的编号门禁 |
+
+新增案例时**不要手写 `no`**：建好目录后跑 `pixi run numbers:assign` 取号；删除案例
+后跑 `pixi run numbers:sync` 留占位。手填编号若与台账冲突（复用退役号、占用他号），
+`numbers:assign` / `numbers:check` 会拒绝并列出冲突。
+
 ## 卡片与详情展示什么
 
-- 卡片：缩略图（`loading="lazy"`，宽高取自案例自身 px 尺寸）、中英标题、描述、
-  最多几个标签 pill。
-- 详情：现场渲染的图表（不是缩略图）、可导出的 SVG / PNG、中英说明与「解读」、
-  数据集与几何对象、参考来源、完整代码，以及「编辑 / 运行」入口。
-- 搜索匹配 case id、family、标签（含标签中文名）、中英标题、中英描述、中英解读和
-  几何对象名；多个关键词按「全部命中」处理。
+- 卡片：右上角的稳定编号（`meta.toml` 的 `no`，补零 3 位，SIL-1452）、缩略图
+  （`loading="lazy"`，宽高取自案例自身 px 尺寸）、中英标题、描述、最多几个标签 pill。
+- 详情：头部的 `#NNN` 编号、现场渲染的图表（不是缩略图）、可导出的 SVG / PNG、中英
+  说明与「解读」、数据集与几何对象、参考来源、完整代码，以及「编辑 / 运行」入口。
+- 深链：`?case=<case-id>` 与 `?case=<稳定编号>` 都能直接打开详情（编号打开后深链
+  会被改写为 case id）。
+- 搜索匹配 case id、稳定编号、family、标签（含标签中文名）、中英标题、中英描述、
+  中英解读和几何对象名；多个关键词按「全部命中」处理。

@@ -1,3 +1,4 @@
+no = 76
 family = "geom-likert"
 features = ["geom-likert", "scale-fill-manual", "sec-axis", "theme-minimal"]
 ci = false

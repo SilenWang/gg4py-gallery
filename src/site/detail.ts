@@ -27,6 +27,8 @@ type StatusKind = "" | "ok" | "error";
 
 export class Detail {
   private readonly dialog = document.getElementById("detail") as HTMLDialogElement;
+  /** SIL-1452 稳定编号（`#NNN`，补零 3 位），与族标签同一行显示。 */
+  private readonly dNo = document.getElementById("d-no") as HTMLElement;
   private readonly dCat = document.getElementById("d-cat") as HTMLElement;
   private readonly dTags = document.getElementById("d-tags") as HTMLElement;
   private readonly dTitle = document.getElementById("d-title") as HTMLElement;
@@ -183,6 +185,7 @@ export class Detail {
   /** 左栏简介：标签 pill → 名称 → 描述 → 解读卡 → 参考来源。 */
   private renderIntro(item: GalleryCase): void {
     const tags = item.tags?.length ? item.tags : [item.family];
+    this.dNo.textContent = `#${String(item.no).padStart(3, "0")}`;
     this.dCat.textContent = `${this.options.tagLabel(tags[0] ?? item.family)} · ${item.geoms[0] ?? item.family}`;
 
     this.dTags.innerHTML = "";

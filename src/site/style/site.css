@@ -772,3 +772,9 @@
     min-height: 44px;
   }
 }
+
+/* SIL-1452 稳定编号：详情页头部 `#NNN`（与族标签同一行，等宽字体突出编号）。 */
+.detail-no {
+  font-family: var(--font-mono);
+  margin-right: 8px;
+}

@@ -1,3 +1,4 @@
+no = 2
 family = "annotate"
 features = ["annotate", "geom-text", "fontface-bold", "angle"]
 ci = false
