@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Patient treatment paths across three lines of therapy (alluvial)"
+source = "SBIM Graph Gallery: Sankey Diagram · Alluvial diagram (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/sankey_plot/alluvial_plot.html)"
+notes = "SBIM Graph Gallery「Sankey Diagram · Alluvial diagram」复刻（https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/sankey_plot/alluvial_plot.html）：原页教学 ggalluvial 的两种冲积图——患者治疗路径（TYPCURE 多阶段）与 M1/M3/M6 响应流转，geom_stratum 画各列层矩形、geom_flow 画 x-spline 冲积分支（页面共 2 张图），本例复刻「治疗路径」主图的三列版式。复刻口径：输入是 48 行「First line / Second line / Third line / n」列式表，820 名患者按治疗手段三阶段流转（一线 4 类 → 二线 4 类 → 三线 3 类，三列各自守恒 820），复刻示意数据（非原页数据），离线生成后内联，不用内置数据集；布局走 ggcore.layout.sankey.alluvial_layout（order='input' 锁定列内次序），节点宽 0.05、无列内缝，布局 x 铺 [-0.30, 1.18]、y 铺 [0.07, 1.0]，x 标度再外扩到 [-0.42, 1.30] 留两侧标签槽：首列标签放节点左缘外、末列放右缘外、中间列类别名内嵌进节点（白色粗体），列名 First line / Second line / Third line 放各列中心、画布下沿 y=0.033；配色在数据侧给同一治疗手段跨列同色（「列名#类别」11 个键，外科 / 化疗 / 放疗 / 靶向 / 免疫 / 观察六色），即 ggalluvial 多阶段配色由数据侧给类别顺序的口径。只走现有 geom_polygon / geom_rect / geom_text。T3 降级：冲积节点 y 坐标与 ggalluvial 不逐点一致（分层与排序算法不同），流量带是贝塞尔离散而非 geom_flow 的 x-spline；原页第二张图（M1/M3/M6 响应流转冲积图）不复刻。"
