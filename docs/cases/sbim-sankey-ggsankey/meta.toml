@@ -1,0 +1,6 @@
+family = "layout-sankey"
+features = ["geom-polygon", "geom-rect", "geom-text", "coord-fixed", "theme-void"]
+ci = false
+title = "Patient status flow across visit stages: inclusion, M3, M6, M12"
+source = "SBIM Graph Gallery: Sankey Diagram · Sankey diagram with ggsankey (https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/sankey_plot/ggsankey_plot.html)"
+notes = "SBIM Graph Gallery「Sankey Diagram · Sankey diagram with ggsankey」复刻（https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/2_visualisation/sankey_plot/ggsankey_plot.html）：原页教学「就诊阶段 × 患者状态 → 桑基图」，ggsankey::make_long 拉成长表喂 geom_sankey，节点矩形 + 流量带、fill 按节点类别、流量半透明、theme_sankey 收坐标轴与图例（页面共 3 张图，含不同 flow alpha 变体），本例复刻主图。复刻口径：make_long 的长表输入等价于直接的 (source, target, value) 连接表，15 条连接逐值内联在 FLOWS；节点名取「阶段#状态」（如 M3#Response）避免同一状态跨列撞名，labels 映射回纯状态名（每列只标状态）；阶段名 Inclusion / M3 / M6 / M12 放各列下方 y=0.033（布局 y 铺 [0.07, 1.0] 留出下沿标签槽）；配色在数据侧给同一状态跨列同色（Response=#2E8B57、Stable=#4682B4、Discontinued=#CD5C5C、Enrolled=#8896AB），流量带按来源节点（fill='key'）上色，与 geom_sankey 的 aes(fill = node) 语义一致；theme_sankey 无内核实对应物，用 theme_void + 关图例手调。数据是复刻示意数据（非原页数据）：Inclusion 入组 240 人，状态逐级守恒流转（M3 共 240 → M6 共 204 → M12 共 170，Discontinued 为终端节点不再流出），离线生成后内联，不用内置数据集。T3 降级：节点分层 / 排序与 ggsankey 不逐点一致（内核是重心排序），流量带是贝塞尔离散而非 ggsankey 的样条带；原页另外两张 alpha 变体图不复刻。"
