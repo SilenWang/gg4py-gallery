@@ -8,6 +8,7 @@ import { Detail, copyText, snackbar } from "./detail";
 import { installWasmBridge } from "./editor/bridge";
 import { Gallery, type GalleryElements } from "./gallery";
 import { initI18n, onLocaleChange, t } from "./i18n";
+import { decodeNos } from "./nos";
 import { renderToMarkup } from "./render";
 import type { GalleryData } from "./types";
 
@@ -62,7 +63,17 @@ function writeDeepLink(id: string | null): void {
 async function loadData(): Promise<GalleryData> {
   const response = await fetch(DATA_URL, { credentials: "same-origin" });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-  return (await response.json()) as GalleryData;
+  const data = (await response.json()) as GalleryData;
+  // SIL-1452：编号线上以顶层 `nos`（zigzag 差值）打包，这里解回并回填到各案例，
+  // 下游（卡片 / 详情 / 深链 / 搜索）继续读 `case.no`，行为不变。
+  const nos = decodeNos(data.nos);
+  if (nos.length !== data.cases.length) {
+    throw new Error(`nos 长度 ${nos.length} 与 cases 长度 ${data.cases.length} 不一致`);
+  }
+  data.cases.forEach((item, index) => {
+    item.no = nos[index];
+  });
+  return data;
 }
 
 function bindAppBar(): void {

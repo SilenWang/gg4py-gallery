@@ -140,8 +140,8 @@ interface BiLoc {
 
 interface GalleryCase {
   id: string;
-  /** SIL-1452 稳定编号（meta.toml 的 `no`）：卡片/详情/`?case=<编号>` 深链都用它。 */
-  no: number;
+  // SIL-1452：编号线上不逐案例落盘（打包进顶层 `nos`，站点加载时解码）；
+  // MCP 的搜索 / 详情白名单也从不输出编号字段，故本接口不再声明 `no`。
   family: string;
   tags: string[];
   source: { label: string; url: string | null } | null;

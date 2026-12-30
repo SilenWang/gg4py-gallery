@@ -12,7 +12,9 @@ export interface SourceRef {
 
 export interface GalleryCase {
   id: string;
-  /** SIL-1452 稳定编号（meta.toml 的 `no`，只增不减）：卡片/详情/`?case=<编号>` 深链都用它。 */
+  /** SIL-1452 稳定编号（meta.toml 的 `no`，只增不减）：卡片/详情/`?case=<编号>` 深链都用它。
+   *  线上不逐案例落盘——gallery.json 以顶层 `nos`（zigzag 差值）打包，加载时由
+   *  `loadData` 解码回填，内存契约不变。 */
   no: number;
   family: string;
   /** 多标签：族标签在前（图是什么），能力标签随后（用了什么）。 */
@@ -49,6 +51,9 @@ export interface GalleryData {
   /** 标签注册表（族标签 + 能力标签）。旧数据没有该字段时回退到 `families`。 */
   tags?: Tag[];
   featured: string[];
+  /** SIL-1452：与 `cases` 同序的编号 zigzag 差值（首值以 0 为基线），
+   *  `loadData` 用 `decodeNos` 解回后回填到各案例的 `no`。 */
+  nos: number[];
   cases: GalleryCase[];
 }
 
