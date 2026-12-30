@@ -165,6 +165,9 @@ _SRPLOT_URL = re.compile(r"https?://(?:www\.)?bioinformatics\.com\.cn/[A-Za-z0-9
 #: SRplot 的页面 slug 大小写混用（`plot_basic_2D_pie_plot_002_en`）；只收小写会
 #: 在 `2D` 处截断，拼出一个 404 的参考链接。保留原样大小写。
 _SRPLOT_SLUG = re.compile(r"^SRplot:\s*(?P<slug>[A-Za-z0-9_]+)")
+#: SBIM Graph Gallery 的页面 URL（`SBIM Graph Gallery: <页名> (url)`）。字符类不含
+#: `)` / `）`，URL 末尾的括号不会被吃进来。
+_SBIM_URL = re.compile(r"https://rshiny2\.sbim-stlouis\.org/SBIMGallery/[A-Za-z0-9_./-]+")
 
 
 def _source(meta: dict) -> dict[str, str | None] | None:
@@ -192,6 +195,11 @@ def _source(meta: dict) -> dict[str, str | None] | None:
         return {"label": "SRplot", "url": None}
     if raw.startswith("R Graph Gallery"):
         return {"label": "R Graph Gallery", "url": None}
+    if raw.startswith("SBIM Graph Gallery"):
+        match = _SBIM_URL.search(raw)
+        if match:
+            return {"label": "SBIM Graph Gallery", "url": match.group(0)}
+        return {"label": "SBIM Graph Gallery", "url": None}
     return {"label": raw, "url": None}
 
 

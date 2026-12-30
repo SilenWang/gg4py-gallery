@@ -27,7 +27,9 @@
 
 `meta.toml` 的 `source` 是批次内部口径（`local:` / `SRplot ...` / `svglite ...`），
 `_source()` 把它拆成页面要用的 `{label, url}`：拆不出 URL 时保留来源名，页面显示纯文本，
-不伪造链接。
+不伪造链接。`SBIM Graph Gallery: <页名> (url)` 会拆成
+`{"label": "SBIM Graph Gallery", "url": <url>}`；只有前缀、括号里没有 URL 时
+`url` 为 `None`，同样显示纯文本。
 
 ## 一条示例的目录
 
