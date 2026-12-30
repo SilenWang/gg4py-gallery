@@ -1,3 +1,4 @@
+no = 206
 family = "geom-col"
 features = ["aes-mapping", "colour-aes", "scale-discrete", "scale-limits", "coord-flip"]
 ci = true

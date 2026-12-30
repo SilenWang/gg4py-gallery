@@ -1,3 +1,4 @@
+no = 248
 family = "geom-smooth"
 features = ["stat-smooth", "scale-breaks", "theme-minimal"]
 ci = true

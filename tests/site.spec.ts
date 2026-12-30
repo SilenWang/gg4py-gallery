@@ -571,6 +571,56 @@ test.describe("图库", () => {
   });
 });
 
+/** SIL-1452 稳定编号：卡片 / 详情 / `?case=<编号>` 深链都走 meta.toml 的 `no`。 */
+test.describe("稳定编号（SIL-1452）", () => {
+  const numberedCases = GALLERY_DATA.cases as { id: string; no: number }[];
+
+  test("编号唯一、从 1 起、无重复占号", () => {
+    const nos = numberedCases.map((item) => item.no);
+    expect(new Set(nos).size).toBe(nos.length);
+    expect(Math.min(...nos)).toBe(1);
+    for (const no of nos) expect(no).toBeGreaterThanOrEqual(1);
+  });
+
+  test("卡片右上角是稳定编号，不是展示位次", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGallery(page);
+    const actual = await page.$$eval(".card", (els) =>
+      els.map((el) => [
+        el.getAttribute("data-id"),
+        el.querySelector(".card-idx")?.textContent ?? "",
+      ]),
+    );
+    const expected = new Map(
+      numberedCases.map((item) => [item.id, String(item.no).padStart(3, "0")]),
+    );
+    expect(actual).toHaveLength(TOTAL_CASES);
+    for (const [id, idx] of actual) {
+      const want = expected.get(id ?? "");
+      expect(want, `卡片 ${id} 应有稳定编号`).toBeDefined();
+      expect(idx, `卡片 ${id} 的编号`).toBe(want);
+    }
+  });
+
+  test("?case=<编号> 深链打开对应案例，详情头显示编号", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const target = numberedCases.reduce((a, b) => (b.no > a.no ? b : a));
+    await page.goto(`/?case=${target.no}`, { waitUntil: "networkidle" });
+
+    await expect(page.locator("#detail")).toHaveAttribute("open", "");
+    await expect(page.locator("#d-no")).toHaveText(`#${String(target.no).padStart(3, "0")}`);
+    // 打开后深链被改写为 case id（writeDeepLink 的口径），编号仍在详情头可见。
+    await expect(page).toHaveURL(new RegExp(`\\?case=${target.id}`));
+  });
+
+  test("按 id 打开的案例，详情头同样显示编号", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const target = numberedCases[0];
+    await page.goto(`/?case=${target.id}`, { waitUntil: "networkidle" });
+    await expect(page.locator("#d-no")).toHaveText(`#${String(target.no).padStart(3, "0")}`);
+  });
+});
+
 test.describe("详情视图：图表文本不越界（SIL-1178）", () => {
   // 覆盖审计点名的 5 个案例。`srplot-enrich-hbar` 随 SIL-1176（PR #60）并入
   // `docs/cases/`，在本单合并前的主干上还不存在——缺案例时 skip，并入后自动生效。

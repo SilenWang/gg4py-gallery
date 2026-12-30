@@ -1,3 +1,4 @@
+no = 72
 family = "geom-histogram"
 features = ["geom-histogram", "facet-wrap", "scale-fill-viridis", "binwidth"]
 ci = false

@@ -1,3 +1,4 @@
+no = 240
 family = "geom-radar"
 features = ["geom-radar", "aes-grouping", "fill-aes", "colour-aes", "scale-x-discrete", "scale-fill-manual", "theme-void"]
 ci = false

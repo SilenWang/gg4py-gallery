@@ -140,6 +140,8 @@ interface BiLoc {
 
 interface GalleryCase {
   id: string;
+  /** SIL-1452 稳定编号（meta.toml 的 `no`）：卡片/详情/`?case=<编号>` 深链都用它。 */
+  no: number;
   family: string;
   tags: string[];
   source: { label: string; url: string | null } | null;

@@ -29,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import case_numbers  # noqa: E402
 import case_source  # noqa: E402
 from family_labels import (  # noqa: E402
     FAMILY_LABELS,
@@ -226,6 +227,18 @@ def main() -> int:
         )
         return 1
 
+    # SIL-1452 稳定编号：编号不合法（缺号 / 重复占号 / 台账对不上）直接拒绝出图。
+    # 门禁与 `pixi run numbers:check`、tests/test_case_numbers.py 同一套校验。
+    number_errors = case_numbers.validate(ROOT)
+    if number_errors:
+        for line in number_errors:
+            print(f"  {line}", file=sys.stderr)
+        print(
+            f"案例编号校验失败（{len(number_errors)} 个问题）：先跑 `pixi run numbers:check`",
+            file=sys.stderr,
+        )
+        return 1
+
     import tomllib  # noqa: PLC0415
 
     fixtures = case_source.load_fixtures(kernel)
@@ -283,6 +296,9 @@ def main() -> int:
         entries.append(
             {
                 "id": case.name,
+                # SIL-1452 稳定编号：meta.toml 的 `no`（validate 已保证是正整数且
+                # 与台账一致）。卡片 / 详情 / `?case=<编号>` 深链都用它，不用位次。
+                "no": int(meta["no"]),
                 "family": family,
                 "tags": tags_for(family, list(meta.get("features", []))),
                 "source": _source(meta),

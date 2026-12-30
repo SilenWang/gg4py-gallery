@@ -1,3 +1,4 @@
+no = 252
 family = "geom-rect"
 features = ["aes-mapping", "fill-aes", "colour-aes", "scale-discrete", "scale-limits"]
 ci = true

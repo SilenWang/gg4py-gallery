@@ -1,3 +1,4 @@
+no = 48
 family = "layout-pairs"
 features = ["geom-tile", "geom-text", "layout-pairs", "coord-fixed", "scale-fill-gradient2", "scale-discrete", "theme-minimal"]
 ci = false

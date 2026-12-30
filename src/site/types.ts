@@ -12,6 +12,8 @@ export interface SourceRef {
 
 export interface GalleryCase {
   id: string;
+  /** SIL-1452 稳定编号（meta.toml 的 `no`，只增不减）：卡片/详情/`?case=<编号>` 深链都用它。 */
+  no: number;
   family: string;
   /** 多标签：族标签在前（图是什么），能力标签随后（用了什么）。 */
   tags: string[];
