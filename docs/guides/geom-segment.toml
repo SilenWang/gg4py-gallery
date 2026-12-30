@@ -33,6 +33,7 @@ variants = [
     "gallery-lollipop-conditional",
     "gallery-lollipop-highlight",
     "gallery-lollipop-horizontal",
+    "sbim-escalier",
     "srplot-dumbbell-chart",
     "srplot-horizontal-lollipop-066",
     "srplot-vertical-lollipop-065",
