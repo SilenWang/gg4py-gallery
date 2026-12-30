@@ -270,3 +270,53 @@ def test_source_url_keeps_srplot_slug_case() -> None:
         "label": "SRplot",
         "url": "https://www.bioinformatics.com.cn/plot_basic_2D_pie_plot_002_en",
     }
+
+
+def test_source_parses_sbim_graph_gallery() -> None:
+    """SBIM Graph Gallery 来源拆成 label + 可点原页链接（SIL-1455）。"""
+    from build_data import _source
+
+    parsed = _source(
+        {
+            "source": "SBIM Graph Gallery: Dose finding DLT Plot "
+            "(https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/"
+            "4_dose_finding/DLT_plot/dlt_plot.html)"
+        }
+    )
+    assert parsed == {
+        "label": "SBIM Graph Gallery",
+        "url": "https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/"
+        "4_dose_finding/DLT_plot/dlt_plot.html",
+    }
+    # 全角括号包裹的 URL 同样能解出，末尾括号不被吃进来。
+    parsed = _source(
+        {
+            "source": "SBIM Graph Gallery: Waterfall Plot "
+            "（https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/"
+            "2_visualisation/waterfall_plot/waterfall_plot.html）"
+        }
+    )
+    assert parsed["url"] == (
+        "https://rshiny2.sbim-stlouis.org/SBIMGallery/graphics/"
+        "2_visualisation/waterfall_plot/waterfall_plot.html"
+    )
+    # 只有前缀、抓不到 URL：保留 label，url 为 None（页面显示纯文本）。
+    parsed = _source({"source": "SBIM Graph Gallery: 某个没有链接的页面"})
+    assert parsed == {"label": "SBIM Graph Gallery", "url": None}
+
+
+def test_sbim_cases_all_resolve_source_url() -> None:
+    """21 个 sbim-* 案例的 source 都能解出可点的 SBIM 页面链接（SIL-1455）。"""
+    import build_data  # noqa: PLC0415
+
+    sbim = [case for case in all_cases() if case.name.startswith("sbim-")]
+    assert len(sbim) >= 21
+    for case in sbim:
+        meta = tomllib.loads((case / "meta.toml").read_text(encoding="utf-8"))
+        parsed = build_data._source(meta)
+        assert parsed is not None, case.name
+        assert parsed["label"] == "SBIM Graph Gallery", case.name
+        url = parsed.get("url")
+        assert url is not None and url.startswith(
+            "https://rshiny2.sbim-stlouis.org/SBIMGallery/"
+        ), f"{case.name}: {parsed}"
