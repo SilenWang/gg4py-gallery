@@ -137,14 +137,17 @@ MCP 不直连内核仓库，也不读 `docs/` 源文件，只读 `pixi run build
 - `pixi run deploy`（`wrangler pages deploy dist`）会自动带上仓库根目录的
   `functions/`：wrangler 在部署时转译打包 `functions/mcp.ts`，不需要单独构建，
   也不新增 CI 步骤。
-- CI（`.github/workflows/deploy.yml`）在部署后除响应头检查外，还跑一段 MCP 冒烟：
-  两个域名上各 POST `server/discover` 与 `tools/list`（验协议可达、恰好 6 个工具），
-  并确认 `GET /mcp` 返回 405 + `Allow: POST`。
+- 生产部署（`.github/workflows/deploy.yml`）只由人触发：Actions → Deploy →
+  Run workflow（或推 `release-*` tag）。部署后除响应头检查外，还跑一段 MCP 冒烟：
+  两个生产域名上各 POST `server/discover` 与 `tools/list`（验协议可达、恰好 6 个
+  工具），并确认 `GET /mcp` 返回 405 + `Allow: POST`。合入 `main` 只更新预发
+  `staging`（`.github/workflows/preview.yml`），预发也跑同一组冒烟。
 - **回滚**：MCP 无状态——没有 session、没有服务端存储，回滚不需要清理任何数据。
   `/mcp` 的行为完全由当次部署的 `dist/` 产物与 `functions/mcp.ts` 决定，回滚站点
-  产物即回滚 MCP：检出目标版本后 `pixi run build && pixi run deploy` 即可；
-  若只是想让线上回到上一次发布，用 Actions 的 `workflow_dispatch` 重跑 Deploy
-  （部署的是 main 当前状态，不是历史版本）。
+  产物即回滚 MCP：在 Cloudflare 控制台对上一个 production deployment 点
+  `Rollback to this deployment` 即可瞬时回滚；或重跑 Deploy 并把 `ref` 填成上一个
+  `release-*` tag / 旧 commit（从仓库重建）。详见 [deployment.md](deployment.md)
+  「回滚」。
 
 ## 门禁
 

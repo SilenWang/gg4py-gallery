@@ -1,0 +1,180 @@
+name: Preview
+
+# 预发（staging）：合入 main 且命中构建输入白名单后，构建并直传到 Cloudflare
+# Pages 的 **staging 分支**（预览部署，别名
+# https://staging.gg4py-gallery.pages.dev）。**不碰生产**（gg4py.link）。
+#
+# 为什么要有这一层：Agent 按批次合入图形时，人需要一个统一核对入口——预发
+# 页面永远是最新 main 的构建结果。审完预发后再到 Actions 手动触发 Deploy
+# （或推 `release-*` tag）上线生产，见 docs/deployment.md「发布流程」。
+#
+# 为什么用 `paths` 白名单而不是 `paths-ignore` 黑名单：构建输入面小且稳定，
+# 可以逐项枚举；黑名单则要枚举「所有与产物无关的路径」，顶层每新增一个这样
+# 的目录都会白跑一次构建，也没有收口点。白名单的代价是**漏项即静默跳过**
+# （不会报错），所以维护约定见下面注释与 docs/deployment.md：新增任何构建
+# 输入（目录或顶层文件）必须同步本列表；漏了用 workflow_dispatch 手动补一次。
+#
+# 白名单按 pixi.toml 的构建链反推（build → build:data / build:site /
+# build:runtime → build:br）：
+#   src/**        构建脚本 + 站点 TS/CSS（esbuild 入口）；build:fonts 还读
+#                 src/build/{family_labels,title_heads}.py 与 src/site/i18n.ts
+#   web/**        index.html、_headers、worker.js、woff2 字体
+#   functions/**  MCP Pages Function（functions/mcp.ts）；wrangler 部署时转译
+#                 打包，直接进线上产物（SIL-1395 起）
+#   docs/cases/** 图库唯一数据源（IR / 缩略图 / gallery.json / 编辑器源码）
+#   docs/guides/** 52 族成图指南 TOML（build:guides 的输入 → dist/data/guides.json）
+#   pixi.toml     GG4PY_REV 与全部依赖；内核 pin 在 activation.env
+#   pixi.lock     环境精确版本
+#   package.json  codemirror / typescript / wrangler（esbuild 另由 pixi 提供）
+#   tsconfig.json esbuild 读的 TS 转译选项
+#   preview.yml   改预发流程本身，值得跑一次验证
+#
+# 明确不触发：README*.md、docs 顶层 *.md（cases/ 与 guides/ 除外）、tests/**、
+# ci.yml、design/**、ruff.toml、tsconfig.render.json、tsconfig.functions.json、
+# deploy.yml ——它们只影响文档、门禁或生产发布流程，不改变 dist/ 的任何字节。
+# `design/prototype/` 是视觉契约，站点加载的是 src/site/style/ 下的移植副本，
+# 改原型不会自动进产物。纯文档 / 测试 push 合入 main 后预发不会更新（预发内容
+# 本来也没变）；需要时手动 workflow_dispatch。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'functions/**'
+      - 'docs/cases/**'
+      - 'docs/guides/**'
+      - 'pixi.toml'
+      - 'pixi.lock'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/preview.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+# 部署需要写 deployments 记录；其余只读。
+permissions:
+  contents: read
+  deployments: write
+
+env:
+  GALLERY_QUIET: "1"
+
+jobs:
+  preview:
+    name: 构建并部署到 Cloudflare Pages（预发 staging）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # 预发有自己的 environment 记录，不占生产 environment 的人工批准。
+    environment:
+      name: staging
+      url: https://staging.gg4py-gallery.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 pixi 环境（pixi.lock）
+        uses: prefix-dev/setup-pixi@v0
+        with:
+          pixi-version: v0.76.1
+          locked: true
+          cache: true
+
+      - name: 缓存内核检出
+        uses: actions/cache@v4
+        with:
+          path: .cache/gg4py
+          key: gg4py-${{ hashFiles('pixi.toml') }}
+
+      - name: 缓存 Pyodide 运行时与轮子
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/pyodide-npm
+            .cache/pyodide-wheels
+          key: pyodide-${{ hashFiles('src/build/build_runtime.py', 'package.json') }}
+
+      - name: 缓存 brotli 预压缩结果
+        uses: actions/cache@v4
+        with:
+          path: .cache/brotli
+          key: brotli-${{ hashFiles('src/build/build_runtime.py', 'src/build/precompress.py') }}
+
+      - name: 同步内核（GG4PY_REV）
+        run: pixi run sync:gg4py
+
+      - name: node 依赖
+        run: pixi run setup:node
+
+      - name: 构建（data → site → runtime → 预压缩）
+        run: |
+          pixi run build
+          pixi run build:br
+
+      # 与生产同一道预算闸门：预发就超预算，别让人审完才发现线上发不出去。
+      - name: 传输预算门禁
+        run: pixi run bytes:check
+
+      - name: 确保 Pages 项目存在
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          set +e
+          pixi run pages:exists
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "查询 Pages 项目失败，先修凭据/网络，不盲目创建项目"
+            exit 1
+          elif [ "$status" -eq 0 ]; then
+            echo "Pages 项目 gg4py-gallery 已存在"
+          else
+            pixi run deploy:init
+          fi
+
+      # 注意 branch=staging：这是预览部署，不会改变生产（branch=main）的线上内容。
+      - name: 部署到预发
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pixi run deploy:preview
+
+      # 预发也验隔离头与 MCP：审核看到的就是这些行为，别把坏产物留到生产才暴露。
+      - name: 预发冒烟（响应头 + MCP）
+        run: |
+          set -euo pipefail
+          base="https://staging.gg4py-gallery.pages.dev"
+          echo "验证 $base"
+          headers=$(curl -sS -D - -o /dev/null --max-time 30 "$base/")
+          echo "$headers"
+          for want in \
+            'cross-origin-opener-policy: same-origin' \
+            'cross-origin-embedder-policy: require-corp' \
+            'x-content-type-options: nosniff'
+          do
+            echo "$headers" | grep -qi "$want" || { echo "缺少响应头：$want"; exit 1; }
+          done
+          echo "MCP 冒烟 $base/mcp"
+          discover=$(curl -sS --max-time 30 -X POST "$base/mcp" \
+            -H 'Content-Type: application/json' \
+            -H 'MCP-Protocol-Version: 2026-07-28' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"server/discover"}')
+          echo "$discover"
+          echo "$discover" | grep -q '"protocolVersion"' || { echo "server/discover 未返回 protocolVersion"; exit 1; }
+          tools=$(curl -sS --max-time 30 -X POST "$base/mcp" \
+            -H 'Content-Type: application/json' \
+            -H 'MCP-Protocol-Version: 2026-07-28' \
+            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')
+          for tool in get_started get_syntax_guide list_families search_cases get_case get_drawing_guide; do
+            echo "$tools" | grep -qE "\"name\"[[:space:]]*:[[:space:]]*\"$tool\"" || { echo "tools/list 缺少工具：$tool"; exit 1; }
+          done
+          tool_count=$(echo "$tools" | grep -o '"inputSchema"' | wc -l || true)
+          [ "$tool_count" -eq 6 ] || { echo "工具数不是 6：$tool_count"; exit 1; }
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$base/mcp")
+          [ "$status" = "405" ] || { echo "GET /mcp 应返回 405，实际 $status"; exit 1; }
+          echo "预发冒烟通过"
