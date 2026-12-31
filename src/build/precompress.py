@@ -3,8 +3,8 @@
 `build_runtime` 已经给 Pyodide 运行时写过 `.br`（收益 ≥ 2% 才写）；这里补上
 图库首屏与编辑器入口：
 
-    index.html · assets/app.js · assets/app.css · assets/editor.js
-    assets/worker.js · data/gallery.json
+    index.html · guide.html · assets/app.js · assets/guide.js · assets/app.css
+    assets/editor.js · assets/worker.js · data/gallery.json
 
 不压缩 `data/ir/*`、`data/thumb/*`：它们是懒加载资源，交给托管方的动态压缩
 （Cloudflare 自动 Brotli）更省事，也不必为 79 × 2 个文件多存一份。
@@ -32,7 +32,9 @@ DIST = ROOT / "dist"
 #: 与 `bytes_check.TEXT_ASSETS` / `EDITOR_ASSETS` 同一份清单。
 TARGETS = (
     "index.html",
+    "guide.html",
     "assets/app.js",
+    "assets/guide.js",
     "assets/app.css",
     "assets/editor.js",
     "assets/worker.js",

@@ -77,7 +77,7 @@
 </style>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body data-page="gallery">
 <a class="skip-link" href="#gallery" data-i18n="skip">跳到图库</a>
 
 <header class="app-bar" data-od-id="app-bar">
@@ -92,10 +92,11 @@
       <span class="brand-name">gg4py<span class="brand-sub">gallery</span></span>
     </a>
 
-    <nav class="app-nav" aria-label="主导航">
-      <a href="#gallery" data-i18n="nav.gallery">图库</a>
-      <a href="#idea" data-i18n="nav.idea">理念</a>
-      <a href="#install" data-i18n="nav.install">安装</a>
+    <nav class="app-nav" aria-label="主导航" data-i18n-aria="nav.main">
+      <a href="index.html#gallery" aria-current="page" data-i18n="nav.gallery">图库</a>
+      <a href="guide.html#idea" data-i18n="nav.idea">设计理念</a>
+      <a href="guide.html#install" data-i18n="nav.install">安装</a>
+      <a href="guide.html#mcp" data-i18n="nav.mcp">MCP</a>
     </nav>
 
     <div class="app-actions">
@@ -103,7 +104,7 @@
         <svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.92 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8 8 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8 8 0 0 1 0 4h-3.38z"/></svg>
         <select id="lang-select" class="lang-select" data-lang-select aria-label="语言" data-i18n-aria="lang.label"></select>
       </label>
-      <a class="btn btn-text app-cta" href="#install" data-i18n="nav.cta">开始使用</a>
+      <a class="btn btn-text app-cta" href="guide.html#install" data-i18n="nav.cta">开始使用</a>
     </div>
   </div>
 </header>
@@ -115,19 +116,6 @@
       <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">GG4PY · 样例图库</span></p>
       <h1 id="hero-title" data-i18n-html="hero.titleHtml">用 Python<br>重实现<span class="mark">图形语法</span>。</h1>
       <p class="lead" data-i18n="hero.lead">gg4py 是 ggplot2 4.0.3 图形语法的 Python 重实现：自有 IR、自有渲染器，核心只依赖 numpy。下面每一张图，都附有可以直接运行的代码。</p>
-
-      <div class="install" id="install">
-        <div class="install-cmd">
-          <span class="install-prompt" aria-hidden="true">$</span>
-          <code id="install-code">pip install gg4py</code>
-        </div>
-        <button class="copy-btn" id="copy-install" type="button" aria-label="复制安装命令" data-i18n-aria="copy.installAria" data-i18n="copy.install">复制</button>
-      </div>
-
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#gallery" data-i18n="hero.browse">浏览图库</a>
-        <a class="btn btn-secondary" href="#idea" data-i18n="hero.philosophy">设计理念</a>
-      </div>
 
       <dl class="hero-stats">
         <div class="tile"><dt data-i18n="stat.examples">示例</dt><dd data-stat="examples">10</dd></div>
@@ -229,64 +217,6 @@
     </div>
   </section>
 
-  <section class="idea" id="idea" aria-labelledby="idea-title" data-od-id="idea-section">
-    <div class="wrap">
-      <div class="idea-grid">
-        <div class="idea-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="idea.eyebrow">为什么是 gg4py</span></p>
-          <h2 id="idea-title" data-i18n="idea.title">重实现，而不是封装。</h2>
-          <p class="lead" data-i18n="idea.lead">gg4py 以 ggplot2 4.0.3 的图形语法为参照，从零实现语法核心、IR 与渲染器，并以 311 份上游 SVG 快照逐像素校准。它不是 matplotlib 或 plotnine 的外壳——核心只依赖 numpy。</p>
-
-          <ol class="principles">
-            <li>
-              <span class="principle-no">01</span>
-              <div>
-                <h3 data-i18n="principle.1.title">从零实现的语法核心</h3>
-                <p data-i18n-html="principle.1.pHtml"><code>aes</code>、统计变换、几何对象、标度、坐标与分面由纯 Python + numpy 实现，不依赖 pandas 或任何绘图库。</p>
-              </div>
-            </li>
-            <li>
-              <span class="principle-no">02</span>
-              <div>
-                <h3 data-i18n="principle.2.title">一份 IR，多种渲染器</h3>
-                <p data-i18n="principle.2.p">解析后的几何写入 float32 缓冲与规范 CBOR，成为核心与渲染器之间唯一的交接；桌面交给 skia，浏览器交给 DOM SVG。</p>
-              </div>
-            </li>
-            <li>
-              <span class="principle-no">03</span>
-              <div>
-                <h3 data-i18n="principle.3.title">在浏览器里直接运行</h3>
-                <p data-i18n="principle.3.p">语法核心可在 Pyodide 中运行，配合 CodeMirror 与 DOM SVG，构成无需后端的在线编辑器。</p>
-              </div>
-            </li>
-          </ol>
-
-          <div class="idea-actions">
-            <a class="btn btn-secondary" href="https://github.com/SilenWang/gg4py" target="_blank" rel="noopener">
-              <span data-i18n="idea.github">在 GitHub 查看 gg4py</span>
-              <svg class="od-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="idea-code">
-          <div class="code-head">
-            <span class="code-lang" data-i18n="idea.codeLang">最小示例</span>
-            <span class="micro">python</span>
-          </div>
-          <pre class="code-block idea-pre"><code><span class="tok-kw">import</span> gg4py <span class="tok-kw">as</span> gg
-<span class="tok-kw">from</span> gg4py.data <span class="tok-kw">import</span> penguins
-
-<span class="tok-fn">gg.ggplot</span>(
-    penguins,
-    <span class="tok-fn">gg.aes</span>(x<span class="tok-pun">=</span><span class="tok-str">"bill_mm"</span>, y<span class="tok-pun">=</span><span class="tok-str">"flipper_mm"</span>, color<span class="tok-pun">=</span><span class="tok-str">"species"</span>)
-<span class="tok-pun">)</span> <span class="tok-pun">+</span> <span class="tok-fn">gg.geom_point</span>() \
-  <span class="tok-pun">+</span> <span class="tok-fn">gg.theme_minimal</span>()</code></pre>
-          <p class="idea-note" data-i18n="idea.note">同一段图层语法，桌面端可导出 PNG/SVG/PDF，浏览器端交给 DOM SVG；在线编辑器直接运行在 Pyodide 上。</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
 </main>
 
@@ -296,10 +226,11 @@
       <span class="brand-name">gg4py</span>
       <p data-i18n="footer.desc">ggplot2 4.0.3 图形语法的 Python 重实现：从零构建语法核心、IR 与渲染器。示例数据来自 palmerpenguins、iris、mtcars、mpg 与 ggplot2 economics，页面内的图形由 SVG 实时绘制。</p>
     </div>
-    <nav class="foot-nav" aria-label="页脚导航">
-      <a href="#gallery" data-i18n="nav.gallery">图库</a>
-      <a href="#idea" data-i18n="nav.idea">理念</a>
-      <a href="#install" data-i18n="nav.install">安装</a>
+    <nav class="foot-nav" aria-label="页脚导航" data-i18n-aria="nav.footer">
+      <a href="index.html#gallery" data-i18n="nav.gallery">图库</a>
+      <a href="guide.html#idea" data-i18n="nav.idea">设计理念</a>
+      <a href="guide.html#install" data-i18n="nav.install">安装</a>
+      <a href="guide.html#mcp" data-i18n="nav.mcp">MCP</a>
       <a href="https://github.com/SilenWang/gg4py" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <p class="foot-note" data-i18n="footer.note">© 2026 gg4py · 示例代码为演示用途</p>

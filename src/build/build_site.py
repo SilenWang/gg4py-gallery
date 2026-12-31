@@ -3,7 +3,9 @@
 产物（全部相对 dist/）：
 
     index.html
+    guide.html         # 指南页（设计理念 / 安装 / MCP），不请求图库数据
     assets/app.js      # 图库页 bundle（含 worker 客户端，不含 CodeMirror/Pyodide）
+    assets/guide.js    # guide 页 bundle（i18n + 标签页 + 复制 + 目录高亮）
     assets/editor.js   # CodeMirror 6，按需 import（点「编辑」才下载）
     assets/worker.js   # Pyodide worker（module worker，从 web/worker.js 复制）
     assets/app.css     # tokens + 原型 CSS + 生产增量
@@ -104,6 +106,17 @@ def main() -> int:
         f"--outfile={assets / 'app.js'}",
         "--log-level=warning",
     )
+    # SIL-1460：guide 页独立入口，不把详情弹窗 / 渲染器 / 图库数据带进来。
+    run(
+        "esbuild",
+        str(SITE / "guide.ts"),
+        "--bundle",
+        "--format=esm",
+        "--target=chrome120",
+        "--minify",
+        f"--outfile={assets / 'guide.js'}",
+        "--log-level=warning",
+    )
     # 编辑器是独立入口：图库页只在点「编辑」时 import() 它（技术方案 §5 边界规则 3）。
     run(
         "esbuild",
@@ -130,6 +143,7 @@ def main() -> int:
     version = asset_version(
         [
             assets / "app.js",
+            assets / "guide.js",
             assets / "editor.js",
             assets / "worker.js",
             assets / "app.css",
@@ -138,17 +152,20 @@ def main() -> int:
     )
     css_path = assets / "app.css"
     css_path.write_text(stamp_css(css_path.read_text(encoding="utf-8"), version), encoding="utf-8")
-    (DIST / "index.html").write_text(
-        stamp_html((WEB / "index.html").read_text(encoding="utf-8"), version),
-        encoding="utf-8",
-    )
+    for page in ("index.html", "guide.html"):
+        (DIST / page).write_text(
+            stamp_html((WEB / page).read_text(encoding="utf-8"), version),
+            encoding="utf-8",
+        )
 
     js = (assets / "app.js").stat().st_size
+    guide = (assets / "guide.js").stat().st_size
     editor = (assets / "editor.js").stat().st_size
     css = (assets / "app.css").stat().st_size
     font_bytes = sum(item.stat().st_size for item in fonts.glob("*.woff2"))
     print(
-        f"site: v{version} · app.js {js / 1024:.1f} KB · editor.js {editor / 1024:.1f} KB · "
+        f"site: v{version} · app.js {js / 1024:.1f} KB · guide.js {guide / 1024:.1f} KB · "
+        f"editor.js {editor / 1024:.1f} KB · "
         f"app.css {css / 1024:.1f} KB · fonts {font_bytes / 1024:.1f} KB"
     )
     return 0

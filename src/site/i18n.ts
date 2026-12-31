@@ -25,7 +25,7 @@ const ZH: Dict = {
   skip: "跳到图库",
   "brand.aria": "gg4py 图库首页",
   "nav.gallery": "图库",
-  "nav.idea": "理念",
+  "nav.idea": "设计理念",
   "nav.install": "安装",
   "lang.label": "语言",
 
@@ -33,15 +33,8 @@ const ZH: Dict = {
   "hero.titleHtml": '用 Python<br>重实现<span class="mark">图形语法</span>。',
   "hero.lead":
     "gg4py 是 ggplot2 4.0.3 图形语法的 Python 重实现：自有 IR、自有渲染器，核心只依赖 numpy。下面每一张图，都附有可以直接运行的代码。",
-  "hero.browse": "浏览图库",
-  "hero.philosophy": "设计理念",
-
-  "copy.install": "复制",
-  "copy.installAria": "复制安装命令",
   "copy.done": "已复制",
-  "copy.fail": "复制失败",
   "copy.failMsg": "复制失败，请手动选择文本。",
-  "copy.installDone": "安装命令已复制到剪贴板",
   "copy.codeDone": "示例代码已复制到剪贴板",
 
   "stat.examples": "示例",
@@ -81,27 +74,19 @@ const ZH: Dict = {
   "card.viewCode": "查看代码",
   "card.moreTags": "+{n}",
 
-  "idea.eyebrow": "为什么是 gg4py",
-  "idea.title": "重实现，而不是封装。",
-  "idea.lead":
-    "gg4py 以 ggplot2 4.0.3 的图形语法为参照，从零实现语法核心、IR 与渲染器，并以 311 份上游 SVG 快照逐像素校准。它不是 matplotlib 或 plotnine 的外壳——核心只依赖 numpy。",
-  "principle.1.title": "从零实现的语法核心",
-  "principle.1.pHtml":
-    "<code>aes</code>、统计变换、几何对象、标度、坐标与分面由纯 Python + numpy 实现，不依赖 pandas 或任何绘图库。",
-  "principle.2.title": "一份 IR，多种渲染器",
-  "principle.2.p":
-    "解析后的几何写入 float32 缓冲与规范 CBOR，成为核心与渲染器之间唯一的交接；桌面交给 skia，浏览器交给 DOM SVG。",
-  "principle.3.title": "在浏览器里直接运行",
-  "principle.3.p":
-    "语法核心可在 Pyodide 中运行，配合 CodeMirror 与 DOM SVG，构成无需后端的在线编辑器。",
-  "idea.github": "在 GitHub 查看 gg4py",
-  "idea.codeLang": "最小示例",
-  "idea.note":
-    "同一段图层语法，桌面端可导出 PNG/SVG/PDF，浏览器端交给 DOM SVG；在线编辑器直接运行在 Pyodide 上。",
 
   "footer.desc":
     "ggplot2 4.0.3 图形语法的 Python 重实现：从零构建语法核心、IR 与渲染器。示例数据来自 gg4py 案例库，页面内的图形由构建期产出的 SVG 呈现。",
   "footer.note": "© 2026 gg4py · 示例代码为演示用途",
+
+
+  // —— guide 页（SIL-1460）——
+  "nav.mcp": "MCP",
+  "nav.cta": "开始使用",
+  "nav.main": "主导航",
+  "nav.footer": "页脚导航",
+
+
 
   "detail.close": "关闭详情",
   "detail.expand": "全屏查看",
@@ -188,15 +173,8 @@ const EN: Dict = {
     'Rebuild the <span class="mark">grammar of graphics</span><br>in Python.',
   "hero.lead":
     "gg4py is a Python reimplementation of the ggplot2 4.0.3 grammar of graphics: its own IR and renderers, with a core that depends only on numpy. Every chart below ships with code you can run directly.",
-  "hero.browse": "Browse gallery",
-  "hero.philosophy": "Design notes",
-
-  "copy.install": "Copy",
-  "copy.installAria": "Copy install command",
   "copy.done": "Copied",
-  "copy.fail": "Copy failed",
   "copy.failMsg": "Copy failed — please select the text manually.",
-  "copy.installDone": "Install command copied to clipboard",
   "copy.codeDone": "Example code copied to clipboard",
 
   "stat.examples": "Examples",
@@ -237,27 +215,19 @@ const EN: Dict = {
   "card.viewCode": "View code",
   "card.moreTags": "+{n}",
 
-  "idea.eyebrow": "Why gg4py",
-  "idea.title": "A reimplementation, not a wrapper.",
-  "idea.lead":
-    "gg4py takes the ggplot2 4.0.3 grammar of graphics as its reference and builds the grammar core, IR and renderers from scratch, pixel-calibrated against 311 upstream SVG snapshots. It is not a shell around matplotlib or plotnine — the core depends only on numpy.",
-  "principle.1.title": "A grammar core built from scratch",
-  "principle.1.pHtml":
-    "<code>aes</code>, statistical transforms, geoms, scales, coordinates and facets are implemented in pure Python + numpy, with no dependency on pandas or any plotting library.",
-  "principle.2.title": "One IR, many renderers",
-  "principle.2.p":
-    "Parsed geometry is written into float32 buffers and canonical CBOR — the single hand-off between core and renderers; desktop goes to skia, the browser to DOM SVG.",
-  "principle.3.title": "Runs directly in the browser",
-  "principle.3.p":
-    "The grammar core runs under Pyodide; together with CodeMirror and DOM SVG it forms an online editor that needs no backend.",
-  "idea.github": "View gg4py on GitHub",
-  "idea.codeLang": "Minimal example",
-  "idea.note":
-    "The same layered grammar exports PNG/SVG/PDF on desktop and hands off to DOM SVG in the browser; the online editor runs directly on Pyodide.",
 
   "footer.desc":
     "A Python reimplementation of the ggplot2 4.0.3 grammar of graphics: grammar core, IR and renderers built from scratch. Sample data comes from the gg4py case library; every chart on this page is a build-time SVG.",
   "footer.note": "© 2026 gg4py · Sample code for demonstration",
+
+
+  // —— guide 页（SIL-1460）——
+  "nav.mcp": "MCP",
+  "nav.cta": "Get started",
+  "nav.main": "Main navigation",
+  "nav.footer": "Footer navigation",
+
+
 
   "detail.close": "Close details",
   "detail.expand": "View full screen",
@@ -329,6 +299,14 @@ const EN: Dict = {
 
 const DICT: Record<Locale, Dict> = { zh: ZH, en: EN };
 
+/** 注册页面专属字典（如 guide 页的 `guide.*` / `install.*` / `mcp.*`）：
+ *  由该页入口在 `initI18n()` 之前调用，避免把整页文案打进图库首屏 bundle。 */
+export function extendDictionary(entries: Partial<Record<Locale, Dict>>): void {
+  for (const [code, table] of Object.entries(entries) as [Locale, Dict | undefined][]) {
+    if (table) Object.assign(DICT[code], table);
+  }
+}
+
 let current: Locale = DEFAULT_LOCALE;
 const listeners: ((locale: Locale) => void)[] = [];
 
@@ -399,9 +377,14 @@ function applyText(root: ParentNode = document): void {
 }
 
 function applyDocumentMeta(): void {
-  document.title = t("meta.title");
+  // 页面级 meta：`body[data-page="guide"]` 用 guide 专属的标题与描述（SIL-1460），
+  // 其余页面沿用图库首页。切换语言时与正文同一遍刷新。
+  const page = document.body?.dataset.page;
+  const titleKey = page === "guide" ? "meta.guideTitle" : "meta.title";
+  const descKey = page === "guide" ? "meta.guideDesc" : "meta.desc";
+  document.title = t(titleKey);
   const desc = document.querySelector('meta[name="description"]');
-  if (desc) desc.setAttribute("content", t("meta.desc"));
+  if (desc) desc.setAttribute("content", t(descKey));
 }
 
 function mountSelects(): void {
