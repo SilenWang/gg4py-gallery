@@ -180,3 +180,16 @@ SIL-1186 增补**（换一张 32px、更多面板、详情全屏等原型细化�
   几何对象 / 图表）、稳定编号、导出、编辑器、深链等能力。`guide.toc.2.desc`
   设计稿滞后文案已按最终页签修正（zh「pip 作为库，pixi / conda 频道安装」，
   en `pip as a library, pixi and conda channels`）。
+
+## SIL-1461 增补：移除顶栏「开始使用」CTA（2026-12-31）
+
+OpenDesign 2026-12-31 13:17 更新稿（run `44dd4ef9-b922-4250-8a39-dd5bb7c0eb11`）
+去掉与导航「安装」重复的顶栏 CTA，本目录同步：
+
+- `index.html` / `guide.html`：`.app-actions` 内移除 `.app-cta`（「开始使用」→
+  `guide.html#install` / `#install`），只保留语言切换；导航四项、页脚与页面主体不变。
+- `assets/i18n.js`：删除 `nav.cta`（zh「开始使用」/ en `Get started`），其余文案不变；
+  SIL-1460 对 `guide.toc.2.desc` 的修正保留。
+- 生产侧同时移除 `prototype.css` 中仅为 CTA 存在的 ≤400px 适配块；`.app-actions`
+  的移动端右对齐、≤430px 间距收紧与语言切换 44px 触控高度保留，360px 英文顶栏不溢出。
+- 截图基线：首页顶栏移除按钮后，`home-*.png` 受影响基线同步重生成。

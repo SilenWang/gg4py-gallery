@@ -319,7 +319,7 @@ test.describe("图库", () => {
     await expect(page.locator("#q")).toHaveValue("");
   });
 
-  test("两页导航：四项链接 + 开始使用 CTA，首页不再有 idea / install 段", async ({
+  test("两页导航：四项链接，顶栏不再有开始使用 CTA，首页不再有 idea / install 段", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -335,10 +335,9 @@ test.describe("图库", () => {
     await expect(nav.locator("a").nth(2)).toHaveAttribute("href", "guide.html#install");
     await expect(nav.locator("a").nth(3)).toHaveAttribute("href", "guide.html#mcp");
 
-    const cta = page.locator(".app-bar .app-cta");
-    await expect(cta).toHaveCount(1);
-    await expect(cta).toHaveAttribute("href", "guide.html#install");
-    await expect(cta).toHaveText("开始使用");
+    // 顶栏右侧只保留语言切换：「开始使用」与导航「安装」重复，已移除。
+    await expect(page.locator(".app-bar .app-cta")).toHaveCount(0);
+    await expect(page.locator(".app-bar")).not.toContainText("开始使用");
 
     // 首页只剩图库：idea / install 整节与 hero 安装块、按钮组都移走了。
     await expect(page.locator("#idea")).toHaveCount(0);
@@ -355,10 +354,10 @@ test.describe("图库", () => {
     await expect(foot.nth(3)).toHaveAttribute("href", "guide.html#mcp");
     await expect(foot.nth(4)).toHaveAttribute("href", "https://github.com/SilenWang/gg4py");
 
-    // 语言切换同步顶栏与 CTA（共享 i18n 字典）。
+    // 语言切换同步顶栏（共享 i18n 字典）；英文模式也不残留 CTA 文案。
     await page.locator("#lang-select").selectOption("en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(cta).toHaveText("Get started");
+    await expect(page.locator(".app-bar")).not.toContainText("Get started");
     await expect(nav.locator("a").nth(1)).toHaveText("Design");
     await expect(nav.locator("a").nth(2)).toHaveText("Install");
   });
@@ -630,7 +629,7 @@ test.describe("guide 页（SIL-1460）", () => {
     await expect(page.locator("body")).toHaveAttribute("data-page", "guide");
     await expect(page.locator(".app-nav a[aria-current='page']")).toHaveText("设计理念");
     await expect(page.locator(".app-nav a[aria-current='page']")).toHaveAttribute("href", "#idea");
-    await expect(page.locator(".app-cta")).toHaveAttribute("href", "#install");
+    await expect(page.locator(".app-cta")).toHaveCount(0);
 
     // hero + TOC 三项
     await expect(page.locator(".guide-badge")).toHaveCount(3);
@@ -916,7 +915,7 @@ test.describe("guide 页（SIL-1460）", () => {
 
     const small = await page.evaluate(() => {
       const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>(".seg-tab, .cmd-copy, .toc-item, .app-cta"),
+        document.querySelectorAll<HTMLElement>(".seg-tab, .cmd-copy, .toc-item"),
       );
       return nodes
         .filter((node) => {

@@ -1973,12 +1973,6 @@ section { scroll-margin-top: 88px; }
   .foot-inner { flex-direction: column; gap: var(--space-5); }
 }
 
-@media (max-width: 400px) {
-  /* 360px 英文（Get started 更长）时顶栏不溢出：收紧 gap 与 CTA 内边距，触控高度保持 44px。 */
-  .app-actions { gap: 0; }
-  .app-bar .app-cta { padding: 0 8px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,

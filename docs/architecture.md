@@ -53,7 +53,7 @@ dist/                     构建产物（gitignored）
 ## 前端结构
 
 - `web/index.html`（图库页）：app bar / hero / 精选 / 图库网格 / 详情弹窗 / footer；
-  原 hero 安装块与 `#idea` 整节已迁出，导航与 CTA 指向 `guide.html`（SIL-1460）。
+  原 hero 安装块与 `#idea` 整节已迁出，导航指向 `guide.html`（SIL-1460；顶栏「开始使用」CTA 已于 SIL-1461 移除）。
 - `web/guide.html`（指南页）：设计理念（4 条原则 + 第一张图）/ 安装
   （pip / pixi / conda 三页签）/ MCP 服务（端点、3 个接入页签、6 个只读工具）；
   不请求 `data/gallery.json`，也不加载编辑器 bundle。
