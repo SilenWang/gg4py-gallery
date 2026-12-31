@@ -82,7 +82,6 @@ const ZH: Dict = {
 
   // —— guide 页（SIL-1460）——
   "nav.mcp": "MCP",
-  "nav.cta": "开始使用",
   "nav.main": "主导航",
   "nav.footer": "页脚导航",
 
@@ -223,7 +222,6 @@ const EN: Dict = {
 
   // —— guide 页（SIL-1460）——
   "nav.mcp": "MCP",
-  "nav.cta": "Get started",
   "nav.main": "Main navigation",
   "nav.footer": "Footer navigation",
 

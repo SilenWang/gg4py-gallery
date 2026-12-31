@@ -27,7 +27,6 @@
       'nav.gallery': '图库',
       'nav.idea': '设计理念',
       'nav.install': '安装',
-      'nav.cta': '开始使用',
       'lang.label': '语言',
 
       'hero.eyebrow': 'GG4PY · 样例图库',
@@ -258,7 +257,6 @@
       'nav.gallery': 'Gallery',
       'nav.idea': 'Design',
       'nav.install': 'Install',
-      'nav.cta': 'Get started',
       'lang.label': 'Language',
 
       'hero.eyebrow': 'GG4PY · SAMPLE GALLERY',

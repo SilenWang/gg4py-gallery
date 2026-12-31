@@ -34,3 +34,11 @@ OpenDesign 项目 `gg4py-gallery页面`（`f6b0270c-f7c5-4e07-a741-425c60ffe856`
   `meta.guide*` / `principle.4.*` 等键；`guide.toc.2.desc` 按最终安装页签修正为
   zh「pip 作为库，pixi / conda 频道安装」/ en `pip as a library, pixi and conda channels`。
 - `assets/app.js`：移除已不存在元素 `#copy-install` / `#install-code` 的复制绑定。
+
+## 2026-12-31 顶栏 CTA 移除（SIL-1461）
+
+OpenDesign 项目 `gg4py-gallery页面` 2026-12-31 13:17 更新稿（run
+`44dd4ef9-b922-4250-8a39-dd5bb7c0eb11`）：`index.html` / `guide.html` 的顶栏
+`.app-actions` 移除 `.app-cta`「开始使用」链接（只保留语言切换），`assets/i18n.js`
+删除 `nav.cta` 的中英文文案；其余文件与 SIL-1460 相同。`guide.toc.2.desc` 保持
+SIL-1460 的修正文案，不回退。
