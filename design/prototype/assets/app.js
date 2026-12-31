@@ -65,9 +65,6 @@
   var edits = loadEdits();
   var codeEdit = { id: null, dirty: false, statusKey: null, statusVars: null, statusKind: '' };
 
-  var installBtn = document.getElementById('copy-install');
-  var installCode = document.getElementById('install-code');
-
   /* ---------- helpers ---------- */
 
   function esc(str) {
@@ -772,13 +769,6 @@
   }
 
   bindCopy(
-    installBtn,
-    function () { return installCode.textContent.trim(); },
-    'copy.done', 'copy.install',
-    'copy.installDone'
-  );
-
-  bindCopy(
     dCopy,
     function () {
       return codeFor(viewById[state.current]);
@@ -818,9 +808,6 @@
     renderFeature();
     applyFilter(false);
 
-    if (installBtn && !installBtn.classList.contains('is-done')) {
-      installBtn.textContent = t('copy.install');
-    }
     if (dCopy && !dCopy.classList.contains('is-done')) {
       dCopy.textContent = t('detail.copy');
     }

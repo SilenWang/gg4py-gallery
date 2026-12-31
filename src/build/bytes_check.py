@@ -11,6 +11,10 @@
 
 缩略图是 `loading="lazy"` 的（技术方案 §4.4），不计入首屏。
 
+guide 页（`/guide.html`）是独立入口（SIL-1460）：`guide.html` + `assets/guide.js`
+（共用 `assets/app.css` 与字体，已在首屏账本里）单独列账，不计入 `/` 首屏；
+同样要求 `build:br` 产出 `.br` 并校验存在性。
+
 编辑器 boot = 第一次点「运行」到 Pyodide 可用、Numpy 尚未加载时的字节：
 `dist/runtime/manifest.json` 里的运行时核心 + lock + `gg4py.tar`，加上按需
 `import()` 的 `assets/editor.js` 与 worker。轮子按需加载，不计入。
@@ -62,6 +66,21 @@ def runtime_boot_rows() -> list[tuple[str, int, int]]:
     return rows
 
 
+def guide_rows() -> list[tuple[str, int, int]]:
+    rows: list[tuple[str, int, int]] = []
+    for name in wire.GUIDE_ASSETS:
+        path = DIST / name
+        if not path.is_file():
+            raise SystemExit(f"缺少 {name}：先跑 `pixi run build:site`")
+        if not wire.br_path(path).is_file():
+            raise SystemExit(f"缺少预压缩产物 {name}.br：先跑 `pixi run build:br`")
+        rows.append((name, path.stat().st_size, wire.wire_size(path)))
+    guide_font = DIST / wire.GUIDE_FONT
+    if guide_font.is_file():
+        rows.append((wire.GUIDE_FONT, guide_font.stat().st_size, guide_font.stat().st_size))
+    return rows
+
+
 def editor_boot_rows() -> list[tuple[str, int, int]]:
     rows = runtime_boot_rows()
     missing = [name for name in wire.EDITOR_ASSETS if not (DIST / name).is_file()]
@@ -80,7 +99,9 @@ def main() -> int:
     problems: list[str] = []
 
     first_screen = list(wire.FIRST_SCREEN) + [
-        f"{wire.FONT_DIR}/{path.name}" for path in sorted((DIST / wire.FONT_DIR).glob(wire.FONT_GLOB))
+        f"{wire.FONT_DIR}/{path.name}"
+        for path in sorted((DIST / wire.FONT_DIR).glob(wire.FONT_GLOB))
+        if f"{wire.FONT_DIR}/{path.name}" != wire.GUIDE_FONT
     ]
     missing = [name for name in first_screen if not (DIST / name).is_file()]
     if missing:
@@ -113,6 +134,16 @@ def main() -> int:
         f"预算 {BUDGET / 1024:.0f} KB（{BUDGET} B）· "
         f"实测 {total_wire} B · {'通过' if total_wire <= BUDGET else '超出'}"
     )
+
+    print()
+    print("guide 页（独立入口；共用 app.css 与字体，不计入 / 首屏）")
+    guide = guide_rows()
+    guide_raw = sum(raw for _, raw, _ in guide)
+    guide_wire = sum(wire_bytes for _, _, wire_bytes in guide)
+    print(f"{'资源':<40}{'原始':>11}{'线上':>11}")
+    for name, raw, wire_bytes in guide:
+        print(f"{name:<40}{raw / 1024:>10.1f}K{wire_bytes / 1024:>10.1f}K")
+    print(f"{'合计':<40}{guide_raw / 1024:>10.1f}K{guide_wire / 1024:>10.1f}K")
 
     print()
     print("编辑器 boot（Pyodide 核心 + lock + gg4py.tar + CodeMirror + worker）")

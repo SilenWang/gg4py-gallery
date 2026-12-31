@@ -319,15 +319,48 @@ test.describe("图库", () => {
     await expect(page.locator("#q")).toHaveValue("");
   });
 
-  test("右上角没有「开始使用」入口", async ({ page }) => {
+  test("两页导航：四项链接 + 开始使用 CTA，首页不再有 idea / install 段", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openGallery(page);
 
-    await expect(page.locator(".app-cta")).toHaveCount(0);
-    await expect(page.locator(".app-bar")).not.toContainText("开始使用");
+    await expect(page.locator("body")).toHaveAttribute("data-page", "gallery");
+    const nav = page.locator(".app-nav");
+    await expect(nav.locator("a")).toHaveCount(4);
+    await expect(nav.locator("a").nth(0)).toHaveAttribute("href", "index.html#gallery");
+    await expect(nav.locator("a").nth(0)).toHaveAttribute("aria-current", "page");
+    await expect(nav.locator("a").nth(0)).toHaveText("图库");
+    await expect(nav.locator("a").nth(1)).toHaveAttribute("href", "guide.html#idea");
+    await expect(nav.locator("a").nth(2)).toHaveAttribute("href", "guide.html#install");
+    await expect(nav.locator("a").nth(3)).toHaveAttribute("href", "guide.html#mcp");
+
+    const cta = page.locator(".app-bar .app-cta");
+    await expect(cta).toHaveCount(1);
+    await expect(cta).toHaveAttribute("href", "guide.html#install");
+    await expect(cta).toHaveText("开始使用");
+
+    // 首页只剩图库：idea / install 整节与 hero 安装块、按钮组都移走了。
+    await expect(page.locator("#idea")).toHaveCount(0);
+    await expect(page.locator("section#install")).toHaveCount(0);
+    await expect(page.locator(".hero .install")).toHaveCount(0);
+    await expect(page.locator(".hero-actions")).toHaveCount(0);
+    await expect(page.locator("a[href='#idea'], a[href='#install']")).toHaveCount(0);
+
+    const foot = page.locator(".foot-nav a");
+    await expect(foot).toHaveCount(5);
+    await expect(foot.nth(0)).toHaveAttribute("href", "index.html#gallery");
+    await expect(foot.nth(1)).toHaveAttribute("href", "guide.html#idea");
+    await expect(foot.nth(2)).toHaveAttribute("href", "guide.html#install");
+    await expect(foot.nth(3)).toHaveAttribute("href", "guide.html#mcp");
+    await expect(foot.nth(4)).toHaveAttribute("href", "https://github.com/SilenWang/gg4py");
+
+    // 语言切换同步顶栏与 CTA（共享 i18n 字典）。
     await page.locator("#lang-select").selectOption("en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator(".app-bar")).not.toContainText("Get started");
+    await expect(cta).toHaveText("Get started");
+    await expect(nav.locator("a").nth(1)).toHaveText("Design");
+    await expect(nav.locator("a").nth(2)).toHaveText("Install");
   });
 
   test("「运行」入口只在编辑态出现", async ({ page }) => {
@@ -569,6 +602,340 @@ test.describe("图库", () => {
     await page.keyboard.insertText("   ");
     await page.locator("#d-save").click();
     await expect(page.locator("#d-code-status")).toHaveText(/不能为空|empty/i);
+  });
+});
+
+
+async function openGuide(page: Page, query = ""): Promise<void> {
+  await page.goto(`/guide.html${query}`, { waitUntil: "networkidle" });
+  await expect(page.locator("#guide-title")).toBeVisible();
+}
+
+test.describe("guide 页（SIL-1460）", () => {
+  const TOOL_NAMES = [
+    "get_started",
+    "get_syntax_guide",
+    "list_families",
+    "search_cases",
+    "get_case",
+    "get_drawing_guide",
+  ];
+
+  test("三节内容齐全，加载不请求图库数据 / Pyodide / worker", async ({ page }) => {
+    const paths: string[] = [];
+    page.on("request", (request) => paths.push(new URL(request.url()).pathname));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGuide(page);
+
+    await expect(page.locator("body")).toHaveAttribute("data-page", "guide");
+    await expect(page.locator(".app-nav a[aria-current='page']")).toHaveText("设计理念");
+    await expect(page.locator(".app-nav a[aria-current='page']")).toHaveAttribute("href", "#idea");
+    await expect(page.locator(".app-cta")).toHaveAttribute("href", "#install");
+
+    // hero + TOC 三项
+    await expect(page.locator(".guide-badge")).toHaveCount(3);
+    await expect(page.locator(".toc-item")).toHaveCount(3);
+    await expect(page.locator('[data-section-link="idea"]')).toContainText("设计理念");
+    await expect(page.locator('[data-section-link="install"]')).toContainText("安装");
+    await expect(page.locator('[data-section-link="mcp"]')).toContainText("MCP 服务");
+
+    // 设计理念：4 条原则（第 4 条为本轮新增）+ 第一张图代码与复制。
+    await expect(page.locator("#idea .principles > li")).toHaveCount(4);
+    await expect(page.locator("#idea")).toContainText("逐像素对齐上游");
+    await expect(page.locator("#idea")).toContainText("from gg4py import");
+    await expect(page.locator("#first-plot-code")).toContainText("to_column_table");
+    await expect(page.locator('[data-copy-target="first-plot-code"]')).toBeVisible();
+
+    // 3 个安装页签 + 右侧环境要求 / 自检。
+    await expect(page.locator("#install .seg-tab")).toHaveCount(3);
+    await expect(page.locator("#install-panel-pip")).toBeVisible();
+    await expect(page.locator("#install-panel-pip")).toContainText("pip install 'gg4py[render]'");
+    await expect(page.locator("#install-panel-pip .extra-row")).toHaveCount(4);
+    await expect(page.locator(".install-side .req-list li")).toHaveCount(4);
+    await expect(page.locator(".install-side")).toContainText(
+      'python -c "import gg4py; print(gg4py.__version__)"',
+    );
+
+    // MCP：端点 + 3 页签 + 只读边界。
+    await expect(page.locator(".endpoint-url")).toHaveText("https://gg4py.link/mcp");
+    await expect(page.locator("#mcp .seg-tab")).toHaveCount(3);
+    await expect(page.locator("#mcp-panel-claude")).toBeVisible();
+    await expect(page.locator(".mcp-side")).toContainText("只读边界");
+    await expect(page.locator(".mcp-side .flow-list li")).toHaveCount(4);
+
+    // 不加载图库数据、首页 bundle、编辑器 / worker / Pyodide，也不走 Google Fonts。
+    expect(paths).toContain("/assets/guide.js");
+    expect(paths).toContain("/assets/app.css");
+    expect(paths).not.toContain("/data/gallery.json");
+    expect(paths).not.toContain("/assets/app.js");
+    expect(paths.some((path) => /\/assets\/(editor|worker)\.js$/.test(path))).toBe(false);
+    expect(paths.some((path) => /pyodide|runtime\//.test(path))).toBe(false);
+    expect(paths.some((path) => /fonts\.googleapis\.com|fonts\.gstatic\.com/.test(path))).toBe(false);
+
+    const html = await page.content();
+    expect(html).not.toContain("data-od-id");
+    expect(html).not.toContain("fonts.googleapis.com");
+  });
+
+  test("标题与 description 按页面切换，中英文同步刷新", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGuide(page);
+
+    await expect(page).toHaveTitle("gg4py 指南 — 设计理念、安装与 MCP");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /pip \/ pixi 安装/,
+    );
+    await expect(page.locator('[data-section-link="install"] .toc-desc')).toHaveText(
+      "pip 作为库，pixi / conda 频道安装",
+    );
+
+    await page.locator("#lang-select").selectOption("en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle("gg4py guide — design notes, install and MCP");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /pip and pixi install/,
+    );
+    await expect(page.locator('[data-section-link="install"] .toc-desc')).toHaveText(
+      "pip as a library, pixi and conda channels",
+    );
+    await expect(page.locator("#install-tab-pip")).toHaveText("pip · library");
+    await expect(page.locator("#mcp .tool-name").first()).toHaveText("get_started");
+
+    // 共享 gg4py.locale：回到图库页仍是英文，且图库标题没有被 guide 的 meta 污染。
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle("gg4py Gallery — samples for the grammar of graphics");
+    await page.goto("/guide.html?lang=zh", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page).toHaveTitle("gg4py 指南 — 设计理念、安装与 MCP");
+  });
+
+  test("页签：点击与方向键 / Home / End，两个 tab 组互不影响", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGuide(page);
+
+    await expect(page.locator("#install-tab-pip")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#install-tab-pip")).toHaveAttribute("tabindex", "0");
+    await expect(page.locator("#install-tab-pixi")).toHaveAttribute("tabindex", "-1");
+    await expect(page.locator("#install-panel-pixi")).toBeHidden();
+
+    // 点击 pixi：面板切换，MCP 组保持 claude。
+    await page.locator("#install-tab-pixi").click();
+    await expect(page.locator("#install-tab-pixi")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#install-panel-pip")).toBeHidden();
+    await expect(page.locator("#install-panel-pixi")).toBeVisible();
+    await expect(page.locator("#install-panel-pixi")).toContainText(
+      "pixi global install --channel https://prefix.dev/sylens gg4py",
+    );
+    await expect(page.locator("#mcp-tab-claude")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#mcp-panel-claude")).toBeVisible();
+
+    // 键盘：聚焦当前 tab，ArrowRight/ArrowLeft/Home/End 循环并在 tab 间移动焦点。
+    await page.locator("#install-tab-pixi").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#install-tab-conda")).toBeFocused();
+    await expect(page.locator("#install-tab-conda")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#install-panel-conda")).toBeVisible();
+    await expect(page.locator("#install-panel-pixi")).toBeHidden();
+    await expect(page.locator("#install-panel-conda")).toContainText(
+      "conda create -n gg4py -c https://prefix.dev/sylens -c conda-forge gg4py",
+    );
+
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#install-tab-pip")).toBeFocused();
+    await expect(page.locator("#install-panel-pip")).toBeVisible();
+    await page.keyboard.press("End");
+    await expect(page.locator("#install-tab-conda")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Home");
+    await expect(page.locator("#install-tab-pip")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator("#install-tab-conda")).toHaveAttribute("aria-selected", "true");
+
+    // MCP 组：点击 / 键盘切换，install 组保持 conda。
+    await page.locator("#mcp-tab-json").click();
+    await expect(page.locator("#mcp-tab-json")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#mcp-panel-json")).toBeVisible();
+    await expect(page.locator("#mcp-panel-claude")).toBeHidden();
+    await expect(page.locator("#install-tab-conda")).toHaveAttribute("aria-selected", "true");
+    await page.locator("#mcp-tab-json").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator("#mcp-tab-claude")).toBeFocused();
+    await expect(page.locator("#mcp-panel-claude")).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator("#mcp-tab-curl")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#mcp-panel-curl")).toBeVisible();
+  });
+
+  test("复制：data-copy / data-copy-target 保留原始格式，失败有提示", async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = window as unknown as { __copied?: string; __failCopy?: boolean };
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            if (state.__failCopy) throw new Error("denied");
+            state.__copied = text;
+          },
+        },
+      });
+      const originalExec = document.execCommand.bind(document);
+      document.execCommand = ((command: string, ...rest: unknown[]) => {
+        if (state.__failCopy && command === "copy") return false;
+        return originalExec(command, ...(rest as []));
+      }) as typeof document.execCommand;
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGuide(page);
+
+    const pipCopy = page.locator('[data-copy="pip install \'gg4py[render]\'"]');
+    await pipCopy.click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __copied?: string }).__copied))
+      .toBe("pip install 'gg4py[render]'");
+    await expect(pipCopy).toHaveClass(/is-done/);
+    await expect(pipCopy.locator("span")).toHaveText("命令已复制");
+    await expect(page.locator("#snackbar")).toHaveClass(/is-visible/);
+    await expect(page.locator("#snackbar")).toHaveText("安装命令已复制到剪贴板");
+    await expect(pipCopy.locator("span")).toHaveText("复制", { timeout: 2600 });
+    await expect(pipCopy).not.toHaveClass(/is-done/);
+
+    // data-copy-target 读 textContent，JSON 的换行与缩进逐字一致。
+    await page.locator("#mcp-tab-json").click();
+    const jsonText = await page.locator("#mcp-json").textContent();
+    await page.locator('[data-copy-target="mcp-json"]').click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __copied?: string }).__copied))
+      .toBe(jsonText);
+    expect(jsonText).toContain('\n  "mcpServers": {');
+
+    await page.locator("#mcp-tab-curl").click();
+    const curlText = await page.locator("#mcp-curl").textContent();
+    await page.locator('[data-copy-target="mcp-curl"]').click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __copied?: string }).__copied))
+      .toBe(curlText);
+    expect(curlText).toContain("MCP-Protocol-Version: 2026-07-28");
+
+    // 失败：走 fallback 仍失败时提示 copy.failMsg，不切「已复制」。
+    await page.evaluate(() => {
+      (window as unknown as { __failCopy?: boolean }).__failCopy = true;
+    });
+    const checkCopy = page.locator('[data-copy^="python -c"]');
+    await checkCopy.click();
+    await expect(page.locator("#snackbar")).toHaveText("复制失败，请手动选择文本。");
+    await expect(checkCopy).not.toHaveClass(/is-done/);
+  });
+
+  test("MCP：6 个工具名逐字一致，协议 / 发现入口与文档和后端一致", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGuide(page);
+
+    await expect(page.locator("#mcp .tool-name")).toHaveText(TOOL_NAMES);
+    await expect(page.locator("#mcp")).toContainText("2026-07-28");
+    await expect(page.locator("#mcp")).toContainText("server/discover");
+    await expect(page.locator("#mcp")).toContainText("405");
+    await page.locator("#mcp-tab-curl").click();
+    const curl = await page.locator("#mcp-curl").textContent();
+    expect(curl).toContain("https://gg4py.link/mcp");
+    expect(curl).toContain("MCP-Protocol-Version: 2026-07-28");
+    expect(curl).toContain('"method":"server/discover"');
+
+    const docs = readFileSync(new URL("../docs/mcp.md", import.meta.url), "utf8");
+    const backend = readFileSync(new URL("../functions/mcp.ts", import.meta.url), "utf8");
+    for (const name of TOOL_NAMES) {
+      expect(docs, `docs/mcp.md 缺少 ${name}`).toContain(name);
+      expect(backend, `functions/mcp.ts 缺少 ${name}`).toContain(name);
+    }
+    expect(docs).toContain("2026-07-28");
+    expect(backend).toContain("2026-07-28");
+  });
+
+  test("目录滚动高亮：切 .is-active 与 aria-current", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openGuide(page);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      document.documentElement.style.setProperty("scroll-behavior", "auto", "important");
+    });
+
+    await page.evaluate(() => document.getElementById("mcp")?.scrollIntoView({ block: "start" }));
+    await expect(page.locator('[data-section-link="mcp"]')).toHaveClass(/is-active/);
+    await expect(page.locator('[data-section-link="mcp"]')).toHaveAttribute("aria-current", "true");
+    await expect(page.locator('[data-section-link="install"]')).not.toHaveClass(/is-active/);
+    await expect(page.locator('[data-section-link="install"]')).not.toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    await page.evaluate(() => document.getElementById("install")?.scrollIntoView({ block: "start" }));
+    await expect(page.locator('[data-section-link="install"]')).toHaveClass(/is-active/);
+    await expect(page.locator('[data-section-link="install"]')).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(page.locator('[data-section-link="mcp"]')).not.toHaveClass(/is-active/);
+  });
+
+  for (const viewport of VIEWPORTS) {
+    test(`${viewport.name}: guide 无横向滚动`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await openGuide(page);
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      // 每组页签都切一遍，长命令 / JSON / curl 都不撑破页面。
+      await page.locator("#install-tab-conda").click();
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      await page.locator("#mcp-tab-json").click();
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      await page.locator("#mcp-tab-curl").click();
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  for (const viewport of [
+    { name: "360", width: 360, height: 800 },
+    { name: "390", width: 390, height: 844 },
+    { name: "1024", width: 1024, height: 768 },
+    { name: "1440", width: 1440, height: 900 },
+  ] as const) {
+    test(`${viewport.name}: guide ?lang=en 无横向滚动、title 为英文`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await openGuide(page, "?lang=en");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page).toHaveTitle("gg4py guide — design notes, install and MCP");
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("移动端（390）：nav 隐藏但 TOC 可跳转，触控目标 ≥ 44px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openGuide(page);
+    await expect(page.locator(".app-nav")).toBeHidden();
+    await expect(page.locator(".toc-card")).toBeVisible();
+
+    const small = await page.evaluate(() => {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(".seg-tab, .cmd-copy, .toc-item, .app-cta"),
+      );
+      return nodes
+        .filter((node) => {
+          const rect = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          return rect.width > 0 && rect.height > 0 && style.visibility !== "hidden";
+        })
+        .map((node) => ({
+          label: node.textContent?.trim().slice(0, 30),
+          height: node.getBoundingClientRect().height,
+        }))
+        .filter((item) => item.height < 44);
+    });
+    expect(small).toEqual([]);
+
+    await page.locator('[data-section-link="mcp"]').click();
+    await expect(page).toHaveURL(/#mcp$/);
+    await expect(page.locator("#mcp-title")).toBeVisible();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
 

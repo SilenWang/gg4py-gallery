@@ -12,7 +12,7 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 | 渲染 | IR → DOM SVG（TypeScript，零 wasm） | `viewer:cases` 532/532 通过，无 CanvasKit 的 9.6 MB 代价 |
 | 代码执行 | Pyodide 314 + `ggcore.script.run_script` | 与 CPython 逐字节一致（532/532，4,746,134 B） |
 | 编辑器 | CodeMirror 6（单文件 bundle） | gg4py `editor:build` 已有产线，gzip 151 KB |
-| 页面框架 | 原型的 HTML/CSS/信息架构，**不引入前端框架** | 原型是单页 vanilla 实现，保持像素契约的成本最低 |
+| 页面框架 | 原型的 HTML/CSS/信息架构，**不引入前端框架** | 原型是 vanilla 双页实现（图库 + 指南），保持像素契约的成本最低 |
 | 内核依赖 | 钉住 gg4py 的 release tag（发布前可临时钉 40 位 commit），构建期同步 | 内核无需改动；钉版本可复现，避免两套几何 |
 | 部署 | 任意静态托管（首选 Cloudflare Pages） | `dist/` 即产物，不绑定平台；public 仓库免授权直连 |
 
@@ -58,8 +58,8 @@ v1 · 2026-12-02 · 依据 [SIL-908](https://multica.ai) 的可行性评估与�
 ### 4.1 保留（视觉契约）
 
 - `:root` 设计 token：颜色、字号、间距、圆角、阴影、motion。
-- app bar / hero / 安装命令 / featured 卡 / 图库网格 / 分类 chips / 搜索 / 空状态 /
-  idea 区 / footer。
+- app bar / hero / featured 卡 / 图库网格 / 标签 chips / 搜索 / 空状态 / footer；
+  guide 页的 idea 原则区 / 安装页签 / MCP 服务区（SIL-1460 起从首页迁出）。
 - `<dialog class="detail">` 的布局：左图右码、legend、insight、meta、上一个/下一个。
 - i18n 结构（`data-i18n` / `data-i18n-html` / `data-i18n-aria`，zh + en）。
 - 响应式断点：1024 / 720 / 400，`prefers-reduced-motion`。
@@ -127,11 +127,13 @@ gg4py-gallery/
 │  ├─ build/                  # 构建期 Python：case 发现、gallery.json、字体子集
 │  └─ site/                   # 站点源码（TS）
 │     ├─ main.ts              # 图库、筛选、搜索、详情、i18n 接线
+│     ├─ guide.ts             # guide 页：页签、复制、TOC 高亮、app bar
 │     ├─ render/              # IR → DOM SVG
 │     ├─ editor/              # CodeMirror + worker 协议 + 状态机
 │     └─ style/               # 原型 CSS 拆分 + token
 ├─ web/
-│  ├─ index.html              # 原型 index.html 改写
+│  ├─ index.html              # 原型 index.html 改写（图库页）
+│  ├─ guide.html              # 指南页（设计理念 / 安装 / MCP）
 │  └─ worker.js               # Pyodide worker（从 gg4py web/runtime 移植）
 ├─ tests/                     # Playwright + 对拍
 └─ dist/                      # 构建产物（gitignored）
@@ -278,7 +280,7 @@ renderScene(host: HTMLElement, ir: Uint8Array, opts?: {
 | warm 重跑 | ≤ 200 ms | `test:editor` |
 | 4G（9 Mbps/170 ms）首次运行 | ≤ 25 s（记录，不作硬门禁） | 手动 |
 | DOM SVG 对拍 | 0 fail，最大图差 ≤ 5% | `parity` |
-| 单页 DOM 元素 | 卡片只渲染可见行，不逐点建元素 | `test:site` |
+| 图库页 DOM 元素 | 卡片只渲染可见行，不逐点建元素 | `test:site` |
 
 ## 12. 验收门禁
 

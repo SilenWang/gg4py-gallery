@@ -4,10 +4,10 @@
  * stage 3 才在 `src/site/editor/` 里单独打一个 bundle。
  */
 
-import { Detail, copyText, snackbar } from "./detail";
+import { Detail } from "./detail";
 import { installWasmBridge } from "./editor/bridge";
 import { Gallery, type GalleryElements } from "./gallery";
-import { initI18n, onLocaleChange, t } from "./i18n";
+import { initI18n, onLocaleChange } from "./i18n";
 import { decodeNos } from "./nos";
 import { renderToMarkup } from "./render";
 import type { GalleryData } from "./types";
@@ -105,25 +105,6 @@ function bindSearch(gallery: Gallery): void {
   sync();
 }
 
-function bindInstallCopy(): void {
-  const button = required<HTMLButtonElement>("copy-install");
-  const code = required<HTMLElement>("install-code");
-  button.addEventListener("click", async () => {
-    const ok = await copyText(code.textContent?.trim() ?? "");
-    if (ok) {
-      button.textContent = t("copy.done");
-      button.classList.add("is-done");
-      window.setTimeout(() => {
-        button.textContent = t("copy.install");
-        button.classList.remove("is-done");
-      }, 1700);
-      snackbar(t("copy.installDone"));
-    } else {
-      snackbar(t("copy.failMsg"));
-    }
-  });
-}
-
 function bindShortcutFocus(): void {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -142,7 +123,6 @@ async function main(): Promise<void> {
   installWasmBridge();
   bindAppBar();
   bindShortcutFocus();
-  bindInstallCopy();
 
   // 只读调试入口（与内核查看器的 `window.ggViewer` 同一用途）：对拍脚本
   // （`tests/parity.py`）通过它把同一份 IR 渲染成独立 SVG，测的就是页面上

@@ -5,6 +5,7 @@
  * （技术方案 §8 的缩略图口径）；渲染失败时回退缩略图并给出原因。
  */
 
+import { copyText, snackbar } from "./clipboard";
 import { EditorPanel } from "./editor/panel";
 import type { RunSuccess } from "./editor/runtime";
 import { highlight } from "./highlight";
@@ -841,45 +842,4 @@ function plotScale(): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--plot-scale");
   const value = Number.parseFloat(raw);
   return Number.isFinite(value) && value > 0 ? value : 1;
-}
-
-export async function copyText(text: string): Promise<boolean> {
-  if (navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return legacyCopy(text);
-    }
-  }
-  return legacyCopy(text);
-}
-
-function legacyCopy(text: string): boolean {
-  try {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.top = "-1000px";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(area);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
-let snackbarTimer: number | null = null;
-
-export function snackbar(message: string): void {
-  const node = document.getElementById("snackbar");
-  if (!node) return;
-  node.textContent = message;
-  node.classList.add("is-visible");
-  if (snackbarTimer) window.clearTimeout(snackbarTimer);
-  snackbarTimer = window.setTimeout(() => node.classList.remove("is-visible"), 2400);
 }

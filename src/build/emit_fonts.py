@@ -19,7 +19,7 @@
    - `dist/data/code/*.py` 的编辑器源码（图里的中文标签就写在代码里）；
    - `dist/data/ir/*.cbor` 解码后的全部字符串（图表实际要画的文本）；
    - `dist/data/thumb/*.svg` 的文本节点（缩略图是构建期原样复制的参考图）；
-   - `web/index.html` 与 `src/site/i18n.ts`（UI 文案，zh + en）；
+   - `web/index.html`、`web/guide.html`、`src/site/i18n.ts` 与 `src/site/guide-text.ts`（UI 文案，zh + en）；
    - `src/build/family_labels.py` / `title_heads.py`（筛选 chips 与英文标题词表）。
 
    子集与 `@font-face` 的 `unicode-range` 由同一份码点表生成；构建期断言
@@ -42,6 +42,8 @@ DIST = ROOT / "dist"
 TARGET = ROOT / "src" / "site" / "render" / "fonts.generated.ts"
 CSS_TARGET = ROOT / "src" / "site" / "style" / "cjk.generated.css"
 FONT_OUT = ROOT / ".cache" / "fonts" / "noto-sans-cjk-sc-subset.woff2"
+#: guide 页独有的十来个字单独一份极小子集，首页不下载（SIL-1460）。
+GUIDE_FONT_OUT = ROOT / ".cache" / "fonts" / "noto-sans-cjk-sc-guide.woff2"
 MANIFEST = ROOT / ".cache" / "fonts" / "manifest.json"
 
 #: 子集来源字体：内核登记的 CJK 主字面（rules.json → NotoSansCJKsc-VF.ttf）。
@@ -164,8 +166,18 @@ def _file_strings(*relative: str) -> set[str]:
     return chars
 
 
-def collect_glyphs() -> set[str]:
-    """UI 文案 + 全部 case 文本（元数据、代码、IR、缩略图）的字符集合。"""
+def _printable(chars: set[str]) -> set[str]:
+    # 控制字符不进 cmap，也不该进 unicode-range。
+    return {ch for ch in chars if ch.isprintable() or ch == " "}
+
+
+def base_glyphs() -> set[str]:
+    """图库首屏与编辑器要用的字符：全部 case 文本 + 公共 UI 文案。
+
+    不含 `web/guide.html` / `guide-text.ts`：guide 页独有的字形放进
+    `GUIDE_FONT_OUT` 的第二份子集，浏览器只在 `/guide.html` 用到时才下载，
+    不污染 `/` 的首屏预算（SIL-1460）。
+    """
     chars = _gallery_strings() | _code_strings() | _ir_strings() | _thumb_strings()
     chars |= _file_strings(
         "web/index.html",
@@ -173,8 +185,17 @@ def collect_glyphs() -> set[str]:
         "src/build/family_labels.py",
         "src/build/title_heads.py",
     )
-    # 控制字符不进 cmap，也不该进 unicode-range。
-    return {ch for ch in chars if ch.isprintable() or ch == " "}
+    return _printable(chars)
+
+
+def guide_glyphs() -> set[str]:
+    """guide 页新增的字形（与 base 的差集才是第二份子集的正文）。"""
+    return _printable(_file_strings("web/guide.html", "src/site/guide-text.ts"))
+
+
+def collect_glyphs() -> set[str]:
+    """UI 文案 + 全部 case 文本（元数据、代码、IR、缩略图）的字符集合。"""
+    return base_glyphs() | guide_glyphs()
 
 
 #: 需要本子集兜底的码点：CJK 统一表意文字、CJK 标点、兼容表意、竖排/兼容形式、
@@ -208,7 +229,7 @@ def unicode_ranges(codepoints: list[int]) -> str:
     return ", ".join(parts)
 
 
-def build_subset(chars: set[str]) -> int:
+def build_subset(chars: set[str], out: Path) -> tuple[int, set[int]] | None:
     from fontTools import subset
     from fontTools.ttLib import TTFont
 
@@ -228,14 +249,14 @@ def build_subset(chars: set[str]) -> int:
     options.name_IDs = ["*"]
     options.notdef_outline = True
 
-    FONT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     font = subset.load_font(str(source), options)
     subsetter = subset.Subsetter(options=options)
     subsetter.populate(text=text)
     subsetter.subset(font)
-    subset.save_font(font, str(FONT_OUT), options)
+    subset.save_font(font, str(out), options)
 
-    subset_font = TTFont(str(FONT_OUT))
+    subset_font = TTFont(str(out))
     covered = {int(code) for code in subset_font.getBestCmap()}
     missing = sorted({ch for ch in chars if ord(ch) not in covered})
     # 非 CJK 的缺字（emoji 等）交给 DejaVu Sans / Noto Color Emoji 兜底；CJK 缺字
@@ -246,46 +267,83 @@ def build_subset(chars: set[str]) -> int:
             f"子集缺 CJK 字（{len(hard_missing)}）：{''.join(hard_missing)}",
             file=sys.stderr,
         )
-        return 1
+        return None
     if missing:
         print(
             f"fonts: {len(missing)} 个非 CJK 字符不在子集里，按受管回退栈处理："
             + "".join(missing)
         )
-
-    ranges = unicode_ranges(sorted(covered))
-    CSS_TARGET.write_text(
-        "\n".join(
-            [
-                "/* 由 src/build/emit_fonts.py 生成；不要手改。",
-                f"   {FAMILY} 子集：只声明 {len(covered)} 个码点，浏览器不会为未用到的字付费。",
-                "   图内文本（render.ts 的 font-family）与三条 UI 栈共用这一份字节。 */",
-                "@font-face {",
-                f'  font-family: "{FAMILY}";',
-                "  font-style: normal;",
-                "  font-weight: 100 900;",
-                "  font-display: swap;",
-                '  src: url("fonts/noto-sans-cjk-sc-subset.woff2") format("woff2");',
-                f"  unicode-range: {ranges};",
-                "}",
-                "",
-            ]
-        ),
-        encoding="utf-8",
+    size = out.stat().st_size
+    print(
+        f"cjk: {len(chars)} 字符 → {len(covered)} 码点 · {size / 1024:.1f} KB "
+        f"（预算 {BUDGET / 1024:.0f} KB，源 {source.stat().st_size / 1e6:.1f} MB）"
     )
+    if size > BUDGET:
+        print(f"子集 {out.name} {size} B 超出预算 {BUDGET} B", file=sys.stderr)
+        return None
+    return size, covered
 
-    size = FONT_OUT.stat().st_size
+
+def _font_face(name: str, covered: set[int]) -> list[str]:
+    return [
+        "@font-face {",
+        f'  font-family: "{FAMILY}";',
+        "  font-style: normal;",
+        "  font-weight: 100 900;",
+        "  font-display: swap;",
+        f'  src: url("fonts/{name}") format("woff2");',
+        f"  unicode-range: {unicode_ranges(sorted(covered))};",
+        "}",
+    ]
+
+
+def main() -> int:
+    status = kernel_font_constants()
+    if status != 0:
+        return status
+
+    base = base_glyphs()
+    extra = guide_glyphs() - base
+    base_result = build_subset(base, FONT_OUT)
+    if base_result is None:
+        return 1
+    base_bytes, base_covered = base_result
+    extra_result = build_subset(extra, GUIDE_FONT_OUT) if extra else None
+    if extra and extra_result is None:
+        return 1
+    extra_bytes, extra_covered = extra_result if extra_result else (0, set())
+
+    lines = [
+        "/* 由 src/build/emit_fonts.py 生成；不要手改。",
+        f"   {FAMILY} 子集：首页 {len(base_covered)} 个码点，guide 页额外 {len(extra_covered)} 个。",
+        "   图内文本（render.ts 的 font-family）与三条 UI 栈共用这一份字族。 */",
+        *_font_face(FONT_OUT.name, base_covered),
+    ]
+    if extra_covered:
+        lines += _font_face(GUIDE_FONT_OUT.name, extra_covered)
+    lines.append("")
+    CSS_TARGET.write_text("\n".join(lines), encoding="utf-8")
+
+    _ensure_kernel()
+    from ggcore.metrics.catalog import FontCatalog  # noqa: E402
+
+    source_bytes = FontCatalog().path(SOURCE_FILENAME).stat().st_size
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(
         json.dumps(
             {
                 "family": FAMILY,
                 "source": SOURCE_FILENAME,
-                "source_bytes": source.stat().st_size,
+                "source_bytes": source_bytes,
                 "file": FONT_OUT.name,
-                "bytes": size,
-                "glyphs": len(covered),
+                "bytes": base_bytes,
+                "glyphs": len(base_covered),
                 "budget": BUDGET,
+                "guide": {
+                    "file": GUIDE_FONT_OUT.name,
+                    "bytes": extra_bytes,
+                    "glyphs": len(extra_covered),
+                },
             },
             ensure_ascii=False,
             indent=2,
@@ -293,21 +351,7 @@ def build_subset(chars: set[str]) -> int:
         + "\n",
         encoding="utf-8",
     )
-    print(
-        f"cjk: {len(chars)} 字符 → {len(covered)} 码点 · {size / 1024:.1f} KB "
-        f"（预算 {BUDGET / 1024:.0f} KB，源 {source.stat().st_size / 1e6:.1f} MB）"
-    )
-    if size > BUDGET:
-        print(f"子集 {size} B 超出预算 {BUDGET} B", file=sys.stderr)
-        return 1
     return 0
-
-
-def main() -> int:
-    status = kernel_font_constants()
-    if status != 0:
-        return status
-    return build_subset(collect_glyphs())
 
 
 if __name__ == "__main__":

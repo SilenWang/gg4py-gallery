@@ -63,12 +63,14 @@ geoms / needs / codePath / ir / thumb / size / ci`。代码不内联，是因为
 1. 从钉住内核的 `ggcore.metrics.rules` 生成 `src/site/render/fonts.generated.ts`
    （字族名与回退顺序必须与内核度量逐字相同；产物不入库）。
 2. 从全部 case 文本与 UI 文案收集字形，把 36,144,788 B 的 `NotoSansCJKsc-VF.ttf`
-   子集化成 `src/site/style/cjk.generated.css` + woff2。
+   子集化成 `src/site/style/cjk.generated.css` + woff2。guide 页独有字形另出一份
+   极小的 `noto-sans-cjk-sc-guide.woff2`（同字族、独立 `unicode-range`），只在
+   `/guide.html` 用到时下载，不计入 `/` 的首屏预算（SIL-1460）。
 
 字形来源少一处就会出现豆腐块：`gallery.json` 的字符串、`data/ir/*.cbor` 解码后的
-text 串、缩略图 `data/thumb/*.svg` 的文本节点，以及 `web/index.html`、`i18n.ts`、
-`family_labels.py`、`title_heads.py` 里的 UI 文案。构建期断言每个 CJK 字符都在子集
-cmap 里，缺一个就失败并列出来。
+text 串、缩略图 `data/thumb/*.svg` 的文本节点，以及 `web/index.html`、`web/guide.html`、`i18n.ts`、
+`guide-text.ts`、`family_labels.py`、`title_heads.py` 里的 UI 文案。构建期断言每个 CJK 字符都在
+对应子集 cmap 里，缺一个就失败并列出来。
 
 ## build:site
 
@@ -77,7 +79,7 @@ esbuild 打两个入口：
 - `dist/assets/app.js`：图库 bundle（含 worker 客户端，不含 CodeMirror / Pyodide）；
 - `dist/assets/editor.js`：CodeMirror 6，只在点「编辑」时按需 `import()`。
 
-同时复制 `index.html`、`worker.js`、`_headers` 与自托管字体，并生成 `app.css`。
+同时复制 `index.html`、`guide.html`、`worker.js`、`_headers` 与自托管字体，并生成 `app.css` / `guide.js`。
 
 打包完再算一次资产摘要：`index.html` 里每个 `assets/*` 引用写成
 `assets/app.js?v=<摘要>`，`app.css` 里的字体 URL 和 bundle 内按需加载的
@@ -125,7 +127,7 @@ manifest 同条数同顺序且每条有非空 `content` 正文。
 给站点壳层资源写 `.br` 预压缩副本：
 
 ```
-index.html · assets/app.js · assets/app.css · assets/editor.js · assets/worker.js · data/gallery.json
+index.html · guide.html · assets/app.js · assets/guide.js · assets/app.css · assets/editor.js · assets/worker.js · data/gallery.json
 ```
 
 不压缩 `data/ir/*`、`data/thumb/*`（懒加载，交给托管方的动态压缩更省事）。运行时资产

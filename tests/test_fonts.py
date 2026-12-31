@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "src" / "build"))
 import emit_fonts  # noqa: E402
 
 FONT = ROOT / ".cache" / "fonts" / "noto-sans-cjk-sc-subset.woff2"
+FONT_GUIDE = ROOT / ".cache" / "fonts" / "noto-sans-cjk-sc-guide.woff2"
 CSS = ROOT / "src" / "site" / "style" / "cjk.generated.css"
 GENERATED_TS = ROOT / "src" / "site" / "render" / "fonts.generated.ts"
 
@@ -37,27 +38,33 @@ def _skip_without_build() -> None:
 def _cmap() -> set[int]:
     from fontTools.ttLib import TTFont
 
-    return {int(code) for code in TTFont(str(FONT)).getBestCmap()}
+    covered = {int(code) for code in TTFont(str(FONT)).getBestCmap()}
+    if FONT_GUIDE.is_file():
+        covered |= {int(code) for code in TTFont(str(FONT_GUIDE)).getBestCmap()}
+    return covered
 
 
 def _css_ranges() -> list[tuple[int, int]]:
     text = CSS.read_text(encoding="utf-8")
-    match = re.search(r"unicode-range:\s*(.+?);", text, re.S)
-    assert match is not None, "cjk.generated.css 缺少 unicode-range"
+    matches = re.findall(r"unicode-range:\s*(.+?);", text, re.S)
+    assert matches, "cjk.generated.css 缺少 unicode-range"
     ranges: list[tuple[int, int]] = []
-    for part in match.group(1).split(","):
-        value = part.strip().removeprefix("U+")
-        if "-" in value:
-            low, high = value.split("-")
-            ranges.append((int(low, 16), int(high, 16)))
-        else:
-            ranges.append((int(value, 16), int(value, 16)))
+    for match in matches:
+        for part in match.split(","):
+            value = part.strip().removeprefix("U+")
+            if "-" in value:
+                low, high = value.split("-")
+                ranges.append((int(low, 16), int(high, 16)))
+            else:
+                ranges.append((int(value, 16), int(value, 16)))
     return ranges
 
 
 def test_subset_within_budget() -> None:
     _skip_without_build()
     assert FONT.stat().st_size <= emit_fonts.BUDGET, "CJK 子集超过 0.4 MB 预算"
+    if FONT_GUIDE.is_file():
+        assert FONT_GUIDE.stat().st_size <= emit_fonts.BUDGET, "guide CJK 子集超过 0.4 MB 预算"
 
 
 def test_subset_covers_every_collected_cjk_char() -> None:

@@ -40,7 +40,7 @@ src/build/                构建期 Python（同步内核、gallery.json、IR、
 src/site/                 站点 TS/CSS（esbuild 打包成单一 ESM bundle）
   render/                 IR → DOM SVG（内核 viewer 的移植）
   editor/                 CodeMirror + worker 协议 + 状态机
-web/index.html            原型改写后的唯一页面
+web/{index,guide}.html      原型改写后的两个页面（图库 / 指南）
 web/_headers              静态托管的响应头（COOP/COEP、缓存）
 web/fonts/                自托管 woff2，不依赖 Google Fonts CDN
 tests/                    Playwright 点测 + Python 单测 + 截图基线
@@ -52,8 +52,13 @@ dist/                     构建产物（gitignored）
 
 ## 前端结构
 
-- `web/index.html` 是唯一页面：app bar / hero / 图库网格 / 详情弹窗 / idea / footer。
-- `src/site/main.ts` 负责数据加载、搜索筛选、深链、复制与滚动状态。
+- `web/index.html`（图库页）：app bar / hero / 精选 / 图库网格 / 详情弹窗 / footer；
+  原 hero 安装块与 `#idea` 整节已迁出，导航与 CTA 指向 `guide.html`（SIL-1460）。
+- `web/guide.html`（指南页）：设计理念（4 条原则 + 第一张图）/ 安装
+  （pip / pixi / conda 三页签）/ MCP 服务（端点、3 个接入页签、6 个只读工具）；
+  不请求 `data/gallery.json`，也不加载编辑器 bundle。
+- `src/site/main.ts` 负责图库数据加载、搜索筛选、深链、复制与滚动状态；
+  `src/site/guide.ts` 是 guide 页独立入口（i18n、页签、复制、TOC 高亮、app-bar）。
 - `src/site/gallery.ts` 建卡片与标签 chips；`src/site/detail.ts` 管详情弹窗、
   现场渲染、导出、编辑与保存；`src/site/i18n.ts` 是 zh/en 两份文案。
 - 视觉来自 `design/prototype/` 的 HTML/CSS 与 token，不引入前端框架。
@@ -64,9 +69,9 @@ dist/                     构建产物（gitignored）
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html` / `_headers` | 页面与托管响应头 |
-| `assets/{app.js,editor.js,app.css}` | 图库 bundle、按需编辑器 bundle、样式 |
-| `assets/fonts/*.woff2` | Roboto / Roboto Mono / CJK 子集 |
+| `index.html` / `guide.html` / `_headers` | 两个页面与托管响应头 |
+| `assets/{app.js,guide.js,editor.js,app.css}` | 图库 bundle、指南 bundle、按需编辑器 bundle、样式 |
+| `assets/fonts/*.woff2` | Roboto / Roboto Mono / CJK 子集（guide 独有字形另有一份极小 woff2，不计 `/` 首屏） |
 | `data/gallery.json` | 全部案例元数据，条数由 `docs/cases/` 推导（代码拆到 `data/code/`，详情打开时取） |
 | `data/ir/*.cbor` | 构建期算好的 IR |
 | `data/thumb/*.svg` | 缩略图 |

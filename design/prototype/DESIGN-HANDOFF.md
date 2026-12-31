@@ -161,3 +161,22 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - 全屏下的图表：`max-height: calc(100vh - 380px)`、宽度随比例回退并水平居中。左栏
   变宽后 `width:100%` 的图会跟着长高，1440×900 曾把 x 轴标签切在栏底外 50px。
 - 原型默认是收起态（与线上初始状态一致）。
+
+## SIL-1460 增补：双页信息架构（2026-12-31）
+
+OpenDesign 最终稿把站点拆为两页，本目录（视觉契约）同步为双页，但**不回退
+SIL-1186 增补**（换一张 32px、更多面板、详情全屏等原型细化与生产增强仍以现有
+`design/prototype/` 与生产实现为准）：
+
+- `index.html`（图库页）：四项导航 + CTA「开始使用」→ `guide.html#install`；
+  hero 只保留文案与数据统计，不再放安装命令与按钮组；`#idea` 整节迁出到
+  `guide.html#idea`（新增第 4 条原则「逐像素对齐上游」）。
+- `guide.html`（指南页）：`guide-hero` + 右侧 `toc-card`（01 设计理念 / 02 安装 /
+  03 MCP 服务），三节 `#idea` / `#install` / `#mcp`；文案与交互契约见该页
+  `data-i18n*` 键与 `assets/guide.js`（页签 ARIA + 方向键、复制、TOC
+  IntersectionObserver `-20% 0px -65% 0px`、app-bar `is-scrolled`）。
+- 冲突处理：OpenDesign 导出的 `styles.css` / `app.js` 为旧基线，生产端只合入
+  guide 专属 CSS 块与指南交互；首页保留生产数据驱动的四项统计（示例 / 族 /
+  几何对象 / 图表）、稳定编号、导出、编辑器、深链等能力。`guide.toc.2.desc`
+  设计稿滞后文案已按最终页签修正（zh「pip 作为库，pixi / conda 频道安装」，
+  en `pip as a library, pixi and conda channels`）。
