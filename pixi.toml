@@ -2,7 +2,7 @@
 channels = ["conda-forge"]
 name = "gg4py-gallery"
 platforms = ["linux-64", "osx-arm64"]
-version = "0.1.1"
+version = "0.1.2"
 
 # ---------------------------------------------------------------------------
 # gg4py-gallery —— gg4py 成品图的静态展示站（案例数由 docs/cases 推导）。
