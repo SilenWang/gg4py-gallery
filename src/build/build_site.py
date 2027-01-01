@@ -32,6 +32,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import og_image  # noqa: E402
+import seo  # noqa: E402
+
 DIST = ROOT / "dist"
 WEB = ROOT / "web"
 SITE = ROOT / "src" / "site"
@@ -152,11 +157,29 @@ def main() -> int:
     )
     css_path = assets / "app.css"
     css_path.write_text(stamp_css(css_path.read_text(encoding="utf-8"), version), encoding="utf-8")
+
+    # SIL-1472：SEO / GEO。JSON-LD 注入 HTML 占位符，静态爬虫资产写进 dist/；
+    # 计数与版本从构建产物读取，不写死。
+    meta = seo.load_meta()
+    json_ld = {
+        "index.html": seo.index_json_ld(meta),
+        "guide.html": seo.guide_json_ld(meta),
+    }
     for page in ("index.html", "guide.html"):
-        (DIST / page).write_text(
-            stamp_html((WEB / page).read_text(encoding="utf-8"), version),
-            encoding="utf-8",
+        html = stamp_html((WEB / page).read_text(encoding="utf-8"), version)
+        placeholder = "<!-- seo:jsonld -->"
+        if placeholder not in html:
+            print(f"{page} 缺少 {placeholder} 占位符", file=sys.stderr)
+            return 1
+        html = html.replace(
+            placeholder,
+            f'<script type="application/ld+json">{json_ld[page]}</script>',
+            1,
         )
+        (DIST / page).write_text(html, encoding="utf-8")
+
+    seo.generate(meta)
+    og_image.main(meta)
 
     js = (assets / "app.js").stat().st_size
     guide = (assets / "guide.js").stat().st_size

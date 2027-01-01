@@ -4,8 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gg4py 图库 — 图形语法的样例集</title>
-<meta name="description" content="gg4py 的样例图库：每张图都附可直接运行的代码。按标签浏览，打开任意示例查看完整实现。">
+<meta name="description" content="gg4py 是 ggplot2 图形语法的 Python 重实现（Python 版 ggplot2 替代品）：图库每张图附可运行代码，支持浏览器在线改代码重绘。">
 <meta name="color-scheme" content="light">
+<link rel="canonical" href="https://gg4py.link/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gg4py 图库">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://gg4py.link/">
+<meta property="og:title" content="gg4py 图库 — Python 版 ggplot2 图形语法样例集">
+<meta property="og:description" content="ggplot2 图形语法的 Python 重实现：每张图附可运行代码，点开即可改代码并在浏览器里重新出图。">
+<meta property="og:image" content="https://gg4py.link/assets/og/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gg4py — Python 版 ggplot2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="gg4py 图库 — Python 版 ggplot2 图形语法样例集">
+<meta name="twitter:description" content="ggplot2 图形语法的 Python 重实现：每张图附可运行代码，点开即可改代码并在浏览器里重新出图。">
+<meta name="twitter:image" content="https://gg4py.link/assets/og/og-cover.png">
+<!-- seo:jsonld -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a73e8'/%3E%3Cpath d='M8 24V9M8 24h16' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cx='14' cy='18' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='13' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='23' cy='19' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-cjk-sc-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -141,6 +157,19 @@
         <p class="empty-text" data-i18n="empty.text">换一个关键词，或清除筛选后重新浏览。</p>
         <button class="btn btn-secondary" id="clear-filters" type="button" data-i18n="empty.clear">清除筛选</button>
       </div>
+    </div>
+  </section>
+
+  <section class="home-about wrap" id="about" aria-labelledby="about-title">
+    <div class="home-about__card">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="about.eyebrow">关于 gg4py</span></p>
+      <h2 id="about-title" data-i18n="about.title">Python 版 ggplot2 替代品，从零重实现图形语法</h2>
+      <p class="home-about__lead" data-i18n="about.lead">gg4py 以 ggplot2 4.0.3 为参照，用 ggplot() + aes() + geom_*() 写图，核心只依赖 numpy；从零实现语法核心、IR 与桌面 / 浏览器渲染器，可导出 PNG / SVG / PDF，也能在浏览器里改代码重绘。</p>
+      <nav class="home-about__links" aria-label="了解更多" data-i18n-aria="about.linksAria">
+        <a href="guide.html#install" data-i18n="about.link.install">查看安装方式</a>
+        <a href="guide.html#faq" data-i18n="about.link.faq">常见问题</a>
+        <a href="https://github.com/SilenWang/gg4py" target="_blank" rel="noopener">GitHub</a>
+      </nav>
     </div>
   </section>
 

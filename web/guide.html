@@ -4,8 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gg4py 指南 — 设计理念、安装与 MCP</title>
-<meta name="description" content="gg4py 的设计理念与使用方法：pip / pixi 安装、第一张图、MCP 只读服务与 6 个工具。">
+<meta name="description" content="gg4py 指南：Python 版 ggplot2 替代品的设计理念与安装使用——pip / pixi 安装、第一张图、MCP 只读服务与 6 个工具、常见问题。">
 <meta name="color-scheme" content="light">
+<link rel="canonical" href="https://gg4py.link/guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="gg4py 图库">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://gg4py.link/guide.html">
+<meta property="og:title" content="gg4py 指南 — 设计理念、安装、MCP 与常见问题">
+<meta property="og:description" content="用 Python 重实现 ggplot2 图形语法：为什么这样写、三条安装路径、MCP 只读服务，以及「Python 版 ggplot2 替代品」的常见问题。">
+<meta property="og:image" content="https://gg4py.link/assets/og/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gg4py — Python 版 ggplot2 · 图形语法重实现">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="gg4py 指南 — 设计理念、安装、MCP 与常见问题">
+<meta name="twitter:description" content="用 Python 重实现 ggplot2 图形语法：为什么这样写、三条安装路径、MCP 只读服务，以及常见问题。">
+<meta name="twitter:image" content="https://gg4py.link/assets/og/og-cover.png">
+<meta name="twitter:image:alt" content="gg4py — Python 版 ggplot2 · 图形语法重实现">
+<!-- seo:jsonld -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a73e8'/%3E%3Cpath d='M8 24V9M8 24h16' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cx='14' cy='18' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='13' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='23' cy='19' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-cjk-sc-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -352,6 +370,45 @@ p <span class="tok-pun">=</span> (
             <p data-i18n="mcp.boundary.body">MCP 只读构建产物：不执行 gg4py、不渲染、不写文件。所有代码都在你的本地运行。</p>
           </div>
         </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section guide-section--faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="faq.eyebrow">常见问题</span></p>
+          <h2 id="faq-title" data-i18n="faq.title">关于 Python 版 ggplot2 的常见问题。</h2>
+        </div>
+        <p class="section-note" data-i18n="faq.note">与 plotnine 的区别、快速上手、支持哪些图表、浏览器运行、AI 接入与安装。</p>
+      </div>
+
+      <div class="faq-list">
+        <article class="faq-item" id="faq-python-ggplot2">
+          <h3 data-i18n="faq.pythonGgplot2.q">gg4py 是 Python 版的 ggplot2 吗？和 plotnine 有什么区别？</h3>
+          <p data-i18n="faq.pythonGgplot2.a">gg4py 是 ggplot2 4.0.3 图形语法的 Python 重实现，可以看作 Python 版 ggplot2 的替代品。它沿用 ggplot() + aes() + geom_*() + labs() 的图层语法，但语法核心、IR 与渲染器都是从零实现的，核心只依赖 numpy，不依赖 pandas 或任何绘图库。plotnine 是对 ggplot2 的 Python 移植封装，而 gg4py 自带自有 IR 与桌面（skia）/ 浏览器（DOM SVG）两套渲染器，并按 1 pt = 1 px 与 311 份 ggplot2 上游 SVG 快照逐像素校准。</p>
+        </article>
+        <article class="faq-item" id="faq-quickstart">
+          <h3 data-i18n="faq.quickstart.q">在 Python 里怎么用 ggplot2 风格画图？</h3>
+          <p data-i18n="faq.quickstart.a">先执行 pip install 'gg4py[render]' 安装（需要 Python 3.12+），然后使用 from gg4py import aes, geom_point, ggplot, ggsave, labs。例如 ggplot(data, aes(x='wt', y='mpg')) + geom_point() + labs(title='First plot')，再用 ggsave(p, 'first-plot.png', width=6, height=4, dpi=150) 导出 PNG、SVG 或 PDF。也可以用 pixi 或 conda 从 https://prefix.dev/sylens 频道安装。</p>
+        </article>
+        <article class="faq-item" id="faq-charts">
+          <h3 data-i18n="faq.charts.q">gg4py 支持哪些图表？有示例代码吗？</h3>
+          <p data-i18n="faq.charts.a">图库收录大量可直接运行的示例，覆盖散点图、折线图、柱状图、箱线图、小提琴图、热力图、密度图、地图与统计图等数十个图形族；每个示例都附完整 Python 代码与数据，打开 https://gg4py.link/ 即可按标签筛选并查看，代码还能在浏览器里直接修改重绘。</p>
+        </article>
+        <article class="faq-item" id="faq-browser">
+          <h3 data-i18n="faq.browser.q">gg4py 可以在浏览器里运行吗？需要后端吗？</h3>
+          <p data-i18n="faq.browser.a">可以。展示站是纯静态站点，没有后端；打开图库页不会加载 Pyodide，只有点击「运行」时才按需下载 Pyodide 314 与 gg4py 运行时，在 Web Worker 中执行 ggcore.script.run_script，并用 DOM SVG 渲染结果。也可以把语法核心当普通 Python 库在本地运行。</p>
+        </article>
+        <article class="faq-item" id="faq-ai">
+          <h3 data-i18n="faq.ai.q">怎么让 AI 助手获取 gg4py 的示例和用法？</h3>
+          <p data-i18n="faq.ai.a">站点提供只读 MCP 端点 https://gg4py.link/mcp（6 个工具：get_started、get_syntax_guide、list_families、search_cases、get_case、get_drawing_guide），以及面向大模型的 https://gg4py.link/llms.txt 与 https://gg4py.link/llms-full.txt；AI 助手可以检索图库示例源码、图形族指南和语法文档，再由本地安装的 gg4py 运行。</p>
+        </article>
+        <article class="faq-item" id="faq-install">
+          <h3 data-i18n="faq.install.q">gg4py 怎么安装？</h3>
+          <p data-i18n="faq.install.a">三条路径任选其一：pip install 'gg4py[render]'（推荐，包含 PNG / SVG / PDF 导出）；pixi workspace channel add --prepend https://prefix.dev/sylens 后执行 pixi add gg4py；或 conda install -c https://prefix.dev/sylens -c conda-forge gg4py。环境要求 Python 3.12 及以上。</p>
+        </article>
       </div>
     </div>
   </section>
