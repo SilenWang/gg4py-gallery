@@ -30,6 +30,16 @@ https://gg4py-gallery.pages.dev/*
 /data/gallery.json
   Cache-Control: public, max-age=0, must-revalidate
 
+# SIL-1472：SEO / GEO 静态资产的缓存口径（内容随构建变化，1 小时足够）。
+/robots.txt
+  Cache-Control: public, max-age=3600
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/llms.txt
+  Cache-Control: public, max-age=3600
+/llms-full.txt
+  Cache-Control: public, max-age=3600
+
 /assets/*
   Cache-Control: public, max-age=604800
 

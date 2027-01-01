@@ -778,3 +778,78 @@
   font-family: var(--font-mono);
   margin-right: 8px;
 }
+
+/* ---------- SIL-1472：静态可发现性内容 ---------- */
+
+/* 首页图库之后的一段说明：给搜索 / AI 爬虫读的静态正文，也给用户一个去
+ * 安装与 FAQ 的入口。视觉沿用原型的卡片语言（surface + 细边框 + lg 圆角），
+ * 不新增颜色；首屏截图不受影响（这一段在折叠线以下）。 */
+.home-about {
+  padding-bottom: var(--section-y-desktop);
+}
+.home-about__card {
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.home-about h2 {
+  margin-top: var(--space-2);
+  max-width: 30ch;
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.01em;
+}
+.home-about__lead {
+  max-width: 78ch;
+  margin-top: var(--space-4);
+  color: var(--fg-2);
+  font-size: var(--text-base);
+  line-height: 1.7;
+}
+.home-about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-6);
+  font-size: var(--text-sm);
+}
+.home-about__links a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-about__links a:hover {
+  color: var(--accent-hover);
+}
+
+/* guide 页 FAQ：与 FAQPage 结构化数据一一对应的可见正文（Google 要求
+ * FAQ 内容在页面上可见，不能只放 JSON-LD）。 */
+.guide-section--faq {
+  background: var(--surface);
+}
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-8);
+}
+.faq-item {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-soft);
+}
+.faq-item h3 {
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+.faq-item p {
+  margin-top: var(--space-3);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px) {
+  .faq-list { grid-template-columns: minmax(0, 1fr); }
+  .home-about { padding-bottom: var(--section-y-phone); }
+}

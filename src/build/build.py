@@ -40,6 +40,11 @@ def main() -> int:
         DIST / "data" / "gallery.json",
         DIST / "data" / "guides.json",
         DIST / "data" / "syntax.json",
+        DIST / "robots.txt",
+        DIST / "sitemap.xml",
+        DIST / "llms.txt",
+        DIST / "llms-full.txt",
+        DIST / "assets" / "og" / "og-cover.png",
     ]
     missing = [str(path.relative_to(ROOT)) for path in required if not path.is_file()]
     if missing:

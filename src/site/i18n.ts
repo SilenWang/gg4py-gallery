@@ -20,7 +20,7 @@ type Dict = Record<string, string>;
 const ZH: Dict = {
   "meta.title": "gg4py 图库 — 图形的语法样例",
   "meta.desc":
-    "gg4py 的样例图库：每张图都附可直接运行的代码。按标签浏览，打开任意示例查看完整实现。",
+    "gg4py 是 ggplot2 图形语法的 Python 重实现（Python 版 ggplot2 替代品）：图库每张图附可运行代码，支持浏览器在线改代码重绘。",
 
   skip: "跳到图库",
   "brand.aria": "gg4py 图库首页",
@@ -78,6 +78,14 @@ const ZH: Dict = {
   "footer.desc":
     "ggplot2 4.0.3 图形语法的 Python 重实现：从零构建语法核心、IR 与渲染器。示例数据来自 gg4py 案例库，页面内的图形由构建期产出的 SVG 呈现。",
   "footer.note": "© 2026 gg4py · 示例代码为演示用途",
+
+  "about.eyebrow": "关于 gg4py",
+  "about.title": "Python 版 ggplot2 替代品，从零重实现图形语法",
+  "about.lead":
+    "gg4py 以 ggplot2 4.0.3 为参照，用 ggplot() + aes() + geom_*() 写图，核心只依赖 numpy；从零实现语法核心、IR 与桌面 / 浏览器渲染器，可导出 PNG / SVG / PDF，也能在浏览器里改代码重绘。",
+  "about.linksAria": "了解更多",
+  "about.link.install": "查看安装方式",
+  "about.link.faq": "常见问题",
 
 
   // —— guide 页（SIL-1460）——
@@ -158,7 +166,7 @@ const ZH: Dict = {
 const EN: Dict = {
   "meta.title": "gg4py Gallery — samples for the grammar of graphics",
   "meta.desc":
-    "A sample gallery for gg4py: every chart ships with runnable code. Browse by tag and open any example for the full implementation.",
+    "gg4py is a Python reimplementation of the ggplot2 grammar of graphics — a Python alternative to ggplot2. Every chart ships with runnable code; edit and re-render in the browser.",
 
   skip: "Skip to gallery",
   "brand.aria": "gg4py gallery home",
@@ -218,6 +226,14 @@ const EN: Dict = {
   "footer.desc":
     "A Python reimplementation of the ggplot2 4.0.3 grammar of graphics: grammar core, IR and renderers built from scratch. Sample data comes from the gg4py case library; every chart on this page is a build-time SVG.",
   "footer.note": "© 2026 gg4py · Sample code for demonstration",
+
+  "about.eyebrow": "About gg4py",
+  "about.title": "A Python alternative to ggplot2, rebuilt from scratch",
+  "about.lead":
+    "gg4py rebuilds the ggplot2 4.0.3 grammar of graphics with ggplot() + aes() + geom_*() and a numpy-only core. It is not a wrapper around matplotlib or plotnine: export PNG / SVG / PDF, or edit and re-render in the browser.",
+  "about.linksAria": "Learn more",
+  "about.link.install": "Install",
+  "about.link.faq": "FAQ",
 
 
   // —— guide 页（SIL-1460）——
