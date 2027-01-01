@@ -140,8 +140,7 @@ MCP 不直连内核仓库，也不读 `docs/` 源文件，只读 `pixi run build
 - 生产部署（`.github/workflows/deploy.yml`）只由人触发：Actions → Deploy →
   Run workflow（或推 `release-*` tag）。部署后除响应头检查外，还跑一段 MCP 冒烟：
   两个生产域名上各 POST `server/discover` 与 `tools/list`（验协议可达、恰好 6 个
-  工具），并确认 `GET /mcp` 返回 405 + `Allow: POST`。合入 `main` 只更新预发
-  `staging`（`.github/workflows/preview.yml`），预发也跑同一组冒烟。
+  工具），并确认 `GET /mcp` 返回 405 + `Allow: POST`。
 - **回滚**：MCP 无状态——没有 session、没有服务端存储，回滚不需要清理任何数据。
   `/mcp` 的行为完全由当次部署的 `dist/` 产物与 `functions/mcp.ts` 决定，回滚站点
   产物即回滚 MCP：在 Cloudflare 控制台对上一个 production deployment 点

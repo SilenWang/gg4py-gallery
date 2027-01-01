@@ -128,9 +128,6 @@ dev = { cmd = "python src/build/serve.py", depends-on = ["build:br"] }
 #
 # `deploy` 只发生产（--branch=main）：CI 里只有人工触发的 Deploy workflow
 # （workflow_dispatch / release-* tag）会调用，push main 不会调用它。
-# `deploy:preview` 发预发分支 staging（--branch=staging → 预览部署，别名
-# https://staging.gg4py-gallery.pages.dev），由 push main 的 Preview workflow 调用；
-# 预发是人工审核入口，不影响生产。
 #
 # `--force` 是必须的：wrangler 4.171 检测到 AI agent 环境（如本地 shell 里的
 # CODEX_THREAD_ID / CLAUDECODE）时，会把新建 Pages 项目自动委派成 Workers 项目。
@@ -138,7 +135,6 @@ dev = { cmd = "python src/build/serve.py", depends-on = ["build:br"] }
 "pages:exists" = { cmd = "python src/build/pages_project_exists.py", depends-on = ["setup:node"] }
 "deploy:init" = { cmd = "node_modules/.bin/wrangler pages project create gg4py-gallery --production-branch=main --force", depends-on = ["setup:node"] }
 deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg4py-gallery --branch=main --commit-dirty=true", depends-on = ["build:br", "setup:node"] }
-"deploy:preview" = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg4py-gallery --branch=staging --commit-dirty=true", depends-on = ["build:br", "setup:node"] }
 
 # --- 门禁 -------------------------------------------------------------------
 # 依赖 build:br：serve.py 有 `.br` 就回放，产物里数据变了而压缩件没重建时，

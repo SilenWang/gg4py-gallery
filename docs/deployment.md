@@ -115,37 +115,19 @@ Pyodide 可用、改代码能重新出图），只是首次点「运行」多下
 `functions/mcp.ts` 是仓库里唯一的 Pages Function（只读 MCP 端点，见
 [mcp.md](mcp.md)）。它跟着 `pixi run deploy` 一起上线：wrangler 在部署时自动拾取
 仓库根目录的 `functions/` 并转译打包，**不需要单独的构建步骤**，也不新增 CI 步骤；
-本地用 `pixi run dev:mcp` 起同一个入口调试。`functions/**` 在部署白名单里，
-改动合入 `main` 即触发部署，部署后的冒烟会带 MCP 检查（见下文「本地复跑」）。
+本地用 `pixi run dev:mcp` 起同一个入口调试。部署后的冒烟会带 MCP 检查（见下文
+「本地复跑」）。
 
-### 发布流程（合入只更新预发，人工审核后一次上线）
+### 发布流程（合入不上线，人工触发一次生产）
 
-线上分两层，都是同一个 Cloudflare Pages 项目 `gg4py-gallery` 的 Direct Upload
-部署（纯静态站、无后端）：
-
-| 层 | 触发 | 地址 | 作用 |
-| --- | --- | --- | --- |
-| 预发 staging | 合入 `main` 且命中构建输入白名单（`.github/workflows/preview.yml`），或手动 `workflow_dispatch` | `https://staging.gg4py-gallery.pages.dev` | Agent 批次合入后的统一审核入口，**不是生产** |
-| 生产 production | **只由人触发**（`.github/workflows/deploy.yml`：Actions → Deploy → Run workflow，或推 `release-*` tag） | `https://gg4py.link`、`https://gg4py-gallery.pages.dev` | 读者实际访问的线上 |
+线上是 Cloudflare Pages 项目 `gg4py-gallery` 的 Direct Upload 部署（纯静态站、
+无后端）：**只由人触发**（`.github/workflows/deploy.yml`：Actions → Deploy →
+Run workflow，或推 `release-*` tag），地址为 `https://gg4py.link`（另有项目自带
+别名 `https://gg4py-gallery.pages.dev`），是读者实际访问的生产。
 
 改造前 `deploy.yml` 是「push `main` 命中白名单即发生产」：每合入一个图形，线上
-就跟着变，人还没逐个核对的图会直接暴露给读者。现在 push `main` 只更新预发，
+就跟着变，人还没逐个核对的图会直接暴露给读者。现在 push `main` 不触发任何部署，
 生产发布必须由人显式触发一次（一次操作）。
-
-#### 审核入口（在哪审、审什么）
-
-1. 批次 PR 都合入 `main` 后，等 Preview workflow 变绿，打开
-   `https://staging.gg4py-gallery.pages.dev`（Cloudflare Pages 的分支别名，始终
-   指向 `staging` 分支最新一次部署；预览部署会自动带 `noindex`，不进搜索）。
-2. 核对本批次：新增图形的卡片数 / 族 / 缩略图 / 详情页 / 编辑器「运行」，以及
-   预发冒烟结果（响应头 COOP/COEP/nosniff + MCP 6 个只读工具）。Preview 与生产
-   跑同一份 `pixi run bytes:check` 预算闸门，超预算在预发阶段就会卡住。
-3. 审核通过 → 走下面「上线（一次操作）」发布 `main` 当前提交（或指定的发布 tag）。
-4. 审核不通过 → 生产不用动，直接在 `main` 上修复或 revert 对应 PR，预发随下一次
-   合入更新。
-
-审核期间 `https://gg4py.link` 与生产别名 `gg4py-gallery.pages.dev` 保持上一个
-已发布版本，不会随 merge 变化。
 
 #### 上线（一次操作，两种等价入口）
 
@@ -183,8 +165,7 @@ MCP 与站点都无状态，回滚不需要清任何数据；回滚站点产物�
 1. **瞬时回滚（Cloudflare 控制台）**：Workers & Pages → `gg4py-gallery` →
    Deployments → 找到上一个 production deployment（按部署时间 / commit 识别）→
    `Rollback to this deployment`，生产立即切回该次部署。
-   - 只有**生产部署**（`--branch=main` 产生的）能作为回滚目标；预发
-     （`staging` 分支）与预览部署不是合法回滚目标。
+   - 只有**生产部署**（`--branch=main` 产生的）能作为回滚目标。
    - Cloudflare 保留最近 100 个部署与 30 天内的部署，更老的会被清理、不能再回滚
      ——重要批次请打 `release-*` tag 留代码侧回滚点。
    - 回滚到旧部署后，仍可再回滚到更新的部署（不需要重新发布）。
@@ -197,46 +178,6 @@ MCP 与站点都无状态，回滚不需要清任何数据；回滚站点产物�
 查看历史 production 部署也可本地跑（node 依赖就绪后）：
 `node_modules/.bin/wrangler pages deployment list --project-name=gg4py-gallery`。
 
-#### 哪些改动会更新预发
-
-只有 `preview.yml` 是 push 触发的；`deploy.yml`（生产）没有任何 push 触发。
-`preview.yml` 用 `paths` 白名单而不是 `paths-ignore` 黑名单。两种写法的取舍：
-
-- 命中白名单才更新预发，所以**新增一个构建输入却忘了写进列表，后果是静默跳过
-  更新**（工作流根本不创建，不会有红灯提醒）。
-- 黑名单反过来：忘了 ignore 一个新目录，后果只是白跑一次 30 分钟的预览构建。
-
-也就是说白名单并不比黑名单「更安全」，它换来的是清单可读、收口明确：构建输入
-只有下面这几项，枚举得完；代价必须配一条维护纪律：**新增任何构建输入（目录或
-顶层文件）时同步改 `.github/workflows/preview.yml` 的 `paths`**，漏了就手动
-`workflow_dispatch` 补一次。
-
-| 路径 | 为什么进白名单 |
-| --- | --- |
-| `src/**` | 构建脚本、站点 TS/CSS（esbuild 入口），以及 `build:fonts` 读的文案表 |
-| `web/**` | `index.html`、`_headers`、`worker.js`、woff2 字体 |
-| `functions/**` | MCP Pages Function（`functions/mcp.ts`）；wrangler 部署时转译打包，直接进线上产物（SIL-1395 起） |
-| `docs/cases/**` | 图库唯一数据源：IR、缩略图、`gallery.json`、编辑器源码 |
-| `docs/guides/**` | 52 族成图指南 TOML（`build:guides` 的输入 → `dist/data/guides.json`） |
-| `pixi.toml` / `pixi.lock` | `GG4PY_REV` 与全部依赖；内核 pin 在 `activation.env` |
-| `package.json` | codemirror / typescript / wrangler 版本 |
-| `tsconfig.json` | esbuild 读的 TS 转译选项 |
-| `.github/workflows/preview.yml` | 改预发流程本身，值得跑一次验证 |
-
-以下**不会**更新预发：`README*.md`、`docs` 顶层 `*.md`（`cases/` 与 `guides/` 除外）、
-`tests/**`、`.github/workflows/ci.yml`、`design/**`、`ruff.toml`、
-`tsconfig.render.json`、`tsconfig.functions.json`、`.github/workflows/deploy.yml`。
-它们只影响文档、门禁或生产发布流程，不改变 `dist/` 的任何字节。特别是
-`design/prototype/`：它是视觉契约，站点实际加载的是 `src/site/style/` 下的移植
-副本，改原型不会自动进产物。
-
-**纯文档 / 测试类 PR 合入 `main` 后预发与生产都不会自动更新，这是有意的。** 需要
-让这类改动带动一次预览（例如验证域名、缓存或响应头）时，到 Actions 页面手动
-`workflow_dispatch` 跑一次 Preview；要上线生产仍走「上线（一次操作）」。
-
-生产发布次数由人的审核节奏决定，与案例 PR 数量无关——一个批次合入 10 个案例 PR
-只更新预发 10 次，生产只在你点一次发布时变一次。
-
 #### 本地复跑
 
 本地要复跑同一件事：
@@ -245,7 +186,6 @@ MCP 与站点都无状态，回滚不需要清任何数据；回滚站点产物�
 export CLOUDFLARE_API_TOKEN=...      # 权限：Account → Cloudflare Pages → Edit
 export CLOUDFLARE_ACCOUNT_ID=...
 pixi run deploy                       # 构建 + 预压缩 + 直传 dist/（生产 --branch=main）
-pixi run deploy:preview               # 同上，但直传预发 staging（审核用）
 ```
 
 首次在新账号上落地时，项目还不存在，先建一次：
@@ -256,8 +196,7 @@ pixi run deploy:init                  # 只在项目不存在时需要
 
 流程里有四道闸：`sync:gg4py`（钉 `GG4PY_REV`）→ `build` + `build:br` →
 `bytes:check`（超预算就停在发布前）→ `deploy`。部署后有两段冒烟，都在
-`gg4py.link` 与 `gg4py-gallery.pages.dev` 上各跑一遍（预发 workflow 在
-`staging.gg4py-gallery.pages.dev` 上跑同一组）：
+`gg4py.link` 与 `gg4py-gallery.pages.dev` 上各跑一遍：
 
 1. **响应头**：COOP / COEP / nosniff 三个头各验一遍，缺任何一个直接失败。
 2. **MCP**（SIL-1395 起）：POST `/mcp` 的 `server/discover` 与 `tools/list`，
@@ -363,6 +302,6 @@ terminate 恢复」的退化路径。
 
 - 生产域名：`gg4py.link`（在 Cloudflare 注册，DNS 由 Cloudflare 托管）。
 - 项目名固定为 `gg4py-gallery`，先得到 `gg4py-gallery.pages.dev`，再绑自定义域。
-- 预发与生产发布（GitHub Actions）共用两个 GitHub Secret：`CLOUDFLARE_API_TOKEN`（权限
+- 生产发布（GitHub Actions）使用两个 GitHub Secret：`CLOUDFLARE_API_TOKEN`（权限
   **Account → Cloudflare Pages → Edit**，不要用 Global API Key）与
   `CLOUDFLARE_ACCOUNT_ID`。

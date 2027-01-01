@@ -1,7 +1,10 @@
-"""发布链路改造（SIL-1448）的配置契约测试。
+"""发布链路的配置契约测试。
 
-守的是「合入只更新预发，生产只由人触发」这条边界：任何一次改动不小心把
-`push main` 重新接回生产、或者把预发改成写生产分支，这组用例就会红。
+守的是「合入不上线，生产只由人触发」这条边界：任何一次改动不小心把
+`push main` 重新接回生产，这组用例就会红。
+
+（SIL-1477 移除了 staging 预览部署：preview.yml 与 pixi 的 deploy:preview
+任务都已删除，这里只保留生产发布 deploy.yml 的契约。）
 
 不解析完整 YAML（不引入 PyYAML 依赖），只按工作流实际用到的结构与键做
 文本断言；改工作流结构时同步改这里。
@@ -16,11 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 DEPLOY = (WORKFLOWS / "deploy.yml").read_text(encoding="utf-8")
-PREVIEW = (WORKFLOWS / "preview.yml").read_text(encoding="utf-8")
 PIXI = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
 DEPLOYMENT_DOC = (ROOT / "docs" / "deployment.md").read_text(encoding="utf-8")
 
-STAGING_URL = "https://staging.gg4py-gallery.pages.dev"
 PRODUCTION_URL = "https://gg4py.link"
 
 
@@ -68,62 +69,20 @@ def test_deploy_is_manual_one_operation_and_audited() -> None:
 
 
 def test_deploy_only_uploads_production() -> None:
-    """生产工作流只调用生产任务，不能误用预发任务。"""
+    """生产工作流只调用生产部署任务（pixi run deploy）。"""
     assert re.search(r"pixi run deploy(?![:\w])", DEPLOY)
-    assert "pixi run deploy:preview" not in DEPLOY
 
 
-def test_preview_triggers_on_main_build_inputs() -> None:
-    """预发由 push main 的构建输入白名单触发，是合入后的统一审核入口。"""
-    on_block = _on_block(PREVIEW)
-    push = re.search(r"^  push:\n(.*?)(?=^  \S)", on_block, re.S | re.M)
-    assert push, "preview.yml 缺少 push 触发"
-    block = push.group(1)
-    assert "branches: [main]" in block
-    paths = _paths(block)
-    for required in (
-        "src/**",
-        "web/**",
-        "functions/**",
-        "docs/cases/**",
-        "docs/guides/**",
-        "pixi.toml",
-        "pixi.lock",
-        "package.json",
-        "tsconfig.json",
-        ".github/workflows/preview.yml",
-    ):
-        assert required in paths, f"preview.yml 白名单漏了构建输入：{required}"
-    assert "workflow_dispatch:" in on_block
-    assert "release-*" not in on_block
-
-
-def test_preview_never_touches_production() -> None:
-    """预发只发 staging 分支，不能出现 --branch=main 或生产 deploy 任务。"""
-    assert re.search(r"pixi run deploy:preview(?![:\w])", PREVIEW)
-    assert not re.search(r"pixi run deploy(?![:\w])", PREVIEW)
-    assert "--branch=main" not in PREVIEW
-    assert f"url: {STAGING_URL}" in PREVIEW
-    assert "name: staging" in PREVIEW
-    # 预发也过预算闸门与冒烟，别把坏产物留到生产才暴露。
-    assert "pixi run bytes:check" in PREVIEW
-    assert "staging.gg4py-gallery.pages.dev" in PREVIEW
-    assert '"protocolVersion"' in PREVIEW
-
-
-def test_pixi_tasks_target_right_branch() -> None:
-    """两个部署任务都走 pixi，分支固定：deploy=main，deploy:preview=staging。"""
+def test_pixi_deploy_task_targets_main_branch() -> None:
+    """部署任务走 pixi，分支固定为 main（生产）。"""
     tasks = PIXI["tasks"]
     assert "--branch=main" in tasks["deploy"]["cmd"]
-    assert "--branch=staging" in tasks["deploy:preview"]["cmd"]
-    for task in ("deploy", "deploy:preview"):
-        assert "--project-name=gg4py-gallery" in tasks[task]["cmd"]
+    assert "--project-name=gg4py-gallery" in tasks["deploy"]["cmd"]
 
 
-def test_deployment_doc_covers_review_and_rollback() -> None:
-    """文档写清审核入口（staging）、一次上线操作与两种回滚方式。"""
+def test_deployment_doc_covers_release_and_rollback() -> None:
+    """文档写清一次上线操作与两种回滚方式，且不会误导成 push 即上线。"""
     assert "自动部署（push main 且命中白名单即上线）" not in DEPLOYMENT_DOC
-    assert STAGING_URL in DEPLOYMENT_DOC
     assert "release-*" in DEPLOYMENT_DOC
     assert "Rollback to this deployment" in DEPLOYMENT_DOC
     assert "只由人触发" in DEPLOYMENT_DOC
