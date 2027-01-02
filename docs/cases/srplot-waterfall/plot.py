@@ -1,10 +1,3 @@
-"""瀑布图（SRplot 011）：total 起、逐日扣减、final 收尾。
-
-geom_col 只能从 0 起画，瀑布图的每根条是「一段区间」，所以用
-`geom_rect()` 显式给 xmin/xmax/ymin/ymax；`scale_fill_gradient2()` 把
-累积余额映射成红 → 绿 → 蓝的三段渐变（SRplot 表单的 start / middle / end color）。
-"""
-
 from ggcore.plot import (
     aes,
     geom_rect,
