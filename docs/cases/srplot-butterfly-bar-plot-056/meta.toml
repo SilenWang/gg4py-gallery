@@ -5,4 +5,4 @@ ci = false
 title = "SRplot：蝴蝶条形图（左右镜像）"
 source = "SRplot https://www.bioinformatics.com.cn/plot_basic_butterfly_horizontal_bar_plot_056_en"
 data = "页面 demo 数据（geneA..geneE，左/右各 1 值），内联在 plot.py"
-notes = "左值取负与右值共用一条轴，coord_flip 出横向柱；名字走 y 轴，数值标在条端外侧。"
+notes = "蝴蝶条形图：左侧一列是类别名（geneA 到 geneE），每行红条从中央竖线向左延伸，黄条向右延伸，数值标在条端外侧，无图例、网格与刻度。条越长数值越大；本图每行左右两值相等，条形左右对称、形似蝴蝶，正是图名的由来。适合对照同一批类别在左右两侧的数值大小。"
