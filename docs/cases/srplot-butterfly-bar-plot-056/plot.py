@@ -1,9 +1,3 @@
-"""SRplot 056：蝴蝶条形图（左右镜像的横向柱）。
-
-数据是页面 demo（geneA..geneE 的左右两值），左值取负后与右值共轴，
-`coord_flip()` 把纵向柱翻成横向；条形末端标数值，中间一列是 y 轴上的名字。
-"""
-
 from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
