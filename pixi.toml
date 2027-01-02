@@ -158,4 +158,8 @@ deploy = { cmd = "node_modules/.bin/wrangler pages deploy dist --project-name=gg
 # 跑（技术方案 §12）。
 parity = { cmd = "python tests/parity.py", depends-on = ["build", "setup:node", "setup:browsers"] }
 "parity:ci" = { cmd = "python tests/parity.py --ci", depends-on = ["build", "setup:node", "setup:browsers"] }
+# SIL-1479：单案例改动的轻量门禁（改动面 / notes 规则 / plot.py 只删开头 docstring /
+# IR 与 main 一致 / 不新增 CJK 字形）。实现者提交前与审计复核各跑一次（~1 分钟），
+# 全量 `check` 交给 CI，队长每 stage 收口跑一次。
+"check:case" = { cmd = "python src/build/check_case.py", depends-on = ["build:data"] }
 check = { cmd = "python src/build/check.py", depends-on = ["build", "test:site", "test:mcp", "bytes:check", "parity:ci", "datasets:parity"] }
