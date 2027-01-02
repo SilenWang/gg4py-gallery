@@ -1,10 +1,3 @@
-"""双层 2D 饼图（SRplot 003）：内环 day1、外环 day2。
-
-宽表 `items × Ann/Bob/Carl/David` 在示例里显式摊成长表：每行是
-「环层 + 人 + 该环内占比」。两层各自按自身合计归一（day1 合计 10、day2 合计 18），
-所以同一个 theta 标度下两环都画满一圈。
-"""
-
 from ggcore.plot import (
     aes,
     coord_polar,
