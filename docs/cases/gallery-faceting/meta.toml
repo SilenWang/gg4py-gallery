@@ -4,4 +4,4 @@ features = ["facet-wrap", "aes-grouping"]
 ci = false
 title = "小多图：mtcars 按气缸数分面（facet_wrap）"
 source = "local:r-graph-gallery/223-faceting-with-ggplot2"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/223-faceting-with-ggplot2.html）；mtcars 的 mpg / wt / cyl 三列由 load_dataset('mtcars') 提供（32 行），as.factor(cyl) 分面 + 默认 hue 离散配色，theme(legend.position='none')，默认 theme_grey()。"
+notes = "分面散点图：横轴是每加仑英里数（越往右越省油），纵轴是车重（越往上越重），按气缸数分成三块面板，面板上方标着 4、6、8，每个点是一台车。点云从左上到右下：车越重，每加仑跑的英里越少；气缸越多的车整体越重、越费油。想同时看两个连续变量的相关趋势、并比较不同分组时用它。"
