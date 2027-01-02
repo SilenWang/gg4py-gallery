@@ -5,4 +5,4 @@ ci = false
 title = "SRplot：面积折线（填充 + 折线 + 点）"
 source = "SRplot https://www.bioinformatics.com.cn/plot_basic_area_plot_057_en"
 data = "页面 demo 数据（x = a..l，Counts 12 个值），内联在 plot.py"
-notes = "灰色填充面 + 黑色折线 + 实心点；页面另一套 demo 带第二条 Diffusion Coefficient 序列，此处取单序列默认样式。"
+notes = "面积折线图：横轴 X 标 a 到 l 十二个刻度，纵轴 Counts 是计数，灰色填充面叠黑色折线与实心点。数值先低后升，在 i、j 处达峰值 16 后回落。适合看数量的大小与变化趋势。"

@@ -1,9 +1,3 @@
-"""SRplot 057：面积折线（填充 + 折线 + 点）。
-
-数据是页面 demo（a..l 12 个 x 上的 Counts），灰色填充面积上叠折线与实心点，
-对应页面的「area plot」默认样式。
-"""
-
 from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
