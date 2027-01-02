@@ -1,31 +1,3 @@
-"""图形示例：带边际箱线图与直方图的散点图（SRplot 三边际版式复刻）。
-
-源：https://www.bioinformatics.com.cn/plot_basic_scatter_with_marginal_histograms_plot_104_en
-（SRplot「Scatter plot with marginal boxplot, density, histogram」，ggscatterhist
-的三边际版式：顶部箱线 + 主散点 + 右侧直方图）
-
-页面不公开源码，按版式语义复刻。实现以内核 case 版
-`docs/cases/sil1209-anno-marginal-boxplot`（SIL-1212 行 148）为准——不走
-`align_scales()`：示例版 eq_anno.py 的 plot_148() 用 `align_scales()` + 纯 rect
-子图会触发 0.1.2 内核缺陷 `ScaleError: 'xmin_continuous'`（SIL-1248 report
-§5-1 缺陷 1），case 版经安装的 0.1.2 `ggskia.cli.render` 出图通过。
-
-复刻口径：
-
-- 顶部箱线是四分位手搭（`geom_rect` + `geom_segment`）：`coord_flip()` 对
-  `geom_boxplot` 在本仓不可用（要求对侧位置列），手搭与 R 侧是同一组图元，
-  属等价写法；分位数按 `quantile(type = 7)` / numpy 默认口径，须线 1.5×IQR；
-- 右侧直方图 `geom_histogram` + `coord_flip` 横排（`geom_density` 的
-  `coord_flip` 会缺对侧位置列，直方图侧没有这个问题）；
-- 组合走 `{"gtable": …}` 契约（Patchwork 没有 layers），槽位宽度比 5:1、
-  高度比 1:4，全部面板 `plot.margin` 归零；
-- 数据是 40 个取模公式点（`x = 20 + (i*7) % 60`、`y = 18 + (i*13) % 52`，
-  R 与 Python 逐元素相同），不读外部文件。
-
-T3 口径：SRplot 页面的示例数据与配色无公开口径，颜色（#55A868 / #E3F0E6）与
-点数取内核证据脚本口径；箱线只画 x 方向一条（与原页「边际箱线」同义）。
-"""
-
 import numpy as np
 
 from ggcore.composition import plot_layout, plot_spacer, wrap_plots
