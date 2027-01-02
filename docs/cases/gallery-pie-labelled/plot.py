@@ -1,19 +1,3 @@
-"""Part of a whole / 饼图：`geom_bar()` + `coord_polar()` + `position_stack()` 标签。
-
-复刻自 R Graph Gallery「ggplot2 Piechart」的 Adding labels 一节
-（https://r-graph-gallery.com/piechart-ggplot2.html）：单柱堆叠条形转极坐标，
-`geom_text(position = position_stack(vjust = 0.5))` 把分组名放在各自扇区中间。
-
-R 侧逻辑：
-
-    ggplot(data, aes(x = "", y = value, fill = group)) +
-      geom_bar(stat = "identity", width = 1, color = "white") +
-      coord_polar("y", start = 0) +
-      theme_void() +
-      geom_text(aes(label = group), position = position_stack(vjust = 0.5)) +
-      scale_fill_brewer(palette = "Set1")
-"""
-
 from ggcore.plot import (
     aes,
     coord_polar,

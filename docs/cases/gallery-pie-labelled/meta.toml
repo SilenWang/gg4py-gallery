@@ -4,4 +4,4 @@ features = ["geom-bar", "geom-text", "coord-polar", "position-stack", "scale-fil
 ci = false
 title = "饼图：一根堆叠柱转极坐标并给扇区加标签"
 source = "local:r-graph-gallery/piechart-ggplot2"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/piechart-ggplot2.html）；五组计数内联在 plot.py。与原页截图核对一致：堆叠扇区、百分比标签位置与配色一致。"
+notes = "饼图把一个圆按 A–E 五组的数值切成五个扇区，扇区角度代表各组占整体的比例；颜色区分组别（右侧图例），扇区中央以白色字母标注组名，白色细线分隔扇区，无坐标轴与网格。图中 D 的扇区最大、接近整圆的四成，A 次之，E 仅一条细缝。适合看少量类别的构成占比；类别多或占比接近时不易比较。"
