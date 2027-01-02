@@ -1,28 +1,3 @@
-"""Part of a whole / 堆叠条形图：四种作物 × 三种处理的小多图（facet_wrap）。
-
-复刻自 R Graph Gallery「Grouped, stacked and percent stacked barplot in ggplot2」
-（https://r-graph-gallery.com/48-grouped-barplot-with-ggplot2.html）的
-「Small multiple」一节：每个物种一块面板，面板内按处理方式分组。
-
-R 侧逻辑（原文最后一节）：
-
-    specie    <- rep(c("sorgho", "poacee", "banana", "triticum"), each = 3)
-    condition <- rep(c("normal", "stress", "Nitrogen"), 4)
-    value     <- abs(rnorm(12, 0, 15))
-    ggplot(data, aes(fill = condition, y = value, x = condition)) +
-      geom_bar(position = "dodge", stat = "identity") +
-      scale_fill_viridis(discrete = TRUE, option = "E") +
-      ggtitle("Studying 4 species..") +
-      facet_wrap(~specie) +
-      theme_ipsum() +
-      theme(legend.position = "none") +
-      xlab("")
-
-口径说明：`hrbrthemes::theme_ipsum()` 不是 ggplot2 主包，按批次 1 的做法用本体
-`theme_minimal()` 近似；`scale_fill_viridis()` 用同族的 `scale_fill_viridis_d()`
-（内核等价 API）。数据固定为种子 20261124 抽出的 12 个绝对值，保证重跑一致。
-"""
-
 from ggcore.plot import (
     aes,
     facet_wrap,
