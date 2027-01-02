@@ -1,14 +1,3 @@
-"""图形示例：渐变填充面积图（R Graph Gallery 复刻）。
-
-源：https://r-graph-gallery.com/357-area-chart-with-gradient.html
-原页用 r-ggpattern 的 `geom_area_pattern(pattern = "gradient")`（白 → 红自下而上）。
-
-口径（SIL-1248 seq 23，内核证据 `examples/sil1209/geom_1234.py` 的 `plot_23()`，
-render+check 通过）：内核没有 R 的嵌套 gradient 图案，语义等价映射成
-`LinearGradient`（从下到上 `pattern_fill` → `pattern_fill2`），裁剪面相同；
-T3 只承诺形状与配色。数据 10 个点按源站同一分布重建（不逐值复刻 R 的 RNG）。
-"""
-
 from ggcore.plot import aes, geom_area_pattern, ggplot, labs
 from ggcore.theme import theme_bw
 from ggio.frame import to_column_table
