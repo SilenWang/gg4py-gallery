@@ -1,9 +1,3 @@
-"""SRplot 059：堆叠面积图（4 序列、填充色手动指定）。
-
-数据是页面 demo（xticks A..E × data1..data4 的矩阵），宽表转长表后交给
-`geom_area(position = position_stack())`；图例按页面位置放在右侧单列。
-"""
-
 from ggcore.data import Column, ColumnTable
 from ggcore.plot import (
     aes,
