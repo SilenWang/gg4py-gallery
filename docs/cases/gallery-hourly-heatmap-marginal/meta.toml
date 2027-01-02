@@ -4,4 +4,4 @@ features = ["geom-tile", "scale-viridis", "align-scales", "wrap-plots", "theme-m
 ci = false
 title = "Hourly heatmap: 温度热图与顶部/右侧边际柱"
 source = "local:r-graph-gallery/283-the-hourly-heatmap"
-notes = "R Graph Gallery 复刻（https://r-graph-gallery.com/283-the-hourly-heatmap.html，页面标题「The hourly heatmap」，John MacKintosh 的 ggplot2 + ggExtra 例）；改编内核 examples/sil1209/eq_anno.py::plot_4（SIL-1212 行 4，T1 档）。数据是 7 天 × 24 小时的合成温度（default_rng(1212) 固定种子，与内核证据脚本同式同种子）；主图 geom_tile + viridis 连续填色，上/右边际用 geom_col 合计柱近似 ggExtra 的边际直方图；主图与上边际走 align_scales() 对齐 x 轴，右边际因 coord_flip() 数据轴在 x、直接写回主图水平序列。组合走 {\"gtable\": …} 契约（Patchwork 无 layers，与内核 sil1209 组合 case 同路径）。T3 降级：边际直方图以合计柱顶替、整年数据以一周合成数据顶替。"
+notes = "横轴为 0–23 时，纵轴为周一至周日，色块以连续色阶表示温度，图例标注 °C。顶部蓝柱按星期堆叠、右侧蓝柱按小时堆叠，分别是该小时七天与当天二十四小时的温度合计，可看出温度随小时的高低变化。适合同时观察温度在小时与星期两个分类维度上的分布及各自的边际总量。"

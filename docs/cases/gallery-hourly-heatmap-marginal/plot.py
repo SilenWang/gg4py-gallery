@@ -1,27 +1,3 @@
-"""热图 + 边际：小时温度热图与顶部/右侧边际柱（R Graph Gallery「The hourly heatmap」复刻）。
-
-源：https://r-graph-gallery.com/283-the-hourly-heatmap.html
-
-原页 R（John MacKintosh 的 gist，ggplot2 + ggExtra）：一整年逐小时温度
-`geom_tile` 热图，`ggMarginal()` 在上 / 右两侧补边际直方图。gallery 复刻沿用
-内核 `examples/sil1209/eq_anno.py::plot_4`（SIL-1212 行 4，T1 档）的同款版式：
-
-- 数据是 7 天 × 24 小时的合成温度（日周期 + 日间偏移 + 固定种子噪声，
-  `default_rng(1212)`，与内核证据脚本同式同种子，逐值一致）；
-- 主图 `geom_tile(colour = "white")` + viridis 连续填色
-  （`scale_fill_viridis_c(name = "°C")`）；
-- 上 / 右边际用 `geom_col` 的每小时 / 每天合计柱近似 ggExtra 的边际直方图
-  （与内核复刻同一口径）；
-- 主图与上边际用 `align_scales()` 对齐 x 轴；右侧边际的数据轴是它自己的 x
-  （`coord_flip()` 之后变成纵向），跨轴不能走 `align_scales()`，直接把主图的
-  水平序列写回右图（`scale_x_discrete(limits = DAYS)`，与内核复刻一致）；
-- 组合走 `{"gtable": …}` 契约：`wrap_plots` 的 `Patchwork` 不是 ggplot 对象，
-  没有 layers，出图前折成 gtable（与内核 sil1209 组合 case 同一条路径）。
-
-T3 降级口径：ggExtra 的边际直方图（`type = "histogram"`）以合计柱顶替；
-原页的整年数据以一周的合成数据顶替（版式与教学点不变）。
-"""
-
 import numpy as np
 from ggcore.plot import (
     aes,
