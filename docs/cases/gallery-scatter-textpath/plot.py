@@ -1,28 +1,3 @@
-"""散点图 + 趋势线，标签沿线：沿路径文字（R Graph Gallery #362 复刻）。
-
-源：https://r-graph-gallery.com/362-scatter-plot-with-trend-line-and-labels.html
-
-原页用 geomtextpath 的 ``geom_labelsmooth()`` 把标签贴在趋势线上（iris 示例，
-单条线性趋势）。本例复刻「标签骑在趋势线上」的教学点，按内核证据画线性 + 二次
-两条趋势线，各带一条沿路径的标签。
-
-口径（SIL-1248 seq 1，B3-TEXTPATH，T3）：
-
-- 沿路径文字走内核 ``ggcore.layout.textpath.textpath_layout()``：数据坐标折线按
-  0.25 pt 加密，逐 glyph 按弧长排字，切线角写进 IR 的 ``text.angle``；glyph
-  锚点的弧长反演误差 ~1e−14 pt（验收门槛 0.5 pt，内核
-  tests/test_layout_textpath.py）；geomtextpath 的观感不逐值对拍；
-- 两条标签各沿自己的路径垂直偏移 +0.62 / −0.62 × 字高：红线（linear）的标签在
-  线上方、绿线（quadratic）的标签在线下方，各让出半个多字高，互不压线；
-- 原页是单条 lm 趋势 + theme_bw；本例按内核证据
-  examples/sil1209/layout_label.py 的 ``plot_1()``（render+check 通过）：数据为
-  1974 年 Motor Trend 车型的 mpg / wt（全文见 data/cars.csv），theme_void +
-  页面四边 4 pt 留白，趋势系数由 ``numpy.polyfit`` 在 ``build()`` 里算（确定性，
-  浏览器与构建期同一结果）；
-- 布局在 ``build()`` 里跑：浏览器与构建期用同一份度量表
-  （``ggcore.metrics.fallback.default_metrics()``），同一段文字在两端量出同一
-  个数，IR 逐字节一致。
-"""
 
 import numpy as np
 from gg4py.datasets import load_dataset
