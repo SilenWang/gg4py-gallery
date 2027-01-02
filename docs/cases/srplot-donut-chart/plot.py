@@ -1,9 +1,3 @@
-"""SRplot 复刻：圆环图（donut chart）。
-
-源：https://www.bioinformatics.com.cn/plot_basic_donut_chart_plot_051_en
-demo 数据 4 行 × 2 列（A/T/C/G 与计数）；柱放到 x = 2、x 轴 0.5–2.5，极坐标下中心留孔。
-"""
-
 from ggcore.plot import (
     aes,
     coord_polar,
