@@ -1,9 +1,3 @@
-"""2D 饼图（SRplot 002）：TSS 区域占比。
-
-`geom_bar(stat = "identity")` + `coord_polar(theta = "y")` 是 ggplot2 里做饼图的
-标准写法；配色取 SRplot 默认 NPG 十色的前六色，扇区里标百分比。
-"""
-
 from ggcore.plot import (
     aes,
     coord_polar,
