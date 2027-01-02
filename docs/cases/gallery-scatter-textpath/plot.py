@@ -1,4 +1,3 @@
-
 import numpy as np
 from gg4py.datasets import load_dataset
 from ggcore.build import build_plot
