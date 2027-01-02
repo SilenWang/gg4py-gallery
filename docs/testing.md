@@ -70,6 +70,22 @@ pixi run check
 且前几行内互相有指向对方文件的 Markdown 语言切换链接、文档里出现的命令都是 `pixi run ...`
 形式。它只看本仓库文件，不联网，也不检查外链。
 
+### check:case（单案例改动的轻量门禁）
+
+`pixi run check:case <case-id>`（SIL-1479）：给「只改 `docs/cases/<case>/{meta.toml,plot.py}`」
+这类小改动（重写 `notes` 解读 + 删 `plot.py` 开头 docstring）用的短门禁，替代在这些
+PR 上反复跑全量 `check`。依赖 `build:data`，逐项检查：
+
+- 改动面相对 `origin/main` 只有这两个文件；
+- `meta.toml` 除 `notes` 外没动；`notes` 2–4 句、≤160 字，无 URL / 实现口径词 /
+  英文 API 词 / hex 色值；
+- `plot.py` 等于 main 的 `plot.py` 只删掉开头模块 docstring，其余一字不动；
+- 该 case 的 IR 与 main 上同 case 的 IR 逐字节一致（删 docstring 不改出图）；
+- `notes` 不引入新的 CJK 字形（首屏 512000 B 预算只剩约 1.6 KB，每个新字 ≈ 250 B）；
+- 已开 PR 时顺带核对标题以 `SIL-1479 <case>:` 开头。
+
+实现者提交前、审计复核各跑一次；全量 `pixi run check` 交给 CI，队长每 stage 收口跑一次。
+
 ## CI 怎么跑
 
 `.github/workflows/ci.yml` 在 PR 与 push 到 `main` 时都运行，`runs-on: ubuntu-24.04`
