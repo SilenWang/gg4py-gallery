@@ -5,4 +5,4 @@ ci = false
 title = "SRplot：堆叠面积图（4 序列）"
 source = "SRplot https://www.bioinformatics.com.cn/plot_basic_area_stack_059_en"
 data = "页面 demo 矩阵（xticks A..E × data1..data4），宽表转长表后内联在 plot.py"
-notes = "页面输入是「列 = x、行 = 序列」的宽表；示例把转置规则显式写在代码里，NPG 四色按页面默认。"
+notes = "堆叠面积图：横轴是 Xname（A 到 E），纵轴是 Yname（数值），四种填充色分别代表 data1 到 data4 四个序列，自下而上逐层堆叠，图例在右侧。各层高度是该序列的取值，总高度是四个序列的累积值，既能看每个序列随横轴的起伏，也能看总量的变化。想同时比较多个类别的累积趋势与各自占比时用它。"
