@@ -1,31 +1,3 @@
-"""堆叠条形图（含负值）：四名员工月度收支的双向堆叠条形图。
-
-复刻自 R Graph Gallery #341「Stacked barplot with negative values with ggplot2」
-（https://r-graph-gallery.com/341-stacked-barplot-with-negative-values.html）。
-
-原页 R（polish 一节）：
-
-    ggplot(data_long, aes(fill = group, y = value, x = x)) +
-      geom_bar(position = "stack", stat = "identity") +
-      scale_fill_viridis(discrete = TRUE, name = "") +
-      theme_ipsum() +
-      ylab("Money input") +
-      xlab("Month")
-
-复刻口径：
-
-- 数据取自原页 `DATA/stacked_barplot_negative_values.csv`（12 个月 × groupA–D
-  四组，groupC 有 7 个月为负值），逐行内联进本文件，浏览器不读磁盘；
-- ggplot2 对负值自动落在 0 基线下方（原页所称 diverging 堆叠），内核
-  `position = "stack"` 同口径——SIL-1248 spotcheck_29.py 行 186 即按
-  `geom_col(position = "stack")` + 负值实跑通过（SVG+PNG 落盘）；
-- `scale_fill_viridis(discrete = TRUE)` 用内核等价 API `scale_fill_viridis_d()`；
-- `hrbrthemes::theme_ipsum()` 用本体 `theme_minimal()` 近似（批次既定口径，
-  同 gallery-grouped-stacked-barplot / gallery-area-chart）；
-- 月份顺序按显式 factor 水平固定为 Jan..Dec（原页 gather + arrange 的次序），
-  "Sept" 拼写照原 CSV；图幅 6 × 4 in（12 个月份标签需要横向空间）。
-"""
-
 import numpy as np
 
 from ggcore.data import Column, ColumnTable
