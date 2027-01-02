@@ -4,4 +4,4 @@ features = ["geom-area", "geom-line", "geom-point"]
 ci = false
 title = "面积图：面积、折线与点叠加"
 source = "local:r-graph-gallery/164-area-chart-ggplot2"
-notes = "R Graph Gallery 复刻（164）；abs(cumsum(rnorm(10))) 固定种子；theme_ipsum 以 theme_minimal 近似。"
+notes = "面积图：横轴是序号，纵轴是数值，折线与横轴之间的区域被填充，折线上叠着同色的点。数值有起有落，末尾两点明显抬升，整体呈上升趋势。适合展示数值量随时间或顺序的演变。"

@@ -1,15 +1,3 @@
-"""图形示例：面积图叠加折线与点（R Graph Gallery 复刻）。
-
-源：https://r-graph-gallery.com/164-area-chart-ggplot2.html
-原图（第二个变体）：`xValue <- 1:10`、`yValue <- abs(cumsum(rnorm(10)))`，
-`geom_area(fill = "#69b3a2", alpha = 0.4)` +
-`geom_line(color = "#69b3a2", size = 2)` +
-`geom_point(size = 3, color = "#69b3a2")` + `theme_ipsum()` + 标题 “Evolution of something”。
-
-口径：`rnorm()` 固定种子；R 的 `size = 2` 是 mm 口径，ggplot2 4.x 对应
-`linewidth = 2`，这里直传 `2.0`；`theme_ipsum()` 用 `theme_minimal()` 近似。
-"""
-
 import csv
 from io import StringIO
 
