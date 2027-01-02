@@ -1,34 +1,3 @@
-"""图形示例：ggExtra 式边际分布——散点 + 顶部密度 + 右侧直方图。
-
-源：https://r-graph-gallery.com/277-marginal-histogram-for-ggplot2.html
-（R Graph Gallery #277「Marginal distribution with ggplot2 and ggExtra」）
-
-原页 R（ggExtra::ggMarginal()，type="density"）：
-
-    library(ggExtra)
-    p <- ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
-      geom_point() + theme(legend.position = "none")
-    ggMarginal(p, type = "density")   # 上/右两边际密度
-
-复刻口径（改编内核 `docs/cases/sil1209-anno-marginal-density`，B1-EQ-ANNO 等价
-标注 SIL-1212 行 8；SIL-1248 判定「现已可绘制」，证据 eq_anno.py plot_8() 实跑
-通过、内核 17 个 sil1209-* case 全部经安装的 0.1.2 渲染通过）：
-
-- ggExtra 的 `ggMarginal()` 没有内核等价物，用 patchwork 组合等价实现：主图
-  （散点，theme_minimal）+ 顶部 `geom_density` + 右侧 `geom_histogram`
-  （`coord_flip` 横排；`geom_density` 的 `coord_flip` 在本仓会缺对侧位置列，
-  直方图侧没有这个问题）；
-- 原页用 mtcars（wt × mpg、按 cyl 分色），无跨语言等价，改用内核证据脚本的
-  40 个取模公式点（`x = 20 + (i*7) % 60`、`y = 18 + (i*13) % 52`，R 与 Python
-  逐元素相同），不读外部文件；
-- 组合槽位宽度比 5:1、高度比 1:4（对应 ggMarginal 的 `size = 5` 口径），
-  全部面板 `plot.margin` 归零，边际与主图严丝合缝。
-
-T3 口径：原页散点按 `cyl` 分色 + `size` 随 cyl，本例数据无分组列，用单色散点
-（等价标注的既定降级，人工签收口径见 SIL-1248 report §4.1）；ggMarginal 的
-像素级拼接换成 wrap_plots 等槽位组合。
-"""
-
 from ggcore.composition import plot_layout, plot_spacer, wrap_plots
 from ggcore.plot import (
     aes,
