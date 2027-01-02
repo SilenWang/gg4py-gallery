@@ -1,22 +1,3 @@
-"""折线图条件高亮：灰底线 + 一条高亮线 + 直接标注（R Graph Gallery「Highlight specific elements in a line chart」复刻）。
-
-源：https://r-graph-gallery.com/354-highlight-specific-elements-in-line-chart.html
-
-原页 R 用 `gghighlight` 包高亮「有趣」的分组（其余线压灰）。gghighlight 不在
-内核，gallery 复刻按内核 `examples/sil1209/eq_anno.py::plot_18`（SIL-1212 行 18，
-T1 档）的等价写法（B1-EQ-ANNO，SIL-1212）：
-
-- 12 条灰色基线：固定种子合成数据（`default_rng(18)`，水平 + 趋势 + 噪声，
-  与内核证据脚本同式同种子），`geom_line(colour = 灰, linewidth = 0.45, alpha = 0.7)`；
-- 1 条高亮线：单调上升且明显高于其余（`24 + 1.35 × t`），独立 data +
-  `aes(x, y)`、`inherit_aes = FALSE`（与内核 sil1209 高亮 case 同一写法）；
-- `annotate("text")` 写 “campaign launched” 标注 + `annotate("segment")` 画指向线，
-  对应原页「highlight + 直接标注」的教学点；
-- `theme_minimal(base_size = 10)` + 去掉次网格线。
-
-数据全部内联（浏览器编辑器没有磁盘），重跑逐字节一致。
-"""
-
 import numpy as np
 from ggcore.plot import (
     aes,
