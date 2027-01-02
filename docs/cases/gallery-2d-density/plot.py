@@ -1,21 +1,3 @@
-"""图形示例：二维密度图 / 2D histogram（R Graph Gallery 复刻）。
-
-源：https://r-graph-gallery.com/2d-density-plot-with-ggplot2.html
-原图（「2d Histogram with geom_bin2d()」一节的第二个代码块）：
-
-    ggplot(data, aes(x=x, y=y)) +
-      geom_bin2d(bins = 70) +
-      scale_fill_continuous(type = "viridis") +
-      theme_bw()
-
-口径：原页三簇 `rnorm(20000, …)` 没有种子，示例用固定种子 2202 复刻同样的
-双变量正态散布，三簇各 20000 行在 `data()` 里现场生成（浏览器编辑器不读磁盘）。
-`scale_fill_continuous(type = "viridis")` 在核心里不读 `type`（会落回默认蓝
-渐变），改成等价的 `scale_fill_viridis_c()`；`bins = 70` 与 `theme_bw()`
-照上游保留。上游页面另外三种 2d density（geom_hex、geom_density_2d 等值线、
-raster 密度）不在本例重复。
-"""
-
 import numpy as np
 from ggcore.plot import aes, geom_bin2d, ggplot, labs, scale_fill_viridis_c
 from ggcore.theme import theme_bw
