@@ -1,23 +1,3 @@
-"""图形示例：MAF 突变汇总堆叠柱状图（SRplot 复刻，maftools plotmafSummary 形态）。
-
-源：https://www.bioinformatics.com.cn/plot_basic_maf_summary_plot_134_en
-原页：内置 TCGA 33 癌种的 Masked Somatic Mutation MAF（maftools R 包口径），
-选择癌种（可加基因过滤）后输出 MAF 汇总图——按 Variant_Classification
-堆叠的突变计数柱状图（plotmafSummary 形态）。
-
-口径（SIL-1248 seq 183，「数据侧预计算即可」，T3 降级）：
-
-- TCGA 内置 MAF 数据不随页面公开（33 个 `TCGA.*.mutect*somatic.maf.gz`），
-  无法逐值复刻；本例用确定性合成计数还原 plotmafSummary 的图形态：8 个
-  常见癌种 × 9 类 Variant_Classification，计数由固定种子（numpy
-  `default_rng(42)`，癌种负担 × 类别份额多项采样）生成后内联，不声称是
-  真实统计。
-- 绘图只走现有 `geom_bar(stat="identity", position="stack")` +
-  `scale_fill_manual()`；配色近似 maftools 堆叠柱常用色板，非逐值复刻。
-- 页面基因过滤参数不复刻（汇总到癌种一级）；不与 R / 页面对拍，人工
-  视觉签收。
-"""
-
 import csv
 from io import StringIO
 
