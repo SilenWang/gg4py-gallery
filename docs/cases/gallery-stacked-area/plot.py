@@ -1,16 +1,3 @@
-"""图形示例：七组堆叠面积图（R Graph Gallery 复刻）。
-
-源：https://r-graph-gallery.com/136-stacked-area-chart.html
-原图（最终版）：`time = rep(1:7, each = 7)`、`value = runif(49, 10, 100)`、
-`group = rep(LETTERS[1:7], times = 7)`，
-`geom_area(alpha = 0.6, size = 0.5, colour = "white")` +
-`scale_fill_viridis(discrete = TRUE)` + `theme_ipsum()` + 标题 “The race between ...”。
-
-口径：`runif()` 固定种子；R 的 `size = 0.5` 是 mm 口径，ggplot2 4.x 对应
-`linewidth = 0.5`，这里直传 `0.5`（7 层堆叠之间的白色分隔线）；`theme_ipsum()`
-用 `theme_minimal()` 近似。
-"""
-
 import csv
 from io import StringIO
 

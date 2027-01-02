@@ -4,4 +4,4 @@ features = ["geom-area", "position-stack", "scale-fill-viridis"]
 ci = false
 title = "面积图：七组堆叠"
 source = "local:r-graph-gallery/136-stacked-area-chart"
-notes = "R Graph Gallery 复刻（136）；runif(49) 固定种子；theme_ipsum 以 theme_minimal 近似。"
+notes = "堆叠面积图：横轴是时间，纵轴是数值，A 到 G 七条色带自下而上逐层堆叠，层间用白色细线分隔，右侧图例标明各组。总高度是七组之和，峰值接近 400。各层高低随时间起伏，能看出每组合计中的占比消长。想同时观察多个分量的累积总量与各自随时间的变化时用它。"
